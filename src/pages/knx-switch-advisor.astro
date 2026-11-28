@@ -13,9 +13,12 @@ const switchesVideoSchema = knxSwitchesVideoSchema(canonical);
 
 const gewissQuestion = 'איזה מפסק KNX מתאים לקופסת גוויס 3 מקום?';
 const gewissAnswer = 'לקופסת גוויס 3 (Gewiss 503) בודקים שתי אפשרויות: לחצן KNX מדגם Eelectron 9025 בגרסת 3 מודולים, בכפוף לתושבת ולעומק הקופסה; או מסך מגע Siemens TC5, כאשר יש פתרון התקנה מתאים. מפרט Siemens מציין קיבוע ב־60 מ״מ, בעוד שקופסת גוויס 3 טיפוסית היא 83.5 מ״מ. לכן TC5 אינו מתחבר ישירות לברגי 83.5 מ״מ; I Feel בודקת אם אפשר להשתמש בתושבת מתאימה או שצריך קופסה אחרת. למסך נדרשת גם הזנת עזר.';
+const planningQuestion = 'איזו קופסה ותושבת לרשום בתוכנית אם דגם המפסק עוד לא נבחר?';
+const planningAnswer = 'אם דגם המפסק עוד לא נבחר, רשמו ״נקודת שליטה KNX — דגם קופסה ותושבת לאישור לפני הזמנה וסגירת הקיר״. בתוכנית סמנו חדר, מיקום, סוג קיר, חומר ועובי הגמר, עומק פנוי ואם נדרש קו אפס. אם כבר הותקנה קופסה, תעדו גם מק״ט ומרחק בין הברגים. I Feel מתכננת את נקודת השליטה, בודקת קופסה ותושבת מול שרטוט הדגם שנבחר, ומוסרת לחשמלאי את הפרטים המאושרים לתיאום הביצוע.';
 
 const faqs = [
   [gewissQuestion, gewissAnswer],
+  [planningQuestion, planningAnswer],
   ['מה ההבדל בין מפסק KNX מסוג מסך Siemens TC4 ל-TC5?', 'TC4 הוא מפסק KNX מסוג מסך בגודל 4 אינץ׳ ובמידות 86×86 מ״מ. TC5 הוא מפסק KNX מסוג מסך בגודל 5 אינץ׳ ובמידות 86×148.8 מ״מ, ולכן הוא גבוה יותר ומציג יותר מידע ופעולות. ההתאמה הסופית תלויה בכמות הפעולות, במערכות ובתכנון.'],
   ['כמה מפסקים צריך בחדר?', 'בדרך כלל מתחילים בנקודה בכניסה. בחדר שינה מוסיפים נקודה ליד המיטה, ובחדר הורים נהוג לשקול נקודה בכל צד של המיטה ובאזורים צמודים. הכלי מתאים את ההצעה למבנה החדר.'],
   ['האם מפסק KNX יכול לשלוט במזגן?', 'כן, בכפוף לסוג המזגן, לממשק התקשורת ולתכנון KNX. במערכת VRF נדרש בדרך כלל מתאם תקשורת מתאים ותיאום עם איש המיזוג.'],
@@ -120,6 +123,9 @@ const jsonLd = JSON.stringify({
             <li><h3>Eelectron 9025 — לחצן מגע ל־3 מודולים</h3><p>לחצן מגע לתאורה, תריסים ותרחישים. בוחרים את <a href="https://www.eelectron.com/en/products/9025-capacitive-knx-switch-3-modules-standard-range/">גרסת 3 המודולים</a> ואת החזית והתושבת לפי הדגם. <a href="/eelectron-knx-israel/">מוצרי Eelectron ב־I Feel</a>.</p></li>
             <li><h3>Siemens TC5 — מסך מגע עם התקנה מתאימה</h3><p>מסך מגע KNX בגודל 5 אינץ׳. בדקו את <a href="https://cache.industry.siemens.com/dl/files/453/109959453/att_1270742/v1/A6V12259028.pdf">מפרט Siemens</a> מול <a href="https://www.gewiss.com/il/he/products/product.1000002.1000058.GW24403">מידות קופסת גוויס 3</a>. בבנייה חדשה, להתקנה בקו אפס אפשר לתכנן מראש <a href="#flush-boxes">קופסת השקעה TAV TC5</a>.</p></li>
           </ul>
+          <h3 id="box-before-switch-selection">{planningQuestion}</h3>
+          <p>{planningAnswer}</p>
+          <p>אם אחד המועמדים הוא Siemens TC5, בדקו את נתוני הקיבוע של המק״ט המדויק מול הקופסה והתושבת. אם הממשק המועדף הוא לחצן Eelectron 9025, בודקים את גרסת שלושת המודולים ואת התושבת שלה בנפרד. <a href="/projects/smart-villa-caesarea/#brands">בווילה בקיסריה</a> שילבנו מפסקי מגע של Siemens במערכת KNX; פרטי הקופסה נקבעים לפי דגם ותכנית בכל פרויקט.</p>
           <p>לפני הזמנה יש לאמת דגם קופסה, מרחק בין ברגים, עומק ותשתית KNX. <a href="/contactus/#project-enquiry" data-track="advisor_gewiss_fit_check">בדיקת התאמה עם I Feel</a>.</p>
         </section>
 
@@ -623,7 +629,7 @@ const jsonLd = JSON.stringify({
       <div class="advisor-shell">
         <div class="advisor-section-head"><h2 id="faq-title">שאלות נפוצות לפני שמתחילים</h2><p>תשובות קצרות בשפה פשוטה. ההמלצה בתוך הכלי תהיה מותאמת לחדרים שלכם.</p></div>
         <div class="advisor-faq-grid">
-          {faqs.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+          {faqs.filter(([question]) => question !== planningQuestion).map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
         </div>
       </div>
     </section>
