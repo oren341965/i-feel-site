@@ -15,6 +15,11 @@ import {
 import { evaluateBusinessTarget }
   from '../.claude/skills/google-ads-manager/scripts/decision-readiness.mjs';
 
+function accepted(envelope, changes = {}) {
+  return { ok: true, run: { id: 1, capabilitySlug: 'ai-sales-manager',
+    runKey: envelope.runKey, status: envelope.status, ...changes } };
+}
+
 const approvedBusinessTarget = {
   schemaVersion: 1,
   weeklyNewQualifiedTargets: { villas: 4, electricalContractors: 2, bmsNewCompanies: 3, totalMinimum: 9 },
@@ -42,7 +47,7 @@ test('managed morning uses one stable Jerusalem-local run key and sanitized coun
     configPath: 'test-config.json',
     now: new Date('2026-09-01T21:30:00.000Z'),
     manager: async () => ({ mode: 'DRY_RUN', customerName: 'must-not-leave-host' }),
-    reporter: async (envelope) => { calls.push(structuredClone(envelope)); },
+    reporter: async (envelope) => { calls.push(structuredClone(envelope)); return accepted(envelope); },
   });
 
   assert.equal(localDateKey(new Date('2026-09-01T21:30:00.000Z')), '20260902');
@@ -62,7 +67,7 @@ test('managed morning reports exactly one failed terminal state when the manager
     runManagedMorning({
       now: new Date('2026-09-01T03:00:00.000Z'),
       manager: async () => { throw new Error('customer-specific local failure'); },
-      reporter: async (envelope) => { calls.push(structuredClone(envelope)); },
+      reporter: async (envelope) => { calls.push(structuredClone(envelope)); return accepted(envelope); },
     }),
     /customer-specific local failure/,
   );
@@ -235,4 +240,67 @@ test('installer preserves targets atomically across upgrades and supplies missin
       assert.equal(report.external_actions_performed, false);
     }
   }
+});
+
+test('closed daily records and invalid acknowledgements never rerun the manager', async (t) => {
+  const cases = [
+    ['failed daily record', e => accepted(e, { status: 'failed' })],
+    ['succeeded daily record', e => accepted(e, { status: 'succeeded' })],
+    ['foreign run', e => accepted(e, { runKey: 'different-run' })],
+    ['foreign capability', e => accepted(e, { capabilitySlug: 'ai-service-manager' })],
+    ['negative response', e => ({ ...accepted(e), ok: false })],
+    ['missing response', () => undefined],
+  ];
+  for (const [name, response] of cases) await t.test(name, async () => {
+    let calls = 0;
+    await assert.rejects(runManagedMorning({
+      manager: async () => { calls += 1; },
+      reporter: async e => response(e),
+    }), /did not acknowledge/);
+    assert.equal(calls, 0);
+  });
+});
+
+test('an explicit recovery key is stable across start and finish', async () => {
+  const events = [];
+  const key = 'morning-sales-20261130-recovery-1';
+  const result = await runManagedMorning({
+    now: new Date('2026-11-30T15:00:00Z'), runKey: key,
+    manager: async () => ({ mode: 'DRY_RUN' }),
+    reporter: async e => { events.push(e); return accepted(e); },
+  });
+  assert.deepEqual(events.map(e => [e.runKey,e.status]), [[key,'running'],[key,'succeeded']]);
+  assert.equal(result.managementTelemetry.runKey,key);
+  assert.equal(result.managementTelemetry.runId,1);
+});
+
+test('a conflicting terminal receipt cannot be reported as success', async () => {
+  const events = [];
+  await assert.rejects(runManagedMorning({
+    manager: async () => ({ mode:'DRY_RUN' }),
+    reporter: async e => {
+      events.push(e.status);
+      return accepted(e, { status:e.status === 'succeeded' ? 'failed' : e.status });
+    },
+  }), /did not acknowledge/);
+  assert.deepEqual(events,['running','succeeded']);
+});
+
+test('invalid explicit keys fail before any telemetry or manager call', async () => {
+  for (const runKey of ['', 'bad/key', 'x'.repeat(161), 123]) {
+    let calls = 0;
+    await assert.rejects(runManagedMorning({
+      runKey, manager:async()=>{calls+=1;}, reporter:async()=>{calls+=1;},
+    }), /Invalid managed morning run key/);
+    assert.equal(calls,0);
+  }
+});
+
+test('CLI passes explicit run keys through validation before using credentials', () => {
+  const result=spawnSync(process.execPath,[
+    '.claude/skills/ai-sales-manager/scripts/run-morning-managed.mjs',
+    '--run-key','bad/key',
+  ],{cwd:resolve(import.meta.dirname,'..'),encoding:'utf8'});
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/Invalid managed morning run key/);
 });

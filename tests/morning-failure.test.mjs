@@ -10,7 +10,11 @@ test('a collector failure reaches management with a classified stage and no priv
     manager: () => morningStage('monday-snapshot', () => {
       throw new Error('Monday snapshot is stale; private@example.invalid secret-value');
     }),
-    reporter: async envelope => calls.push(envelope),
+    reporter: async envelope => {
+      calls.push(envelope);
+      return { ok: true, run: { id: 1, runKey: envelope.runKey,
+        capabilitySlug: 'ai-sales-manager', status: envelope.status } };
+    },
   }), /Monday snapshot is stale/);
   assert.deepEqual(calls.map(x => x.status), ['running', 'failed']);
   assert.equal(calls[1].evidenceRef, 'sales-manager:morning-failed:20261011:monday-snapshot:MONDAY_SNAPSHOT_STALE');
