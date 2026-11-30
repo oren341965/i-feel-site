@@ -7,7 +7,7 @@ This runtime gives 14 office routes separate Node/Codex worker processes, fresh 
 - Existing scheduled task -> installed sales run-morning-managed.mjs -> morning-run.mjs -> opt-in worker-cycle.mjs.
 - The task, Windows trigger, existing hosted Brown automation, and hourly KNX monitoring are not replaced.
 - worker-roster.mjs defines the 14 authorized internal review profiles. Existing company-plan update 5760457045, V04 brief 5760649883, V07-V10 package 5760458328 and GP9 issue #699 remain the sources of business work.
-- Daily internal review keys are stable per route and Israel date. These are internal reviews, not duplicate assignments to customers. Weizmann 129, the existing intercom pilot and incoming leads stay in their existing queues.
+- Daily internal review keys are stable per route and Israel date. These are internal reviews, not duplicate assignments to customers. The existing developer handoff, intercom pilot and incoming leads stay in their existing queues.
 - H03 cannot be dispatched or credited through an office profile. Its own host, identity and native Assignment/ACK/Result must be separately reconciled.
 
 ## Runtime configuration
