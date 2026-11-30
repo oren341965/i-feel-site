@@ -633,3 +633,4 @@ import './brown-codex-worker.test.mjs';
 import './brown-worker-cycle.test.mjs';
 import './brown-route-lifecycle.test.mjs';
 import './brown-maya-receipt-port.test.mjs';
+import './maya-scheduled-review.test.mjs';

@@ -4,6 +4,8 @@ import { hostname } from 'node:os';
 import { join,isAbsolute,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { readBrownMayaEvidence } from './maya-worker-evidence.mjs';
+import { readManagedJournal } from '../../ai-sales-manager/scripts/run-morning-managed.mjs';
 import { WORKER_ROLES } from './worker-roster.mjs';
 const selfRoot=fileURLToPath(new URL('.',import.meta.url));
 const sha=x=>createHash('sha256').update(x).digest('hex');
@@ -35,7 +37,7 @@ export function makeInternalAssignment({role,now=new Date(),policy,sourceRef,cyc
   assignedAt:now.toISOString(),dueAt:new Date(now.getTime()+12*3600000).toISOString(),
   evidence:[{id:'canonical-policy',text:policy.slice(0,17000),observedAt:now.toISOString(),kind:'canonical_policy'}]};
 }
-export async function verifyLocalWorkerReceipt({receiptPath,assignment}) {
+export async function verifyLocalWorkerReceipt({receiptPath,assignment,telemetryCommandPath,journalReader=readManagedJournal}) {
  const receipt=JSON.parse(await readFile(receiptPath,'utf8'));
  if(receipt.assignmentId!==assignment.id||receipt.intentId!==assignment.intentId||receipt.route!==assignment.route||
    receipt.executorId!==assignment.executorId||receipt.hostId!=='desktop-d1d7o8u')throw new Error('BROWN_RECEIPT_BINDING_MISMATCH');
@@ -50,7 +52,9 @@ export async function verifyLocalWorkerReceipt({receiptPath,assignment}) {
    throw new Error('BROWN_RESULT_INTEGRITY_MISMATCH');
  if(receipt.result.evidenceRef!=='brown:'+assignment.route.toLowerCase()+':'+assignment.executorId+':sha256:'+receipt.deliverable.digest)
    throw new Error('BROWN_SERVER_RESULT_DIGEST_MISMATCH');
- return {route:assignment.route,assignmentId:assignment.id,runId:receipt.result.runId,executorId:receipt.executorId,
+ const journal = await journalReader({runKey:assignment.id,hostSlug:receipt.hostId,status:'succeeded',
+   mode:'live_read_only',evidenceRef:receipt.result.evidenceRef},{telemetryCommandPath});
+ return {route:assignment.route,assignmentId:assignment.id,runId:receipt.result.runId,journal,executorId:receipt.executorId,
    workerProcessId:receipt.workerProcessId,engineProcessId:artifact.proof.processId,sessionId:artifact.proof.sessionId,
    trigger:receipt.trigger,status:'WORKER_RESULT_REPORTED',outcome:artifact.result.outcome,evidenceRef:receipt.result.evidenceRef,
    deliverablePath:receipt.deliverable.path,qualifiedLeadCount:null,externalWrites:0,externalSends:0};
@@ -66,7 +70,7 @@ export function spawnOfficeWorker({assignmentPath,configPath,executable,telemetr
    child.once('close',code=>done(code===0?null:new Error('BROWN_CHILD_FAILED')));
  });
 }
-export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='manual_acceptance',calendarChecker=checkBrownCalendar,workerSpawner=spawnOfficeWorker,receiptVerifier=verifyLocalWorkerReceipt,host=hostname().toLowerCase(),clock=Date.now}={}) {
+export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='manual_acceptance',calendarChecker=checkBrownCalendar,workerSpawner=spawnOfficeWorker,receiptVerifier=verifyLocalWorkerReceipt,mayaReader=readBrownMayaEvidence,host=hostname().toLowerCase(),clock=Date.now}={}) {
  const cycleStarted=clock();
  const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/u,''));const cfg=config.brownWorkers;
  if(cfg?.enabled!==true)return {status:'DISABLED',workerResults:[],externalWrites:0,externalSends:0};
@@ -94,7 +98,7 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
        let existing=false;
        try{await readFile(receiptPath);existing=true;}catch(error){if(error.code!=='ENOENT')throw error;}
        if(!existing)await workerSpawner({assignmentPath,configPath,executable:cfg.executable,telemetryCommandPath:cfg.telemetryCommandPath,trigger});
-       workerResults.push(await receiptVerifier({receiptPath,assignment}));
+       workerResults.push(await receiptVerifier({receiptPath,assignment,telemetryCommandPath:cfg.telemetryCommandPath}));
      }catch{workerResults.push({route:role.route,assignmentId:assignment.id,status:'RECONCILIATION_REQUIRED'});}
    }
  };
@@ -102,12 +106,17 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
  workerResults.sort((a,b)=>a.route.localeCompare(b.route));
  // H03 is NEVER fabricated as an office worker. Its canonical Maya host bridge
  // remains the only owner of Maya's native Assignment/ACK/Result.
- workerResults.push({route:'H03',status:'MAYA_HOST_RECEIPT_REQUIRED',existingQueuePreserved:true});
+ try {
+   if (!cfg.mayaServiceIdentityId) workerResults.push({route:'H03',status:'MAYA_HOST_RECEIPT_REQUIRED',existingQueuePreserved:true});
+   else workerResults.push(await mayaReader({configPath,telemetryCommandPath:cfg.telemetryCommandPath,
+     serviceIdentityId:cfg.mayaServiceIdentityId,now}));
+ } catch (error) {workerResults.push({route:'H03',status:'MAYA_PROOF_RECONCILIATION_REQUIRED',blocker:/^(MAYA|MANAGEMENT)_[A-Z_]+$/.test(error.message??'')?error.message:'MAYA_READ_FAILED',existingQueuePreserved:true});}
  const sessions=workerResults.filter(r=>r.sessionId).map(r=>r.sessionId);
  if(new Set(sessions).size!==sessions.length)throw new Error('BROWN_SHARED_ENGINE_EXECUTION');
  const result={status:'CYCLE_RECONCILED',generatedAt:new Date().toISOString(),calendar,trigger,workerResults,
    reportedResults:workerResults.filter(r=>r.status==='WORKER_RESULT_REPORTED').length,
-   verifiedAutonomous:0,verificationNote:'Authenticated server replies and local hashes are recorded. Fresh independent journal read-back and Maya host receipt are still required; no 15/15 claim.',
+   verifiedReadOnlyResults:workerResults.filter(r=>r.journal?.verified===true || r.status==='MAYA_SCHEDULED_REVIEW_VERIFIED').length,
+   verifiedAutonomous:0,verificationNote:'Fresh authenticated journal read-back and native Maya scheduled evidence are reconciled when available. Office trigger labels alone do not prove an unattended wake; qualified leads and full business autonomy are not certified.',
    qualifiedLeadCount:null,externalWrites:0,externalSends:0};
  const logs=join(config.runtimeRoot,'logs','brown-workers');await mkdir(logs,{recursive:true});
  const destination=join(logs,'cycle-'+israelClock(now).date+'-'+trigger+'.json');

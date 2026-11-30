@@ -23,7 +23,7 @@ function compatible(message, binding, rawTaskId) {
     && bounded(message.review_attempt_id) && bounded(message.message_id);
 }
 
-export async function createMayaReceiptPort({ configPath, bridge, verifyWorkerReceipt }) {
+export async function createMayaReceiptPort({ configPath, bridge, verifyWorkerReceipt, verifyScheduledRun }) {
   if (!bridge || typeof bridge.loadMayaBridgeConfig !== 'function'
       || typeof bridge.readAssignedMayaTasks !== 'function'
       || typeof bridge.reconcileMayaSalesTask !== 'function'
@@ -33,11 +33,13 @@ export async function createMayaReceiptPort({ configPath, bridge, verifyWorkerRe
   const runtime = await bridge.loadMayaBridgeConfig(configPath);
   return async function readMayaReceipts(assignmentId, binding) {
     if (!bounded(assignmentId) || binding?.route !== 'H03' || binding.assignmentId !== assignmentId
-        || binding.mode !== 'report_only' || binding.execution !== 'manual'
+        || binding.mode !== 'report_only' || !['manual','scheduled'].includes(binding.execution)
         || ![binding.nativeTaskId, binding.ownerAgent, binding.executorId, binding.hostId,
           binding.serviceIdentityId, binding.reviewAttemptId].every(bounded)) {
       throw new Error('MAYA_BOUND_READ_ONLY_REVIEW_REQUIRED');
     }
+    if (binding.execution === 'scheduled' && (typeof verifyScheduledRun !== 'function'
+        || await verifyScheduledRun(binding) !== true)) throw new Error('MAYA_BOUND_READ_ONLY_REVIEW_REQUIRED');
     const queue = await bridge.readAssignedMayaTasks({ configPath });
     const matches = queue.tasks.filter(({ task }) => task.task_id === binding.nativeTaskId);
     if (matches.length !== 1 || matches[0].task.test_task !== false || queue.warnings?.length) {
@@ -72,7 +74,7 @@ export async function createMayaReceiptPort({ configPath, bridge, verifyWorkerRe
     // No verifiedEmpty flag: this port never authorizes dispatch or a retry.
     if (!ack.length || !state.read_only_review?.ack_received) return {};
     const base = { assignmentId, ownerAgent: binding.ownerAgent, executorId: binding.executorId,
-      hostId: binding.hostId, mode: 'report_only', execution: 'manual', runId: binding.reviewAttemptId };
+      hostId: binding.hostId, mode: 'report_only', execution: binding.execution, runId: binding.reviewAttemptId };
     if (!result.length) return { ack: { ...base, at: ack[0].event_at } };
     const success = result[0].execution_state === 'MAYA_EXECUTED';
     return { ack: { ...base, at: ack[0].event_at },

@@ -1,6 +1,6 @@
 # Brown office worker runtime
 
-This runtime gives 14 office routes separate Node/Codex worker processes, fresh bounded source collection, an authenticated parent-capability ACK, an internal deliverable, and a terminal receipt. H03 remains owned by the existing Maya workstation and native V2 bridge. A functioning office cycle is not evidence that all 15 agents are autonomous, that a customer was contacted, or that a qualified lead was acquired.
+This runtime gives 14 office routes separate Node/Codex worker processes, fresh bounded source collection, an authenticated parent-capability ACK, an internal deliverable, and a terminal receipt. H03 remains owned by the existing Maya workstation and native V2 bridge; its new read-only evidence reader consumes authenticated native scheduled receipts. A functioning office cycle is not evidence that all 15 agents are autonomous, that a customer was contacted, or that a qualified lead was acquired.
 
 ## Entry points and source of tasks
 
@@ -20,7 +20,8 @@ Disabled by default. After approved merge, managed installation, engine-path val
     "enabled": true,
     "mode": "report_only",
     "executable": "<verified absolute path to installed codex.exe>",
-    "telemetryCommandPath": "<existing office invoke-shark-telemetry.ps1>"
+    "telemetryCommandPath": "<existing office invoke-shark-telemetry.ps1>",
+    "mayaServiceIdentityId": "<current verified Maya service identity ID>"
   }
 }
 ~~~
@@ -40,7 +41,8 @@ For a manual acceptance cycle, use an isolated local configuration copy and runB
 - Code and prompt text do not contain credentials. The existing DPAPI reporter owns authenticated telemetry; inference does not receive its tokens.
 - Durable artifacts remain under the existing local runtime state/assignment-inputs, state/assignment-receipts and logs/brown-workers. Do not commit these business artifacts or move live state to Dropbox.
 - Every result has a bounded source-linked analysis and actual draft. Unknown metrics stay unknown; qualifiedLeadCount is null. blocked business outcomes must remain visible even when the internal analysis succeeds.
-- The cycle reports WORKER_RESULT_REPORTED after validating server replies and local hashes. Independent fresh journal read-back, approved installation/activation and Maya proof are separate requirements. verifiedAutonomous remains zero in this commissioning adapter; do not reinterpret it as 15/15.
+- The cycle reports WORKER_RESULT_REPORTED only after validating local hashes and fresh authenticated /runs read-back. H03 requires a host-bound proof digest, the existing native task snapshot, both native ACK/Result digests and a real Codex automation_heartbeat_scheduled event within the same locked 10-minute session. The manager reads all three journal entries independently. Missing, stale, blocked or changed evidence fails closed. verifiedReadOnlyResults can include these 15 verified reviews; qualifiedLeadCount remains null.
+- verifiedAutonomous remains zero until actual office scheduler wake and installed runtime are observed separately. The office trigger label by itself is insufficient; a manual acceptance cycle never proves automatic operation.
 - No sends, CRM writes, publishing, campaign changes or budget changes are available. Zero Email, TEST_READ_ONLY, Meta exclusion, the ILS 4000 ceiling, capacity and attribution controls remain.
 - The additional cycle uses the Israel calendar and fails closed if the source is unavailable or invalid. Saturday and Friday afternoon are held; Yom Tov and its afternoon eve are held. This is a conservative commissioning window, not a replacement for existing outreach-specific calendar gates. Calendar source: [Hebcal JSON API](https://www.hebcal.com/home/195/jewish-calendar-rest-api), [CC BY 4.0 attribution](https://www.hebcal.com/home/developer-apis).
 
@@ -50,6 +52,18 @@ Run tests/brown-codex-worker.test.mjs, tests/brown-worker-cycle.test.mjs, tests/
 
 Merge requires Oren's explicit approval. Install from canonical main with the managed installer, backing up both engines' managed skills, and verify source hashes afterward. Activate only the reviewed local configuration; do not change secrets, permissions, customer queues or task definitions. Reconcile actual worker artifacts and authenticated journal rows. If any route has failed or ambiguous telemetry, retain the claim and investigate that exact attempt.
 
-Remaining commissioning boundaries are explicit: H03 workstation execution, fresh server journal verification, hosted Brown brief consumption, approved installation/activation, and live acquisition/qualification work are not supplied by these internal review profiles.
+Remaining commissioning boundaries are explicit: deployed H03 scheduled execution, native office scheduler wake, hosted Brown brief consumption, approved installation/activation, and live acquisition/qualification work must be verified after deployment. These internal reviews do not certify new qualified leads.
 
 The existing office task has a 30-minute limit and an Interactive logon. The cycle stops admitting new workers after 15 minutes, gives an active child at most 7.5 minutes, and retains ambiguous receipts. A prior unresolved attempt blocks a new daily key for that route. Automatic execution therefore still requires the office Windows session to remain signed in; this change does not alter task credentials or logon policy.
+## Updating an already active Maya workstation
+
+Export the approved canonical main bundle through export-maya-commissioning-bundle.ps1.
+Use its INSTALL.ps1 with -UpdateReadOnlyReview -ExpectedCommit <exact-approved-commit>
+-ConfirmMayaWorkstation and the actual VaultRoot/RuntimeRoot/UserRoot. This mode
+backs up and replaces only seven review/telemetry files, verifies their manifest
+hashes, and leaves config, DPAPI identity, live automation prompts and schedules
+unchanged. Do not run the full commissioning reset against the active worker.
+VerifyOnly reports actual installed hashes. An existing session lock postpones the
+update without touching the lock. No execution or 15/15 claim follows from install.
+The registered service identity must remain valid; an expiry/auth failure is a
+blocker, not permission to provision or extract a new secret.
