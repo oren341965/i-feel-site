@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir,readFile,writeFile } from 'node:fs/promises';
+import { mkdir,readFile,writeFile,readdir } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { join,isAbsolute,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,13 +60,14 @@ export function spawnOfficeWorker({assignmentPath,configPath,executable,telemetr
    const child=spawnImpl(process.execPath,[join(selfRoot,'codex-worker.mjs'),'--assignment',assignmentPath,'--config',configPath,'--engine',executable,'--telemetry-command',telemetryCommandPath,'--trigger',trigger],{windowsHide:true,stdio:['ignore','pipe','pipe']});
    let size=0,settled=false;
    const done=(error)=>{if(settled)return;settled=true;clearTimeout(timer);error?no(error):ok();};
-   const timer=setTimeout(()=>{child.kill();done(new Error('BROWN_CHILD_OUTCOME_UNCERTAIN'));},600000);
+   const timer=setTimeout(()=>{child.kill();done(new Error('BROWN_CHILD_OUTCOME_UNCERTAIN'));},450000);
    for(const stream of [child.stdout,child.stderr])stream.on('data',data=>{size+=data.length;if(size>65536){child.kill();done(new Error('BROWN_CHILD_OUTPUT_LIMIT'));}});
    child.once('error',()=>done(new Error('BROWN_CHILD_START_FAILED')));
    child.once('close',code=>done(code===0?null:new Error('BROWN_CHILD_FAILED')));
  });
 }
-export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='manual_acceptance',calendarChecker=checkBrownCalendar,workerSpawner=spawnOfficeWorker,receiptVerifier=verifyLocalWorkerReceipt,host=hostname().toLowerCase()}={}) {
+export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='manual_acceptance',calendarChecker=checkBrownCalendar,workerSpawner=spawnOfficeWorker,receiptVerifier=verifyLocalWorkerReceipt,host=hostname().toLowerCase(),clock=Date.now}={}) {
+ const cycleStarted=clock();
  const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/u,''));const cfg=config.brownWorkers;
  if(cfg?.enabled!==true)return {status:'DISABLED',workerResults:[],externalWrites:0,externalSends:0};
  if(config.maturity!==0||cfg.mode!=='report_only'||host!=='desktop-d1d7o8u'||
@@ -81,10 +82,13 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
  const pump=async()=>{
    while(next<WORKER_ROLES.length){
      const role=WORKER_ROLES[next++];
+     if(clock()-cycleStarted>=15*60000){workerResults.push({route:role.route,status:'DEFERRED_CYCLE_BUDGET'});continue;}
      let assignment=makeInternalAssignment({role,now,policy,sourceRef,cycle:trigger==='manual_acceptance'?'worker-acceptance':'daily'});
      const assignmentPath=join(root,assignment.id+'.json');
      const receiptPath=join(config.runtimeRoot,'state','assignment-receipts',assignment.id+'.json');
      try{
+       const prior=await unresolvedPriorAttempt({runtimeRoot:config.runtimeRoot,route:role.route,currentId:assignment.id});
+       if(prior){workerResults.push({route:role.route,status:'RECONCILE_PRIOR_ATTEMPT',assignmentId:prior});continue;}
        try{await writeFile(assignmentPath,JSON.stringify(assignment,null,2),{flag:'wx'});}
        catch(error){if(error.code!=='EEXIST')throw error;const existing=JSON.parse(await readFile(assignmentPath,'utf8'));if(existing.id!==assignment.id||existing.route!==role.route||existing.executorId!==assignment.executorId)throw new Error('BROWN_ASSIGNMENT_BINDING_MISMATCH');assignment=existing;}
        let existing=false;
@@ -109,4 +113,15 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
  const destination=join(logs,'cycle-'+israelClock(now).date+'-'+trigger+'.json');
  await writeFile(destination,JSON.stringify(result,null,2)+'\n');
  return {...result,reportPath:destination};
+}
+
+export async function unresolvedPriorAttempt({runtimeRoot,route,currentId}) {
+ const directory=join(runtimeRoot,'state','assignment-receipts');let files;
+ try{files=await readdir(directory);}catch(error){if(error.code==='ENOENT')return null;throw error;}
+ const matches=files.filter(f=>f.startsWith('brown-'+route.toLowerCase()+'-')&&f.endsWith('.json')&&f!==currentId+'.json');
+ if(matches.length>2000)throw new Error('BROWN_RECEIPT_REVIEW_LIMIT');
+ for(const file of matches){const raw=await readFile(join(directory,file),'utf8');if(Buffer.byteLength(raw)>128*1024)throw new Error('BROWN_RECEIPT_REVIEW_LIMIT');const r=JSON.parse(raw);
+ if(r.executorId==='brown-worker-'+route.toLowerCase()&&['claimed','acknowledged','requires_reconciliation'].includes(r.status))return r.assignmentId;
+ }
+ return null;
 }

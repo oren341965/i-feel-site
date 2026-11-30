@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,mkdir,readFile} from 'node:fs/promises';import {join,basename} from 'node:path';import {tmpdir} from 'node:os';
-import {checkBrownCalendar,makeInternalAssignment,runBrownWorkerCycle,israelClock} from '../.claude/skills/ai-marketing-manager/scripts/worker-cycle.mjs';
+import {checkBrownCalendar,makeInternalAssignment,runBrownWorkerCycle,israelClock,unresolvedPriorAttempt} from '../.claude/skills/ai-marketing-manager/scripts/worker-cycle.mjs';
 import {WORKER_ROLES} from '../.claude/skills/ai-marketing-manager/scripts/worker-roster.mjs';
 test('Jerusalem dates and Saturday/eve gates are checked without network',async()=>{
  assert.equal(israelClock(new Date('2026-11-30T23:00:00Z')).date,'2026-12-01');
@@ -34,4 +34,18 @@ test('office cycle dispatches only 14 distinct children, reconciles claims and p
  const first=await runBrownWorkerCycle(options);assert.equal(calls,14);assert.equal(first.reportedResults,14);assert.equal(first.verifiedAutonomous,0);assert.equal(first.workerResults.length,15);
  assert.equal(first.workerResults.find(r=>r.route==='H03').status,'MAYA_HOST_RECEIPT_REQUIRED');
  await runBrownWorkerCycle(options);assert.equal(calls,14);
+});
+
+test('a prior unresolved route attempt prevents changing the daily key to bypass it',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'brown-prior-'));const dir=join(root,'state','assignment-receipts');await mkdir(dir,{recursive:true});
+ await writeFile(join(dir,'brown-v01-previous.json'),JSON.stringify({assignmentId:'brown-v01-previous',executorId:'brown-worker-v01',status:'requires_reconciliation'}));
+ assert.equal(await unresolvedPriorAttempt({runtimeRoot:root,route:'V01',currentId:'brown-v01-today'}),'brown-v01-previous');
+ assert.equal(await unresolvedPriorAttempt({runtimeRoot:root,route:'V02',currentId:'brown-v02-today'}),null);
+});
+test('cycle budget stops new dispatches before the existing 30 minute task limit',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'brown-budget-'));const path=join(root,'config.json');
+ await writeFile(path,JSON.stringify({maturity:0,runtimeRoot:root,brownWorkers:{enabled:true,mode:'report_only',executable:join(root,'codex.exe'),telemetryCommandPath:join(root,'wrapper.ps1')}}));
+ let tick=0;
+ const r=await runBrownWorkerCycle({configPath:path,host:'desktop-d1d7o8u',clock:()=>tick++===0?0:16*60000,calendarChecker:async()=>({allowed:true}),workerSpawner:async()=>{throw new Error('must not spawn');}});
+ assert.equal(r.reportedResults,0);assert.equal(r.workerResults.filter(x=>x.status==='DEFERRED_CYCLE_BUDGET').length,14);
 });
