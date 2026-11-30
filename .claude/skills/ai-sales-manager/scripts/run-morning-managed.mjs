@@ -94,6 +94,24 @@ export function runPowerShell(commandPath, argumentsList, {
   });
 }
 
+export async function readManagedJournal(expected, {telemetryCommandPath} = {}) {
+  const commandPath = telemetryCommandPath ?? defaultTelemetryCommandPath();
+  const args = ['--capability', CAPABILITY_SLUG, '--run-key', expected.runKey,
+    '--mode', expected.mode, '--status', expected.status, '--started-at', '2000-01-01T00:00:00Z',
+    '--finished-at', '2000-01-01T00:00:00Z', '--evidence-ref', expected.evidenceRef,
+    '--journal-host', expected.hostSlug, '--read-journal'];
+  const response = await runPowerShell(commandPath, args, {timeoutMs:30000});
+  const proof = response?.journal;
+  if (response?.ok !== true || response.readOnly !== true || proof?.verified !== true
+      || ['runKey','hostSlug','status','mode','evidenceRef'].some(key => proof[key] !== expected[key])
+      || proof.externalWrites !== 0 || proof.externalSends !== 0
+      || !Number.isFinite(Date.parse(proof.observedAt))
+      || Math.abs(Date.now() - Date.parse(proof.observedAt)) > 60000) {
+    throw new Error('MANAGEMENT_JOURNAL_BINDING_MISMATCH');
+  }
+  return proof;
+}
+
 export async function reportManagedRun(envelope, { telemetryCommandPath } = {}) {
   const commandPath = telemetryCommandPath ?? defaultTelemetryCommandPath();
   await access(commandPath);
