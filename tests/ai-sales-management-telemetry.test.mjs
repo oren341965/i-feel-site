@@ -20,6 +20,8 @@ function accepted(envelope, changes = {}) {
     runKey: envelope.runKey, status: envelope.status, ...changes } };
 }
 
+import { runH02ParentPilot } from '../.claude/skills/ai-sales-manager/scripts/run-assigned-google-ads-readonly.mjs';
+
 const approvedBusinessTarget = {
   schemaVersion: 1,
   weeklyNewQualifiedTargets: { villas: 4, electricalContractors: 2, bmsNewCompanies: 3, totalMinimum: 9 },
@@ -303,4 +305,125 @@ test('CLI passes explicit run keys through validation before using credentials',
   ],{cwd:resolve(import.meta.dirname,'..'),encoding:'utf8'});
   assert.equal(result.status,1);
   assert.match(result.stderr,/Invalid managed morning run key/);
+});
+
+test('H02 executes the existing Ads child through authenticated parent receipts', async (t) => {
+  const f = await h02Fixture(t);
+  const result = await runH02ParentPilot(f.options);
+  assert.equal(result.status, 'succeeded');
+  assert.equal(result.execution, 'manual');
+  assert.equal(result.independentWorker, false);
+  assert.equal(result.ack.runId, result.result.runId);
+  assert.equal(result.parentCapability, 'ai-sales-manager');
+  assert.equal(result.result.summary.campaignRows, 1);
+  assert.equal(result.qualifiedLeadOutcome, 'NOT_ASSESSED');
+  assert.match(result.result.evidenceRef, /^monday:5756661073:brown:h02:sha256:[a-f0-9]{64}$/);
+  assert.equal(JSON.stringify(result).includes('private-campaign'), false);
+  assert.equal(JSON.stringify(result).includes('private-service-account'), false);
+  assert.equal(f.calls.collector, 1);
+});
+
+async function h02Fixture(t, options = {}) {
+  const runtime = await mkdtemp(resolve(tmpdir(), 'ifeel-h02-receipt-'));
+  t.after(() => rm(runtime, { recursive: true, force: true }));
+  const configPath = resolve(runtime, 'config.json');
+  await writeFile(configPath, JSON.stringify({ maturity: 0, runtimeRoot: runtime }));
+  const now = new Date('2026-11-30T16:00:00Z');
+  const calls = { collector: 0, reporter: [] };
+  const evidence = {
+    mode: 'READ_ONLY', maturity: 0, period: 'LAST_30_DAYS',
+    connection: { status: 'CONNECTED_READ_ONLY', accessible: true,
+      accountId: '2514971872', evidenceTime: now.toISOString(), serviceAccount: 'private-service-account' },
+    account: { id: '2514971872' },
+    campaigns: [{ id: '123', name: 'private-campaign' }], searchTerms: [],
+    safety: { mutationMethodsAvailable: false, platformWrites: 0, budgetChanges: 0, externalSends: 0 },
+  };
+  return { runtime, calls, evidence, options: {
+    assignmentId: '5756661073', runKey: 'brown-h02-5756661073-pilot-test',
+    configPath, now, clock: () => now,
+    collector: async () => {
+      calls.collector += 1;
+      if (options.collectorError) throw new Error('private-customer secret-value');
+      return options.evidence ? options.evidence(evidence) : evidence;
+    },
+    reporter: async e => {
+      calls.reporter.push(e);
+      return options.receipt ? options.receipt(e) : h02Accepted(e);
+    },
+  } };
+}
+
+function h02Accepted(e, overrides = {}) {
+  return { ok: true, run: { id: 42, capabilitySlug: 'ai-sales-manager',
+    hostSlug: 'desktop-d1d7o8u', runKey: e.runKey, status: e.status, ...overrides } };
+}
+
+test('H02 refuses a wrong host, scope, key, status or run identity before reading Ads', async t => {
+  for (const change of [
+    {hostSlug:'different-host'}, {capabilitySlug:'google-ads-manager'},
+    {runKey:'different-run'}, {status:'succeeded'}, {id:0},
+  ]) await t.test(JSON.stringify(change), async t => {
+    const f = await h02Fixture(t, {receipt:e=>h02Accepted(e,change)});
+    await assert.rejects(runH02ParentPilot(f.options),/H02_AUTHENTICATED_RECEIPT_MISMATCH/);
+    assert.equal(f.calls.collector,0);
+  });
+});
+
+test('H02 retains the first attempt and never duplicates completed or ambiguous work', async t => {
+  const f = await h02Fixture(t);
+  await runH02ParentPilot(f.options);
+  const count=f.calls.reporter.length;
+  await assert.rejects(runH02ParentPilot(f.options),/H02_EXISTING_ATTEMPT_RECONCILE_FIRST/);
+  assert.equal(f.calls.collector,1);
+  assert.equal(f.calls.reporter.length,count);
+});
+
+test('H02 serializes simultaneous submissions using a durable local receipt', async t => {
+  const f=await h02Fixture(t);
+  const results=await Promise.allSettled([runH02ParentPilot(f.options),runH02ParentPilot(f.options)]);
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(f.calls.collector,1);
+});
+
+test('H02 refuses stale evidence, wrong accounts and any mutation claim', async t => {
+  for(const patch of [
+    d=>({...d,connection:{...d.connection,evidenceTime:'2026-11-29T00:00:00Z'}}),
+    d=>({...d,connection:{...d.connection,accountId:'999'}}),
+    d=>({...d,safety:{...d.safety,platformWrites:1}}),
+    d=>({...d,campaigns:[...d.campaigns,...d.campaigns]}),
+  ]) await t.test('invalid evidence',async t=>{
+    const f=await h02Fixture(t,{evidence:patch});
+    await assert.rejects(runH02ParentPilot(f.options),/H02_(READ_ONLY_EVIDENCE_INVALID|CAMPAIGN_RECONCILIATION_FAILED)/);
+    assert.deepEqual(f.calls.reporter.map(e=>e.status),['running','failed']);
+  });
+});
+
+test('H02 preserves acknowledged failure but redacts private collector errors',async t=>{
+  const f=await h02Fixture(t,{collectorError:true});
+  await assert.rejects(runH02ParentPilot(f.options),/H02_READ_OR_REPORT_FAILED/);
+  const stored=await readFile(resolve(f.runtime,'state/assignment-receipts',f.options.runKey+'.json'),'utf8');
+  assert.equal(JSON.parse(stored).status,'failed');
+  assert.equal(stored.includes('private-customer'),false);
+  assert.equal(stored.includes('secret-value'),false);
+});
+
+test('H02 terminal identity conflict cannot become success or trigger a fresh attempt',async t=>{
+  const f=await h02Fixture(t,{receipt:e=>h02Accepted(e,{id:e.status==='running'?42:43})});
+  await assert.rejects(runH02ParentPilot(f.options),/H02_AUTHENTICATED_RECEIPT_MISMATCH/);
+  await assert.rejects(runH02ParentPilot(f.options),/H02_EXISTING_ATTEMPT_RECONCILE_FIRST/);
+  assert.equal(f.calls.collector,1);
+});
+
+test('H02 validates assignment correlation before creating local or remote state',async t=>{
+  const f=await h02Fixture(t);
+  await assert.rejects(runH02ParentPilot({...f.options,runKey:'brown-h02-other-task'}),/H02_ASSIGNMENT_INPUT_INVALID/);
+  assert.equal(f.calls.collector,0);
+  assert.deepEqual(f.calls.reporter,[]);
+});
+
+test('H02 rejects alternate-stream filename syntax before creating state', async t => {
+  const f=await h02Fixture(t);
+  await assert.rejects(runH02ParentPilot({...f.options,runKey:f.options.runKey+':stream'}),/H02_ASSIGNMENT_INPUT_INVALID/);
+  assert.deepEqual(f.calls.reporter,[]);
+  assert.equal(f.calls.collector,0);
 });
