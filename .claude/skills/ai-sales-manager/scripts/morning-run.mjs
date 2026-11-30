@@ -34,6 +34,8 @@ export async function runMorningDryRun({
   mondaySnapshotRefresher = refreshMondaySalesSnapshotReadOnly,
   mondaySnapshotCollector = collectMondaySnapshotReadOnly,
   claudeResponseInspector = inspectClaudeJudgmentResponses,
+  brownWorkerRunner,
+
 } = {}) {
   const config = await morningStage('config', async () => JSON.parse(await readFile(configPath, 'utf8')));
   const vault = await morningStage('vault', async () => {
@@ -129,8 +131,16 @@ export async function runMorningDryRun({
     now: new Date(now ?? Date.now()),
   }));
 
+  // Reuse the current morning task. Disabled unless installed and opted in.
+  const brownWorkers = config.brownWorkers?.enabled === true
+    ? await morningStage('brown-workers', async () => {
+        const runner = brownWorkerRunner ?? (await import('../../ai-marketing-manager/scripts/worker-cycle.mjs')).runBrownWorkerCycle;
+        return runner({ configPath, now: new Date(now ?? Date.now()), trigger: 'existing_morning_runtime' });
+      }) : null;
+
   return {
     job: 'morning-run',
+    brownWorkers,
     scheduledLocalTime: config.schedule?.morningCollectLocalTime ?? '06:00',
     runtimeRoot: config.runtimeRoot,
     ...runtimeResult,

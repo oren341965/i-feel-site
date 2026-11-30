@@ -1,0 +1,53 @@
+# Brown office worker runtime
+
+This runtime gives 14 office routes separate Node/Codex worker processes, fresh bounded source collection, an authenticated parent-capability ACK, an internal deliverable, and a terminal receipt. H03 remains owned by the existing Maya workstation and native V2 bridge. A functioning office cycle is not evidence that all 15 agents are autonomous, that a customer was contacted, or that a qualified lead was acquired.
+
+## Entry points and source of tasks
+
+- Existing scheduled task -> installed sales run-morning-managed.mjs -> morning-run.mjs -> opt-in worker-cycle.mjs.
+- The task, Windows trigger, existing hosted Brown automation, and hourly KNX monitoring are not replaced.
+- worker-roster.mjs defines the 14 authorized internal review profiles. Existing company-plan update 5760457045, V04 brief 5760649883, V07-V10 package 5760458328 and GP9 issue #699 remain the sources of business work.
+- Daily internal review keys are stable per route and Israel date. These are internal reviews, not duplicate assignments to customers. Weizmann 129, the existing intercom pilot and incoming leads stay in their existing queues.
+- H03 cannot be dispatched or credited through an office profile. Its own host, identity and native Assignment/ACK/Result must be separately reconciled.
+
+## Runtime configuration
+
+Disabled by default. After approved merge, managed installation, engine-path validation and host review, add to the existing local config:
+
+~~~json
+{
+  "brownWorkers": {
+    "enabled": true,
+    "mode": "report_only",
+    "executable": "<verified absolute path to installed codex.exe>",
+    "telemetryCommandPath": "<existing office invoke-shark-telemetry.ps1>"
+  }
+}
+~~~
+
+The installed Codex CLI must support the exact flags in workerArguments and already be authenticated. No new API key or standalone Ads service identity is created. No model override is applied. Changes to the engine or its supported flags require repeating the execution proof.
+
+The existing morning task is the only schedule for this addition. The Brown hosted daily brief remains responsible for reviewing these results and advancing authorized business work. This change does not silently reconfigure that hosted automation.
+
+For a manual acceptance cycle, use an isolated local configuration copy and runBrownWorkerCycle with trigger manual_acceptance. The live config and schedule remain unchanged until activation. The trigger is supplied by the trusted caller; assignment text cannot select it.
+
+## Guardrails and evidence
+
+- Only the registered office host and maturity 0 can run office workers. Each route has a separate executor ID, process, model session and run key, reported under the existing host-bound sales parent.
+- Receipt claim uses exclusive creation before telemetry or collection. An existing claim is reconciled, never deleted or automatically retried under a new key.
+- The inference process has user config, skills, apps, connectors, shell, browser, file mutation, other agents and network tools disabled. It sees only its bounded assignment and collected evidence.
+- Trusted collectors make GET requests only to the fixed public I Feel URLs; redirects are rejected. H02 reuses the existing read-only Ads collector. CRM input is a bounded aggregate, not lead-level qualification evidence.
+- Code and prompt text do not contain credentials. The existing DPAPI reporter owns authenticated telemetry; inference does not receive its tokens.
+- Durable artifacts remain under the existing local runtime state/assignment-inputs, state/assignment-receipts and logs/brown-workers. Do not commit these business artifacts or move live state to Dropbox.
+- Every result has a bounded source-linked analysis and actual draft. Unknown metrics stay unknown; qualifiedLeadCount is null. blocked business outcomes must remain visible even when the internal analysis succeeds.
+- The cycle reports WORKER_RESULT_REPORTED after validating server replies and local hashes. Independent fresh journal read-back, approved installation/activation and Maya proof are separate requirements. verifiedAutonomous remains zero in this commissioning adapter; do not reinterpret it as 15/15.
+- No sends, CRM writes, publishing, campaign changes or budget changes are available. Zero Email, TEST_READ_ONLY, Meta exclusion, the ILS 4000 ceiling, capacity and attribution controls remain.
+- The additional cycle uses the Israel calendar and fails closed if the source is unavailable or invalid. Saturday and Friday afternoon are held; Yom Tov and its afternoon eve are held. This is a conservative commissioning window, not a replacement for existing outreach-specific calendar gates. Calendar source: [Hebcal JSON API](https://www.hebcal.com/home/195/jewish-calendar-rest-api), [CC BY 4.0 attribution](https://www.hebcal.com/home/developer-apis).
+
+## Checks and rollout boundary
+
+Run tests/brown-codex-worker.test.mjs, tests/brown-worker-cycle.test.mjs, tests/brown-route-lifecycle.test.mjs, tests/brown-maya-receipt-port.test.mjs and the existing AI-manager suite. A morning-runtime integration test verifies opt-in and trusted origin. Preserve the manual H01/H02 historical pilots as historical evidence.
+
+Merge requires Oren's explicit approval. Install from canonical main with the managed installer, backing up both engines' managed skills, and verify source hashes afterward. Activate only the reviewed local configuration; do not change secrets, permissions, customer queues or task definitions. Reconcile actual worker artifacts and authenticated journal rows. If any route has failed or ambiguous telemetry, retain the claim and investigate that exact attempt.
+
+Remaining commissioning boundaries are explicit: H03 workstation execution, fresh server journal verification, hosted Brown brief consumption, approved installation/activation, and live acquisition/qualification work are not supplied by these internal review profiles.

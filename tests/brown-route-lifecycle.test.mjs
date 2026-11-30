@@ -86,3 +86,11 @@ test('ambiguous transport errors and overdue ACKs do not trigger a second dispat
     assignments:[rec('H04')] });
   assert.equal(cell(expired,'H04').state,'BLOCKED_ACK_OVERDUE');
 });
+
+test('fresh post-dispatch time accepts a receipt produced after cycle start',async()=>{
+ let time=now;let sent=false;
+ const r=await runBrownRoutes({assignments:[rec('H04')],clock:()=>time,resolveBinding:async()=>rawBinding('H04'),
+ readReceipts:async(id,b)=>sent?(()=>{const r=rawReceipts(id,b);r.ack.at=new Date(now+1000).toISOString();r.result.at=new Date(now+2000).toISOString();return r;})():{verifiedEmpty:true},
+ enableDispatch:true,dispatchExisting:async()=>{sent=true;time=now+3000;}});
+ assert.equal(r.verifiedAutonomous,1);
+});

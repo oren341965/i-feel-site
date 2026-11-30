@@ -61,8 +61,11 @@ export function assessRoute({ route, assignment, binding, ack, result, now }) {
 // caller-provided adapter with durable idempotency for the exact assignment.
 // Transport acceptance is not an acknowledgement. Always read back afresh.
 export async function runBrownRoutes({
-  assignments, resolveBinding, readReceipts, dispatchExisting, now = Date.now(), enableDispatch = false
+  assignments, resolveBinding, readReceipts, dispatchExisting, now, clock = Date.now, enableDispatch = false
 }) {
+  const fixedNow = now !== undefined;
+  now ??= clock();
+  const freshTime = () => fixedNow ? now : clock();
   if (!Array.isArray(assignments) || !Number.isFinite(now) ||
       typeof resolveBinding !== 'function' || typeof readReceipts !== 'function') {
     throw new TypeError('BROWN_TRUSTED_PORTS_REQUIRED');
@@ -102,7 +105,7 @@ export async function runBrownRoutes({
         await dispatchExisting({ assignment, binding, idempotencyKey: assignment.id });
         receipts = await readReceipts(assignment.id, binding);
       }
-      const row = assessRoute({ route, assignment, binding, now, ack: receipts?.ack, result: receipts?.result });
+      const row = assessRoute({ route, assignment, binding, now: freshTime(), ack: receipts?.ack, result: receipts?.result });
       // One central run and one registered executor cannot inflate the count of
       // separate autonomous routes. Distinct tasks need distinct run evidence.
       if (row.state === 'AUTONOMOUS_VERIFIED' &&
