@@ -13,6 +13,8 @@ import { refreshMondaySalesSnapshotReadOnly } from './monday-sales-live-readonly
 import { collectMondaySnapshotReadOnly } from './monday-snapshot-readonly.mjs';
 import { evaluatePaidMediaBudgetGuard } from './paid-media-budget-guard.mjs';
 import { morningStage } from './morning-failure.mjs';
+import { persistBrownMorningHandoff } from './brown-morning-handoff.mjs';
+import { readBrownExistingPipeline } from './brown-existing-pipeline.mjs';
 
 const DEFAULT_CONFIG = fileURLToPath(new URL('../runtime/config.example.json', import.meta.url));
 
@@ -35,6 +37,8 @@ export async function runMorningDryRun({
   mondaySnapshotCollector = collectMondaySnapshotReadOnly,
   claudeResponseInspector = inspectClaudeJudgmentResponses,
   brownWorkerRunner,
+  brownHandoffWriter = persistBrownMorningHandoff,
+  completionClock = () => new Date(),
 
 } = {}) {
   const config = await morningStage('config', async () => JSON.parse(await readFile(configPath, 'utf8')));
@@ -138,9 +142,18 @@ export async function runMorningDryRun({
         return runner({ configPath, now: new Date(now ?? Date.now()), trigger: 'existing_morning_runtime' });
       }) : null;
 
+  // Publish the actual completed cycle, not the pre-worker operational brief.
+  // This is a private handoff for the existing control task, not a user receipt.
+  const brownHandoff = brownWorkers ? await morningStage('brown-handoff', async () => {
+    const completedAt = new Date(completionClock());
+    const existingPipeline = await readBrownExistingPipeline({ config, mondayLiveRefresh, now: completedAt });
+    return brownHandoffWriter({ config, brownWorkers, existingPipeline, now: completedAt });
+  }) : null;
+
   return {
     job: 'morning-run',
     brownWorkers,
+    brownHandoff,
     scheduledLocalTime: config.schedule?.morningCollectLocalTime ?? '06:00',
     runtimeRoot: config.runtimeRoot,
     ...runtimeResult,
