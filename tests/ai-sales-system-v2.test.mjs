@@ -614,3 +614,23 @@ test('sales manager entrypoint is a bounded router with explicit authority and l
   }
   assert.match(lifecycle, /`customer-payment-collection` \| DEFER/);
 });
+
+test('existing morning task opts Brown workers in with trusted origin and retains gates',async(t)=>{
+ const fixture=await createVaultRuntimeFixture(t);let calls=0;
+ const runner=async args=>{calls++;assert.equal(args.configPath,fixture.configPath);assert.equal(args.trigger,'existing_morning_runtime');return {status:'CYCLE_RECONCILED',reportedResults:14,verifiedAutonomous:0};};
+ const disabled=await runMorningDryRun({configPath:fixture.configPath,now:NOW,brownWorkerRunner:runner});
+ assert.equal(disabled.brownWorkers,null);assert.equal(calls,0);
+ fixture.config.brownWorkers={enabled:true,mode:'report_only'};
+ await writeFile(fixture.configPath,JSON.stringify(fixture.config),'utf8');
+ const enabled=await runMorningDryRun({configPath:fixture.configPath,now:NOW,brownWorkerRunner:runner});
+ assert.equal(calls,1);assert.equal(enabled.brownWorkers.reportedResults,14);
+ assert.equal(enabled.maya.externalActionsAllowed,false);
+ assert.equal(enabled.postRunSelfCheck.budgetChangesPerformed,false);
+});
+
+// Keep Brown runtime checks in the existing AI-manager CI command.
+import './brown-codex-worker.test.mjs';
+import './brown-worker-cycle.test.mjs';
+import './brown-route-lifecycle.test.mjs';
+import './brown-maya-receipt-port.test.mjs';
+import './maya-scheduled-review.test.mjs';

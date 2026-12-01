@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { readRunJournal } from './run-journal.mjs';
+
 const DEFAULT_BASE_URL = 'https://i-feel-management-system.oren341965.chatgpt.site';
 const TERMINAL_STATUSES = new Set(['succeeded', 'failed', 'blocked']);
 const VALID_STATUSES = new Set(['running', ...TERMINAL_STATUSES]);
@@ -19,7 +21,7 @@ Options:
   --errors <n>              Non-negative integer (default 0)
   --cost-micros <n>         Non-negative integer microdollars (default 0)
   --evidence-ref <value>    Sanitized internal evidence reference, max 300 chars
-  --dry-run                 Validate and print the sanitized envelope only
+  --read-journal            Read existing evidence only; never POST\n  --journal-host <slug>     Exact host to read (only with --read-journal)\n  --verify-journal          Independently read back the accepted POST\n  --dry-run                 Validate and print the sanitized envelope only
   --help                    Show this help`;
 }
 
@@ -33,6 +35,10 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--help') return { help: true };
+    if (argument === '--read-journal' || argument === '--verify-journal') {
+      result[argument.slice(2)] = true;
+      continue;
+    }
     if (argument === '--dry-run') {
       result.dryRun = true;
       continue;
@@ -116,7 +122,9 @@ async function postEnvelope(baseUrl, siteToken, runToken, envelope) {
       const code = response.status === 401 || response.status === 403 ? 3 : 4;
       fail(`Management System rejected telemetry with HTTP ${response.status}`, code);
     }
-    if (!body || typeof body !== 'object' || !body.run || body.run.runKey !== envelope.runKey) {
+    if (!body || typeof body !== 'object' || !body.run || body.run.runKey !== envelope.runKey
+        || body.run.hostSlug !== envelope.hostSlug || body.run.capabilitySlug !== envelope.capabilitySlug
+        || body.run.status !== envelope.status) {
       fail('Management System returned an unexpected response', 4);
     }
     return {
@@ -167,5 +175,16 @@ if (parsedBaseUrl.protocol !== 'https:' && parsedBaseUrl.hostname !== '127.0.0.1
   fail('IFEEL_MANAGEMENT_BASE_URL must use HTTPS');
 }
 
-const result = await postEnvelope(parsedBaseUrl, siteToken, runToken, envelope);
-process.stdout.write(`${JSON.stringify(result)}\n`);
+try {
+  if (args['journal-host'] && !args['read-journal']) fail('--journal-host requires --read-journal');
+  const expected = {...envelope, hostSlug: args['journal-host'] ?? envelope.hostSlug};
+  const result = args['read-journal']
+    ? {ok: true, readOnly: true}
+    : await postEnvelope(parsedBaseUrl, siteToken, runToken, envelope);
+  if (args['read-journal'] || args['verify-journal']) {
+    result.journal = await readRunJournal({baseUrl: parsedBaseUrl, siteToken, expected});
+  }
+  process.stdout.write(`${JSON.stringify(result)}\n`);
+} catch (error) {
+  fail(/^MANAGEMENT_JOURNAL_[A-Z_]+$/.test(error.message) ? error.message : 'MANAGEMENT_JOURNAL_READ_FAILED', 4);
+}
