@@ -2,6 +2,12 @@
 
 Date: 2026-11-03. Draft measurement fix only; no production deployment.
 
+## Verification update — 2026-12-01
+
+For the five priority pages, Israel Web Search Console (canonical non-www) reported 8 clicks and 1,251 impressions for 2–29 November; 23–29 November vs 16–22 November reported 0 vs 3 clicks and 399 vs 309 impressions. The connector cannot return the preceding 28-day window. GA4 property `440660138`, stream `8141821132`, hostname `i-feel.co.il` reported 44 organic landings and one AI Assistant landing in the same 28 days. The five-page landing/event extract returned a WhatsApp click and a phone click, but no `cta_click` row. On 30 November, ten site-wide `form_start` events were visible; a start does not show successful submission, creation of a Monday item, or human lead qualification.
+
+Treat this change as restoring observability of ordinary clicks, independently of lead attribution. In a hosted preview, inspect outgoing events on the five pages: click a plain same-origin contact anchor (expect one `cta_click` named `sales_page_contact`), an already tagged nested contact CTA (one event from the existing owner), and a phone or WhatsApp link (its dedicated event only). Verify the page path and absence of query parameters or contact data in the fallback payload. Do not open or submit a live form for this click test. In the first completed window after an approved deploy, reconcile a real eligible inquiry to its owning Monday record via an authorized read, then verify first landing, qualification and duplicate status independently. Keep both reporting gates separate if either source is unavailable.
+
 ## Verified update — 2026-11-06
 
 The access statements below describe the historical 3 November investigation, not current connectivity. Windsor now confirms canonical non-www Search Console and GA4 property 440660138, stream 8141821132, hostname i-feel.co.il. The current paired windows are 7 Oct–3 Nov versus 9 Sep–6 Oct, web/all countries/all devices. Across the five pages: 16 versus 15 clicks, 1,453 versus 1,458 impressions, 21 versus 18 organic landing sessions, and 5 versus 3 AI Assistant sessions. Original-landing-page to Monday-confirmed leads remains Unknown; four contactus generate_lead events are not proof of delivered leads. CTR must be computed from clicks/impressions.

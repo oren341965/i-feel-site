@@ -23,6 +23,10 @@ This contract does not activate a worker, scheduler, connector or external-write
 If attribution is unavailable, prepare content/measurement repair drafts from independently verified
 evidence. Do not declare qualified-lead target achievement or increase budgets using platform conversions.
 
+## Return sales outcomes to Brown
+
+Apply [Brown’s 15-route lead execution contract](../../ai-marketing-manager/references/growth-and-sales-leadership.md#lead-execution-for-the-15-existing-routes) to the existing qualified-lead handoff. Return one referenced outcome per lead: intake evidence, verified source route, qualification, accountable salesperson, next action and due date, plus proposal and confirmed order references when available. Reuse the matching CRM record and earlier task when an inquiry already exists. Resolve overlapping channel and segment claims once, keep unverified attribution open, and omit contact details from shared reporting. Return ACK and Result via the existing task channel. If the route is blocked, send Brown the exact failing stage and what the authorized owner can do next.
+
 ## Failure recovery
 
 - Run `preflight-readonly.mjs` against the failing host's config. This checks every source without writes.
@@ -41,3 +45,19 @@ evidence. Do not declare qualified-lead target achievement or increase budgets u
 Show Oren what was actually prepared: task table, one finished creative draft, blockers with recovery
 actions, and verified results. When code changes are necessary, publish a tested Draft PR through the
 workstation script. Merge and runtime installation retain their existing approval boundaries.
+
+## Closed daily runs and manual recovery
+
+The default key remains one Jerusalem-local daily run. Before executing the
+manager, the managed launcher must verify that the journal acknowledged the
+requested key, capability and running status. Verify the terminal status too.
+A response that returns a historical failed or succeeded record is not evidence
+of a new run. Stop before repeating work when the start is not acknowledged.
+
+After fixing a diagnosed blocker, an explicitly authorized, bounded manual
+recovery may use the managed CLI's --run-key option, for example
+morning-sales-20261130-recovery-1. Choose the key once for that logical recovery
+and keep it unchanged for telemetry retries. Keep the historical daily record;
+never rewrite it or automatically generate another key to hide a failure.
+Use the existing host-bound reporter and config. This option does not change
+schedules, grant permissions, or authorize repeating an external mutation.
