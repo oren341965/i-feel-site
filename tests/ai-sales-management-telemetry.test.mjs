@@ -427,3 +427,71 @@ test('H02 rejects alternate-stream filename syntax before creating state', async
   assert.deepEqual(f.calls.reporter,[]);
   assert.equal(f.calls.collector,0);
 });
+
+
+test('managed CLI reaches enabled Brown workers and reports terminal failure without an import deadlock', async (t) => {
+  const { pathToFileURL } = await import('node:url');
+  const repository = resolve(import.meta.dirname, '..');
+  const fixture = await mkdtemp(resolve(tmpdir(), 'ifeel-brown-cli-'));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const vault = resolve(fixture, 'vault');
+  await mkdir(resolve(vault, '.obsidian'), { recursive: true });
+  const config = JSON.parse(await readFile(resolve(repository,
+    '.claude/skills/ai-sales-manager/runtime/config.example.json'), 'utf8'));
+  config.runtimeRoot = resolve(fixture, 'runtime');
+  config.VAULT_ROOT = vault;
+  // Reach the real worker module, then fail closed before calendar/network/dispatch.
+  config.brownWorkers = { enabled: true, mode: 'INVALID_TEST_MODE',
+    executable: resolve(fixture, 'unused-engine'),
+    telemetryCommandPath: resolve(fixture, 'telemetry.ps1') };
+  const configPath = resolve(fixture, 'config.json');
+  const telemetryLog = resolve(fixture, 'telemetry.jsonl');
+  await writeFile(configPath, JSON.stringify(config));
+  await writeFile(config.brownWorkers.telemetryCommandPath, '# inert test fixture\n');
+  await writeFile(resolve(fixture, 'no-network.mjs'),
+    "globalThis.fetch = () => { throw new Error('TEST_NETWORK_FORBIDDEN'); };\n");
+  await writeFile(resolve(fixture, 'fake-telemetry.mjs'), [
+    "import { EventEmitter } from 'node:events';",
+    "import { PassThrough } from 'node:stream';",
+    "import { appendFileSync } from 'node:fs';",
+    "export function spawn(executable, args) {",
+    "  if (executable !== 'powershell.exe') throw new Error('UNEXPECTED_CHILD');",
+    "  const get = name => args[args.indexOf(name) + 1];",
+    "  const child = new EventEmitter();",
+    "  child.stdout = new PassThrough(); child.stderr = new PassThrough();",
+    "  child.kill = () => {};",
+    "  queueMicrotask(() => {",
+    "    const run = { id: 1, capabilitySlug: get('--capability'),",
+    "      runKey: get('--run-key'), status: get('--status') };",
+    "    appendFileSync(process.env.BROWN_CLI_TEST_TELEMETRY_LOG, JSON.stringify(run) + '\\n');",
+    "    child.stdout.end(JSON.stringify({ ok: true, run }));",
+    "    child.stderr.end(); child.emit('close', 0);",
+    "  });",
+    "  return child;",
+    "}",
+  ].join('\n'));
+  await writeFile(resolve(fixture, 'loader.mjs'), [
+    "export async function resolve(specifier, context, nextResolve) {",
+    "  if (specifier === 'node:child_process'",
+    "      && /(?:run-morning-managed|managed-telemetry)\\.mjs$/.test(context.parentURL ?? '')) {",
+    "    return { url: new URL('./fake-telemetry.mjs', import.meta.url).href, shortCircuit: true };",
+    "  }",
+    "  return nextResolve(specifier, context);",
+    "}",
+  ].join('\n'));
+  const result = spawnSync(process.execPath, [
+    '--loader', pathToFileURL(resolve(fixture, 'loader.mjs')).href,
+    '--import', pathToFileURL(resolve(fixture, 'no-network.mjs')).href,
+    resolve(repository, '.claude/skills/ai-sales-manager/scripts/run-morning-managed.mjs'),
+    '--config', configPath,
+    '--telemetry-command', config.brownWorkers.telemetryCommandPath,
+    '--run-key', 'brown-scheduled-cli-regression',
+  ], { cwd: repository, encoding: 'utf8', timeout: 15_000,
+    env: { ...process.env, BROWN_CLI_TEST_TELEMETRY_LOG: telemetryLog } });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /BROWN_CYCLE_CONFIG_INVALID/);
+  const events = (await readFile(telemetryLog, 'utf8')).trim().split('\n').map(JSON.parse);
+  assert.deepEqual(events.map(({ status }) => status), ['running', 'failed']);
+  assert.ok(events.every(({ runKey }) => runKey === 'brown-scheduled-cli-regression'));
+});

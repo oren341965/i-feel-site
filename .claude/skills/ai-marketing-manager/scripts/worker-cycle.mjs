@@ -5,7 +5,7 @@ import { join,isAbsolute,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readBrownMayaEvidence } from './maya-worker-evidence.mjs';
-import { readManagedJournal } from '../../ai-sales-manager/scripts/run-morning-managed.mjs';
+import { readManagedJournal } from '../../ai-sales-manager/scripts/managed-telemetry.mjs';
 import { WORKER_ROLES } from './worker-roster.mjs';
 const selfRoot=fileURLToPath(new URL('.',import.meta.url));
 const sha=x=>createHash('sha256').update(x).digest('hex');
