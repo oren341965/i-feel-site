@@ -12,9 +12,9 @@ const canonical = 'https://i-feel.co.il/knx-switch-advisor/';
 const switchesVideoSchema = knxSwitchesVideoSchema(canonical);
 
 const gewissQuestion = 'איזה מפסק KNX מתאים לקופסת גוויס 3 מקום?';
-const gewissAnswer = 'לקופסת גוויס 3 (Gewiss 503) בודקים שתי אפשרויות: לחצן KNX מדגם Eelectron 9025 בגרסת 3 מודולים, בכפוף לתושבת ולעומק הקופסה; או מסך מגע Siemens TC5, כאשר יש פתרון התקנה מתאים. מפרט Siemens מציין קיבוע ב־60 מ״מ, בעוד שקופסת גוויס 3 טיפוסית היא 83.5 מ״מ. לכן TC5 אינו מתחבר ישירות לברגי 83.5 מ״מ; I Feel בודקת אם אפשר להשתמש בתושבת מתאימה או שצריך קופסה אחרת. למסך נדרשת גם הזנת עזר.';
+const gewissAnswer = 'לקופסת גוויס 3 (Gewiss 503) בודקים שתי אפשרויות: לחצן KNX מדגם Eelectron 9025 בגרסת 3 מודולים, בכפוף לתושבת ולעומק הקופסה; או מסך מגע Siemens TC5, כאשר יש פתרון התקנה מתאים. מפרט Siemens למסך TC5 ‏5WG1205-2AB21 מציין מרחק קיבוע של 60 מ״מ; מפרט Gewiss לקופסה GW24403 מציין 83.5 מ״מ. המסך אינו מתחבר ישירות לברגים במרווח הזה. I Feel בודקת אם יש תושבת מתאימה או שנדרשת קופסה אחרת. למסך נדרשת גם הזנת עזר.';
 const planningQuestion = 'איזו קופסה ותושבת לרשום בתוכנית אם דגם המפסק עוד לא נבחר?';
-const planningAnswer = 'אם דגם המפסק עוד לא נבחר, רשמו ״נקודת שליטה KNX — דגם קופסה ותושבת לאישור לפני הזמנה וסגירת הקיר״. בתוכנית סמנו חדר, מיקום, סוג קיר, חומר ועובי הגמר, עומק פנוי ואם נדרש קו אפס. אם כבר הותקנה קופסה, תעדו גם מק״ט ומרחק בין הברגים. I Feel מתכננת את נקודת השליטה, בודקת קופסה ותושבת מול שרטוט הדגם שנבחר, ומוסרת לחשמלאי את הפרטים המאושרים לתיאום הביצוע.';
+const planningAnswer = 'אם דגם המפסק עוד לא נבחר, רשמו ״נקודת שליטה KNX — דגם קופסה ותושבת לאישור לפני הזמנה וסגירת הקיר״. סמנו חדר, מיקום, סוג קיר, חומר ועובי הגמר, עומק פנוי והאם חזית המפסק צריכה להיות שקועה ומיושרת עם פני הקיר לאחר הגמר. אם כבר הותקנה קופסה, תעדו גם מק״ט ומרחק בין הברגים. את דרישות ההזנה מתעדים בנפרד לפי מפרט הדגם שנבחר. I Feel מתכננת את נקודת השליטה, בודקת את הקופסה והתושבת מול שרטוט הדגם ומוסרת לחשמלאי את הפרטים המאושרים. לאחר ההתקנה, I Feel משלבת את נקודת השליטה במערכת לפי המפרט שסוכם.';
 
 const faqs = [
   [gewissQuestion, gewissAnswer],
@@ -629,7 +629,7 @@ const jsonLd = JSON.stringify({
       <div class="advisor-shell">
         <div class="advisor-section-head"><h2 id="faq-title">שאלות נפוצות לפני שמתחילים</h2><p>תשובות קצרות בשפה פשוטה. ההמלצה בתוך הכלי תהיה מותאמת לחדרים שלכם.</p></div>
         <div class="advisor-faq-grid">
-          {faqs.filter(([question]) => question !== planningQuestion).map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+          {faqs.filter(([question]) => question !== gewissQuestion && question !== planningQuestion).map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
         </div>
       </div>
     </section>

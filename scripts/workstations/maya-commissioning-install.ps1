@@ -16,7 +16,14 @@ param(
     [switch]$ConfirmMayaWorkstation,
 
     [Parameter()]
-    [switch]$VerifyOnly
+    [switch]$VerifyOnly,
+
+    [Parameter()]
+    [switch]$UpdateReadOnlyReview,
+
+    [Parameter()]
+    [ValidatePattern('^[0-9a-f]{40}$')]
+    [string]$ExpectedCommit
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,7 +52,8 @@ $requiredPayload = @(
     'payload\runtime\orchestrate-sales-system.mjs',
     'payload\runtime\maya-vault-bridge.mjs',
     'payload\runtime\maya-task-e2e-smoke.mjs',
-    'payload\runtime\maya-task-production-runner.mjs'
+    'payload\runtime\maya-task-production-runner.mjs',
+    'payload\runtime\maya-review-worker.mjs'
 )
 
 function Assert-SafeRoot {
@@ -192,6 +200,60 @@ foreach ($relative in $requiredPayload) {
 }
 if ($hashFailures.Count -gt 0) {
     throw "Bundle integrity failed: $($hashFailures -join ',')"
+}
+
+# An update of an already active worker must never run the commissioning reset.
+# Copy only the reviewed code/skill payload; preserve config, identity, prompts and locks.
+if ($UpdateReadOnlyReview) {
+    if (-not $ExpectedCommit -or $manifest.commit -cne $ExpectedCommit) { throw 'Expected merged commit is required for a review update.' }
+    $configFile = Join-Path $runtime 'config\config.json'
+    $configHash = (Get-FileHash -LiteralPath $configFile -Algorithm SHA256).Hash
+    $active = Get-Content -LiteralPath $configFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($active.identity.machineId -cne 'desktop-3lu7bmr' -or
+        $active.identity.role -cne 'maya-agent' -or
+        $active.identity.serviceIdentityVerified -ne $true -or
+        $active.taskQueue.protocol -cne 'MAYA_SALES_TASK_V2' -or
+        $active.taskQueue.ackResultWritesAllowed -ne $true) { throw 'Existing Maya identity and task transport are required.' }
+    $sessionLock = Join-Path $user 'ifeel-maya-gmail\worker.lock'
+    if (Test-Path -LiteralPath $sessionLock) { throw 'Maya is busy; update after the existing session releases its lock.' }
+    $updates = [ordered]@{
+        'payload\runtime\maya-vault-bridge.mjs' = (Join-Path $runtime 'jobs\maya-vault-bridge.mjs')
+        'payload\runtime\maya-task-production-runner.mjs' = (Join-Path $runtime 'jobs\maya-task-production-runner.mjs')
+        'payload\runtime\maya-review-worker.mjs' = (Join-Path $runtime 'jobs\maya-review-worker.mjs')
+        'payload\skills\maya-email-maintenance\SKILL.md' = (Join-Path $user '.codex\skills\maya-email-maintenance\SKILL.md')
+        'payload\skills\maya-email-maintenance\references\scheduled-review-evidence.md' = (Join-Path $user '.codex\skills\maya-email-maintenance\references\scheduled-review-evidence.md')
+        'payload\skills\management-system-telemetry\scripts\report-capability-run.mjs' = (Join-Path $user '.codex\skills\management-system-telemetry\scripts\report-capability-run.mjs')
+        'payload\skills\management-system-telemetry\scripts\run-journal.mjs' = (Join-Path $user '.codex\skills\management-system-telemetry\scripts\run-journal.mjs')
+    }
+    # Check every required payload against the manifest before the first mutation.
+    foreach ($entry in $updates.GetEnumerator()) {
+        $records = @($manifest.files | Where-Object { $_.path -ceq $entry.Key })
+        if ($records.Count -ne 1 -or
+            (Get-FileHash -LiteralPath (Join-Path $bundle $entry.Key) -Algorithm SHA256).Hash -ne $records[0].sha256) {
+            throw "Review update payload is not verified: $($entry.Key)"
+        }
+    }
+    $reviewBackup = Join-Path $user ('.ifeel-agent-backups\{0}-maya-review' -f (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+    $reviewHashes = @()
+    foreach ($entry in $updates.GetEnumerator()) {
+        $source = Join-Path $bundle $entry.Key
+        $destination = $entry.Value
+        if (-not $VerifyOnly -and $PSCmdlet.ShouldProcess($destination, 'Install verified Maya read-only review update')) {
+            if (Test-Path -LiteralPath $sessionLock) { throw 'Maya acquired its session lock during the update; remaining files are not installed.' }
+            Install-ManagedFile -Source $source -Destination $destination -BackupPath (Join-Path $reviewBackup $entry.Key) | Out-Null
+        }
+        $reviewHashes += [ordered]@{ path = $entry.Key; hashMatch =
+            (Test-Path -LiteralPath $destination -PathType Leaf) -and
+            ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash) }
+    }
+    if ((Get-FileHash -LiteralPath $configFile -Algorithm SHA256).Hash -ne $configHash) { throw 'Runtime config changed during update; reconcile before use.' }
+    [ordered]@{
+        status = if (@($reviewHashes | Where-Object { -not $_.hashMatch }).Count -eq 0) { 'REVIEW_UPDATE_VERIFIED' } else { 'REVIEW_UPDATE_INCOMPLETE' }
+        commit = $manifest.commit; files = $reviewHashes; configUnchanged = $true
+        schedulersChanged = 0; credentialsChanged = 0; businessActions = 0
+        runtimeExecutionVerified = $false; backupRoot = $reviewBackup
+    } | ConvertTo-Json -Depth 8
+    return
 }
 
 $codexRoot = Join-Path $user '.codex'
@@ -348,7 +410,7 @@ if (-not $VerifyOnly) {
             Copy-Item -LiteralPath (Join-Path $bundle "payload\runtime\$contract") -Destination $contractTarget -Force
         }
     }
-    foreach ($job in @('orchestrate-sales-system.mjs', 'maya-vault-bridge.mjs', 'maya-task-e2e-smoke.mjs', 'maya-task-production-runner.mjs')) {
+    foreach ($job in @('orchestrate-sales-system.mjs', 'maya-vault-bridge.mjs', 'maya-task-e2e-smoke.mjs', 'maya-task-production-runner.mjs', 'maya-review-worker.mjs')) {
         $jobTarget = Join-Path $runtimeJobsRoot $job
         if (Test-Path -LiteralPath $jobTarget -PathType Leaf) {
             $jobBackup = Join-Path $backupRoot "runtime\jobs\$job"
@@ -387,7 +449,7 @@ $taskContractHashes = foreach ($contract in @('bus-message.schema.json', 'maya-t
     }
 }
 $allTaskContractsVerified = @($taskContractHashes | Where-Object { -not $_.hashMatch }).Count -eq 0
-$taskRuntimeHashes = foreach ($job in @('orchestrate-sales-system.mjs', 'maya-vault-bridge.mjs', 'maya-task-e2e-smoke.mjs', 'maya-task-production-runner.mjs')) {
+$taskRuntimeHashes = foreach ($job in @('orchestrate-sales-system.mjs', 'maya-vault-bridge.mjs', 'maya-task-e2e-smoke.mjs', 'maya-task-production-runner.mjs', 'maya-review-worker.mjs')) {
     $source = Join-Path $bundle "payload\runtime\$job"
     $target = Join-Path $runtimeJobsRoot $job
     [ordered]@{

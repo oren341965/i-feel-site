@@ -45,3 +45,19 @@ Apply [Brown’s 15-route lead execution contract](../../ai-marketing-manager/re
 Show Oren what was actually prepared: task table, one finished creative draft, blockers with recovery
 actions, and verified results. When code changes are necessary, publish a tested Draft PR through the
 workstation script. Merge and runtime installation retain their existing approval boundaries.
+
+## Closed daily runs and manual recovery
+
+The default key remains one Jerusalem-local daily run. Before executing the
+manager, the managed launcher must verify that the journal acknowledged the
+requested key, capability and running status. Verify the terminal status too.
+A response that returns a historical failed or succeeded record is not evidence
+of a new run. Stop before repeating work when the start is not acknowledged.
+
+After fixing a diagnosed blocker, an explicitly authorized, bounded manual
+recovery may use the managed CLI's --run-key option, for example
+morning-sales-20261130-recovery-1. Choose the key once for that logical recovery
+and keep it unchanged for telemetry retries. Keep the historical daily record;
+never rewrite it or automatically generate another key to hide a failure.
+Use the existing host-bound reporter and config. This option does not change
+schedules, grant permissions, or authorize repeating an external mutation.
