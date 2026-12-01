@@ -140,6 +140,9 @@
     .replace(/(^| )זי וו?יי?ב(?= |$)/g, '$1zwave')
     .replace(/(^| )קיי אנ אקס(?= |$)/g, '$1knx')
     .replace(/(^| )(?:micro module|מיקרו מודול)(?= |$)/g, '$1micromodule')
+    .replace(/(^| )(?:דאלי|דלי|d a l i)(?= |$)/g, '$1dali')
+    .replace(/(^| )(?:בקנט|באקנט|bac net)(?= |$)/g, '$1bacnet')
+    .replace(/(^| )(?:קנקס|קנכ|k n x)(?= |$)/g, '$1knx')
     .replace(/\bwi fi\b/g, 'wifi')
     .replace(/\b(?:9025 ?eelectron|eelectron ?9025)\b/g, 'eelectron 9025')
     .replace(/\b(os|tc|gp|pxc|ap|mega) (\d+[a-z]?)\b/g, '$1$2');
@@ -206,8 +209,28 @@
     'eelectron': ['איאלקטרונ', 'אי אלקטרונ'],
     'איאלקטרונ': ['eelectron'],
     'אלקטרונ': ['eelectron'],
-    'בקר': ['actuator', 'controller', 'אקטואטור'],
-    'controller': ['בקר'],
+    'בקר': ['בקרי', 'בקרימ', 'actuator', 'controller', 'gateway', 'אקטואטור'],
+    'בקרי': ['בקר', 'controller', 'actuator', 'gateway'],
+    'בקרימ': ['בקר', 'controller', 'actuator', 'gateway'],
+    'gateway': ['בקר', 'בקר תקשורת'],
+    'controllers': ['controller', 'בקר', 'בקרימ'],
+    'actuators': ['actuator', 'בקר', 'בקרימ'],
+    'גייטווי': ['gateway', 'בקר'],
+    'power': ['כח', 'כוח'],
+    'supply': ['ספק'],
+    'ספק': ['supply'],
+    'כוח': ['power', 'כח'],
+    'כח': ['power', 'כוח'],
+    'output': ['יציאה', 'יציאות', 'output'],
+    'outputs': ['יציאה', 'יציאות', 'output'],
+    'input': ['כניסה', 'כניסות'],
+    'inputs': ['כניסה', 'כניסות'],
+    'relay': ['ממסר', 'ממסרימ'],
+    'ממסר': ['relay'],
+    'blind': ['תריס', 'תריסימ'],
+    'blinds': ['תריס', 'תריסימ'],
+    'bacnet': ['בקנט'],
+    'controller': ['בקר', 'בקרי', 'בקרימ', 'gateway', 'actuator'],
     'bms': ['בקרת מבנה', 'ניהול מבנה', 'desigo'],
     'desigo': ['bms', 'דסיגו'],
     'דסיגו': ['desigo'],
@@ -434,7 +457,12 @@
     const asksSwitches = /(?:מפסק|מתג|לחצנ|knx|קנקס)/.test(normalizedQuery);
     if (asksAudio && record.url.startsWith('/av/')) score += 16;
     if (asksSwitches && (record.url === '/knx-switch-advisor/' || record.url === '/knx-switch-configurator/')) score += 8;
-    if (isProductUrl(record.url) && !isProductHubUrl(record.url)) score += 10;
+    const productIntent = /(?:^| )(?:בקר|בקרי|בקרימ|controller|controllers|gateway|actuator|actuators|גלאי|detector|sensor|דימר|dimmer|מפסק|switch|ספק|supply)(?= |$)/.test(normalizedQuery);
+    if (isProductUrl(record.url) && !isProductHubUrl(record.url)) {
+      score += 10;
+      if (productIntent && matchedTerms === termGroups.length && strongMatches >= 1) score += 36;
+    }
+    if (productIntent && record.url.includes('/projects/') && !modelScore) score *= 0.55;
     return score;
   };
 
