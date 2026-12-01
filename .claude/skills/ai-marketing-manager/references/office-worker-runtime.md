@@ -67,3 +67,42 @@ VerifyOnly reports actual installed hashes. An existing session lock postpones t
 update without touching the lock. No execution or 15/15 claim follows from install.
 The registered service identity must remain valid; an expiry/auth failure is a
 blocker, not permission to provision or extract a new secret.
+## Business work packages and the existing control handoff
+
+The existing morning cycle assigns each office route an actual Hebrew work
+package: exact copy/checklists, source-bound candidate assessment, and three
+prioritized next steps with owner, deadline and approval gate. The
+`business-work-plan` evidence row is an instruction specification, not an ACK
+or proof that a prospect exists. Same-day assignment keys remain immutable.
+
+Optional operator-prepared research lives privately in
+`<runtimeRoot>/state/brown-segment-research-YYYY-MM-DD.json`, for the Israel work
+date. Its schema is `schemaVersion: 1`, `workDate`, `generatedAt`, and `rows`.
+Each row has `route`, `candidateName`, `sourceUrl`, `signal`, `observedAt`,
+`evidenceDate` (or null), `unknowns`, `nextAction`, `draftInquiry`, and
+`classification: research_candidate_unqualified`. Use at most three candidates
+per route and thirty total. Source observations expire after 72 hours; missing,
+invalid, stale or oversized packets remain explicit source gaps. Public project
+listings do not establish buying interest, contact permission or CRM novelty.
+Keep real candidate packets out of this repository.
+
+After workers finish, the existing morning manager writes
+`10 Management/Brown Morning Handoff Latest.json` and `.md` in the configured
+Vault, with dated local and Vault archives. It revalidates original
+assignment/input/receipt/result hashes and the cycle's authenticated journal
+read-backs. The JSON binds the Markdown by artifact ID and SHA-256. Summaries,
+next actions and blockers are included; the complete draft remains in the
+verified local `result.json` referenced by the report.
+
+The existing execution-control task consumes this handoff and reads the original
+draft when needed. It must independently recheck current source/journal evidence
+and the native scheduler before certifying execution. A local or synced report
+is not proof that Oren received a notification. No new scheduler or external
+delivery channel is installed. Missing or rejected evidence is reported openly.
+
+The handoff can also include up to ten existing CRM treatment items from the
+current verified read-only Monday refresh. A mismatched or stale preview is
+blocked. Existing pipeline is never assigned to a vertical by inference and
+never counted as new acquisition. Customer contact, publication, campaign/CRM
+changes, H03 native proof and qualified-lead certification retain their existing
+gates.
