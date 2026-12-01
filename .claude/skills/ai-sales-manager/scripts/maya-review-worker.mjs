@@ -239,14 +239,33 @@ export function verifyClosedScheduledTurn(text, claim, now = new Date()) {
   const matching = starts.filter(e => e.payload.turn_id === claim.native?.turnId);
   const complete = events.filter(e => e.type === 'event_msg' && e.payload?.type === 'task_complete'
     && e.payload.turn_id === claim.native?.turnId);
-  if (matching.length !== 1 || complete.length !== 1 || starts.at(-1) !== matching[0]) fail('MAYA_COMPLETED_OWNER_TURN_REQUIRED');
+  if (matching.length !== 1 || complete.length !== 1) fail('MAYA_COMPLETED_OWNER_TURN_REQUIRED');
   const startTime = Date.parse(matching[0].timestamp), endTime = Date.parse(complete[0].timestamp);
   const native = verifyNativeScheduledTurn(JSON.stringify(matching[0]), claim.native.turnId, new Date(startTime + 1));
   if (native.ownerThreadId !== claim.native.ownerThreadId || native.eventDigest !== claim.native.eventDigest
       || native.startedAt !== claim.native.startedAt || native.trigger !== claim.native.trigger
       || !Number.isFinite(endTime) || !Number.isFinite(Date.parse(claim.startedAt)) || endTime < Date.parse(claim.startedAt)
       || Date.parse(claim.startedAt) < startTime || endTime > now.getTime()) fail('MAYA_COMPLETED_TURN_BINDING_MISMATCH');
-  return {finishedAt:new Date(endTime).toISOString(), completionDigest:sha(JSON.stringify(complete[0]))};
+  // A stale claim may outlive later scheduled checks. Every owner turn since
+  // this attempt must be uniquely completed, ordered and inactive.
+  const lifecycle = events.slice(events.indexOf(matching[0])).filter(e => e.type === 'event_msg'
+    && ['task_started','task_complete'].includes(e.payload?.type));
+  const seen = new Set(); let lastEnd = -Infinity;
+  if (lifecycle.length % 2 !== 0) fail('MAYA_COMPLETED_OWNER_TURN_REQUIRED');
+  for (let i = 0; i < lifecycle.length; i += 2) {
+    const start = lifecycle[i], end = lifecycle[i+1], id = start.payload.turn_id;
+    const at = Date.parse(start.timestamp), until = Date.parse(end.timestamp);
+    if (start.payload.type !== 'task_started' || end.payload.type !== 'task_complete'
+        || !UUID.test(id ?? '') || end.payload.turn_id !== id || seen.has(id)
+        || starts.filter(e => e.payload.turn_id === id).length !== 1
+        || events.filter(e => e.type === 'event_msg' && e.payload?.type === 'task_complete'
+          && e.payload.turn_id === id).length !== 1
+        || !Number.isFinite(at) || !Number.isFinite(until) || at < lastEnd || until < at
+        || until > now.getTime()) fail('MAYA_COMPLETED_OWNER_TURN_REQUIRED');
+    seen.add(id); lastEnd = until;
+  }
+  return {finishedAt:new Date(endTime).toISOString(), completionDigest:sha(JSON.stringify(complete[0])),
+    ownerTailDigest:sha(JSON.stringify(lifecycle))};
 }
 
 async function requireNoSessionLock() {
@@ -380,7 +399,8 @@ export async function reconcileMayaFailedReview({configPath,taskId,input}, ports
   requireFailureReceipt(receipt,expected);
   await noLock();
   const after = verifyClosedScheduledTurn(await transcript(input),claim);
-  if (after.completionDigest !== completed.completionDigest || sha(await readFile(path)) !== input.claimSha256) fail('MAYA_RECONCILIATION_CLAIM_CHANGED');
+  if (after.completionDigest !== completed.completionDigest || after.ownerTailDigest !== completed.ownerTailDigest
+      || sha(await readFile(path)) !== input.claimSha256) fail('MAYA_RECONCILIATION_CLAIM_CHANGED');
   await assertNoAttemptReceipts(runtime,claim);
   claim.phase = 'FAILED_RECONCILED';
   claim.reconciliation = {status:'FAILED_BEFORE_ACK_RECONCILED',originalDigest:input.claimSha256,

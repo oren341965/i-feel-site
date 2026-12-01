@@ -98,3 +98,8 @@ DPAPI, network failures, journal failures and other process exit codes. Only
 allowlisted error codes are saved in claim.failure; raw stderr, credentials and
 customer content are never persisted or printed. A generic legacy
 MAYA_SERVICE_AUTHENTICATION_FAILED does not prove that credentials expired.
+
+Later owner turns do not erase an older failed attempt. Reconciliation requires
+every subsequent turn to have completed in order, with no active turn or lock.
+It rechecks the complete lifecycle digest after server verification so even a
+newly completed intervening turn leaves the original claim unresolved.

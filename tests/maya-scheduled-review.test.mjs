@@ -218,3 +218,41 @@ test('existing completed server receipt prevents a terminal rewrite even when na
   await assert.rejects(()=>reconcileMayaFailedReview(f.reconcileArgs,f.maintenance),/SERVER_RECEIPT_EXISTS/);
   assert.equal(reports,0);assert.equal(sha(await readFile(f.path)),sha(f.original));
 });
+
+function completedTailFixture() {
+  const original = startEvent('2026-12-01T06:56:21.536Z');
+  const complete = (at,id) => ({timestamp:at,type:'event_msg',payload:{type:'task_complete',turn_id:id}});
+  const next = '01a23108-b2d3-7ba3-9788-d45d8da3911a', last = '01a231b1-310a-7593-b533-fd525cb8e945';
+  const events = [original,complete('2026-12-01T07:06:23.616Z',turn),
+    startEvent('2026-12-01T09:56:23.852Z',next),complete('2026-12-01T10:05:26.430Z',next),
+    startEvent('2026-12-01T13:00:26.198Z',last),complete('2026-12-01T13:08:37.964Z',last)];
+  const claim = {native:verifyNativeScheduledTurn(JSON.stringify(original),turn,new Date('2026-12-01T06:56:22Z')),
+    startedAt:'2026-12-01T06:58:55.457Z'};
+  return {events,claim,now:new Date('2026-12-01T16:00:00Z'),serialize:items=>items.map(x=>JSON.stringify(x)).join('\n')};
+}
+test('completed original attempt remains reconcilable after later completed owner turns',()=>{
+  const f=completedTailFixture();
+  const result=verifyClosedScheduledTurn(f.serialize(f.events),f.claim,f.now);
+  assert.equal(result.finishedAt,f.events[1].timestamp);
+  assert.equal(result.completionDigest,sha(JSON.stringify(f.events[1])));
+  assert.match(result.ownerTailDigest,/^[a-f0-9]{64}$/);
+  assert.notEqual(result.ownerTailDigest,verifyClosedScheduledTurn(f.serialize(f.events.slice(0,2)),f.claim,f.now).ownerTailDigest);
+});
+test('reconciliation still rejects active, overlapping, duplicate or malformed later owner turns',()=>{
+  const f=completedTailFixture();
+  const malformed=structuredClone(f.events);malformed[3].timestamp='invalid';
+  const overlap=structuredClone(f.events);overlap[4].timestamp='2026-12-01T10:00:00Z';
+  for(const events of [f.events.slice(0,-1),f.events.filter((_,i)=>i!==3),[...f.events,...f.events.slice(2,4)],malformed,overlap]) {
+    assert.throws(()=>verifyClosedScheduledTurn(f.serialize(events),f.claim,f.now),/MAYA_/);
+  }
+});
+test('reconciliation detects an owner turn completed during server verification',async t=>{
+  const f=await failedFixture(t);let reads=0;
+  const at=JSON.parse(f.transcript.split('\n').at(-1)).timestamp;
+  const later='01a23108-b2d3-7ba3-9788-d45d8da3911a';
+  const extended=f.transcript+'\n'+JSON.stringify(startEvent(at,later))+'\n'+JSON.stringify({timestamp:at,type:'event_msg',payload:{type:'task_complete',turn_id:later}});
+  f.maintenance.readOwnerRollout=async()=>++reads===1?f.transcript:extended;
+  await assert.rejects(()=>reconcileMayaFailedReview(f.reconcileArgs,f.maintenance),/CLAIM_CHANGED/);
+  assert.equal(sha(await readFile(f.path)),sha(f.original));
+  assert.deepEqual(await readdir(join(f.vault,'AI-Sales','_bus','maya-to-manager')),[]);
+});
