@@ -8,6 +8,7 @@ import { collectRouteEvidence } from '../.claude/skills/ai-marketing-manager/scr
 import { makeInternalAssignment } from '../.claude/skills/ai-marketing-manager/scripts/worker-cycle.mjs';
 import { roleFor } from '../.claude/skills/ai-marketing-manager/scripts/worker-roster.mjs';
 import { validateWorkerAssignment } from '../.claude/skills/ai-marketing-manager/scripts/codex-worker.mjs';
+import { SALES_SCHEMA_VERSION } from '../.claude/skills/ai-sales-manager/scripts/analyze-sales.mjs';
 const now = new Date('2026-12-02T03:00:00Z');
 const row = route => ({ route, candidateName:'Example public project', sourceUrl:'https://example.com/project', signal:'Official project listing; no purchasing intent verified.', observedAt:'2026-12-01T19:00:00Z', evidenceDate:null, unknowns:['Project stage, interest and permission remain unverified.'], nextAction:'Brown verifies stage and existing CRM ownership before requesting contact approval.', draftInquiry:'Internal draft for approval only: would a controls planning review be relevant to this project?', classification:'research_candidate_unqualified' });
 async function setup(t) {
@@ -63,7 +64,7 @@ test('oversized Hebrew research remains an explicit source gap instead of strand
 test('collector uses embedded aggregate generation time, withholds stale aggregate and includes unqualified research',async t=>{
  const {root}=await setup(t);const configPath=join(root,'config.json');const snapshot=join(root,'aggregate.json');
  await writeFile(configPath,JSON.stringify({runtimeRoot:root,connections:{monday:{snapshotFile:snapshot}}}));
- const snap={schemaVersion:1,boardId:'2732725332',analysisComplete:true,generatedAt:'2026-11-01T03:00:00Z',counts:{open:55}};
+ const snap={schemaVersion:SALES_SCHEMA_VERSION,boardId:'2732725332',analysisComplete:true,generatedAt:'2026-11-01T03:00:00Z',counts:{open:55}};
  await writeFile(snapshot,JSON.stringify(snap));await utimes(snapshot,now,now);
  const get=()=>collectRouteEvidence({assignment:{route:'V01'},configPath,now,fetchImpl:async()=>{throw new Error('offline');}});
  let rows=await get();let aggregate=JSON.parse(rows.find(r=>r.id==='sales-aggregate').text);
@@ -71,4 +72,6 @@ test('collector uses embedded aggregate generation time, withholds stale aggrega
  assert.equal(JSON.parse(rows.find(r=>r.id==='segment-research-candidates').text).rows.length,1);
  await writeFile(snapshot,JSON.stringify({...snap,generatedAt:now.toISOString()}));rows=await get();aggregate=JSON.parse(rows.find(r=>r.id==='sales-aggregate').text);
  assert.equal(aggregate.usableAsCurrent,true);assert.equal(aggregate.aggregate.counts.open,55);
+ await writeFile(snapshot,JSON.stringify({...snap,schemaVersion:SALES_SCHEMA_VERSION-1,generatedAt:now.toISOString()}));rows=await get();aggregate=JSON.parse(rows.find(r=>r.id==='sales-aggregate').text);
+ assert.equal(aggregate.usableAsCurrent,false);assert.equal(aggregate.aggregate,null);
 });
