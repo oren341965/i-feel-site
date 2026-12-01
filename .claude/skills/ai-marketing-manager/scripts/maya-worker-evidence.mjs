@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import * as canonicalBridge from '../../ai-sales-manager/scripts/maya-vault-bridge.mjs';
-import {readManagedJournal} from '../../ai-sales-manager/scripts/run-morning-managed.mjs';
+import {readManagedJournal} from '../../ai-sales-manager/scripts/managed-telemetry.mjs';
 import {createMayaReceiptPort} from './maya-receipt-port.mjs';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const HOST = 'desktop-3lu7bmr';
