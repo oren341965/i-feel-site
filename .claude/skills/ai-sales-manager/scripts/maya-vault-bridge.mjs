@@ -1391,7 +1391,7 @@ async function writeProductionNoSendResult({ runtime, task, now, executionState,
 
 // Evidence is supplied by the verified Maya caller after live reads. This path has
 // no customer/channel adapter and never changes the immutable assignment or its gates.
-export async function reviewMayaTaskReadOnly({ configPath, taskId, evidence, now = new Date() }) {
+async function loadReadOnlyReviewContext({ configPath, taskId, evidence, now = new Date() }) {
   const runtime = await loadMayaBridgeConfig(configPath);
   if (runtime.config.identity?.role !== 'maya-agent') throw new Error('MAYA_ROLE_MISMATCH');
   const identity = mayaProductionServiceIdentity(runtime);
@@ -1425,6 +1425,29 @@ export async function reviewMayaTaskReadOnly({ configPath, taskId, evidence, now
   if (task.test_task !== false || task.execution_origin !== 'MANAGER') {
     throw new Error('MAYA_READ_ONLY_ASSIGNMENT_INVALID');
   }
+  return {runtime, identity, identityVerifiedAt, safety, reviewAttemptId, task, warnings};
+}
+
+export async function beginMayaReadOnlyReview({configPath, taskId, evidence, now = new Date()}) {
+  const {runtime, identity, reviewAttemptId, task, warnings, safety} =
+    await loadReadOnlyReviewContext({configPath, taskId, evidence, now});
+  const messageKey = createHash('sha256').update(`${task.task_id}\n${reviewAttemptId}`).digest('hex').slice(0, 32);
+  const acknowledgement = validateCreatedMayaSalesTaskMessage({
+    ...createMayaSalesTaskAck({
+      assignment: task, messageId: `maya-review-${messageKey}-ack`, now, serviceIdentity: identity,
+    }),
+    execution_mode: 'READ_ONLY_REVIEW',
+    review_attempt_id: reviewAttemptId,
+  });
+  const ackWrite = await writeMayaSalesTaskMessageOnce(runtime.mayaToManager, acknowledgement);
+
+  const persisted = await readJsonFile(ackWrite.path);
+  return {status: 'READ_ONLY_ACKNOWLEDGED', acknowledgement: persisted, ackWrite, warnings, safety};
+}
+
+export async function reviewMayaTaskReadOnly({ configPath, taskId, evidence, now = new Date() }) {
+  const {runtime, identity, identityVerifiedAt, safety, reviewAttemptId, task, warnings} =
+    await loadReadOnlyReviewContext({configPath, taskId, evidence, now});
   const responses = await readMayaSalesTaskMessages(runtime.mayaToManager);
   const existing = responses.messages.find(({ message }) => (
     message.task_id === task.task_id && message.message_type === 'MAYA_SALES_TASK_RESULT'
@@ -1513,7 +1536,7 @@ export async function reviewMayaTaskReadOnly({ configPath, taskId, evidence, now
     managerCallbackResult: resultWrite.created ? 'RESULT_CREATED' : 'RESULT_REUSED',
     error: disposition === 'BLOCKED' ? nextAction : null,
   });
-  return { status: `READ_ONLY_${disposition}`, duplicate: false, acknowledgement, ackWrite, result, resultWrite, warnings, safety };
+  return { status: `READ_ONLY_${disposition}`, duplicate: false, acknowledgement: await readJsonFile(ackWrite.path), ackWrite, result, resultWrite, warnings, safety };
 }
 
 export async function prepareMayaProductionTask({

@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 
 import {
   acknowledgeMayaSalesTask,
+  beginMayaReadOnlyReview,
   assignMayaSalesTask,
   createMayaSalesTask,
   createMayaActionAuthorization,
@@ -1164,4 +1165,17 @@ test('WAITING_FOR_CUSTOMER requires a verified next-treatment Monday read-back',
   assert.equal(verified.execution_state, 'WAITING_FOR_CUSTOMER');
   assert.equal(verified.manager_status, 'ממתינים ללקוח');
   assert.equal(verified.completed, false);
+});
+test('separate read-only begin persists one ACK before review; finish preserves its actual timestamp', async t => {
+  const f = await readOnlyReviewFixture(t);
+  const start = await beginMayaReadOnlyReview({configPath:f.mayaConfigPath,taskId:f.assignment.task_id,evidence:f.evidence,now:NOW});
+  assert.equal(start.status,'READ_ONLY_ACKNOWLEDGED');
+  assert.equal((await readdir(join(f.vaultRoot,'AI-Sales','_bus','maya-to-manager'))).length,1);
+  const later = new Date(NOW.getTime()+60000);
+  const again = await beginMayaReadOnlyReview({configPath:f.mayaConfigPath,taskId:f.assignment.task_id,evidence:f.evidence,now:later});
+  assert.equal(again.acknowledgement.event_at,start.acknowledgement.event_at);
+  const finished = await reviewMayaTaskReadOnly({configPath:f.mayaConfigPath,taskId:f.assignment.task_id,evidence:f.evidence,now:later});
+  assert.equal(finished.acknowledgement.event_at,start.acknowledgement.event_at);
+  assert.equal(new Date(finished.result.event_at).getTime(),later.getTime());
+  assert.equal((await readdir(join(f.vaultRoot,'AI-Sales','_bus','maya-to-manager'))).length,2);
 });
