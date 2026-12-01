@@ -100,6 +100,19 @@ if (!sitemap.includes('https://i-feel.co.il/as-made/')) errors.push('sitemap: AS
 if (!homepage.includes('href="/as-made/"')) errors.push('homepage: footer link to AS-MADE hub is missing');
 
 const searchRecords = JSON.parse(await readFile(path.join(distRoot, 'search-index.json'), 'utf8'));
+const imageRecords = searchRecords.filter((record) => record.image);
+if (!imageRecords.length) errors.push('search index: no image thumbnails indexed');
+for (const record of imageRecords) {
+  if (!/^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(record.image) || record.image.startsWith('//') || record.image.includes('..')) {
+    errors.push('search index: invalid local thumbnail for ' + record.url);
+    continue;
+  }
+  try {
+    await readFile(path.join(distRoot, record.image.slice(1)));
+  } catch {
+    errors.push('search index: missing thumbnail for ' + record.url);
+  }
+}
 const dimmerPdf = searchRecords.find((record) => record.url === '/assets/catalogs/zwave-glass-dimmer-spec.pdf');
 if (dimmerPdf?.type !== 'pdf' || !/דימר.*Z-Wave/.test(dimmerPdf.title)) errors.push('search index: searchable Z-Wave dimmer PDF is missing');
 const asMadeSearchRecord = searchRecords.find((record) => record.url === '/as-made/');
