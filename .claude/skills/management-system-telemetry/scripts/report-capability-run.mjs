@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readRunJournal } from './run-journal.mjs';
+import { readRunJournal, inspectRunJournal } from './run-journal.mjs';
 
 const DEFAULT_BASE_URL = 'https://i-feel-management-system.oren341965.chatgpt.site';
 const TERMINAL_STATUSES = new Set(['succeeded', 'failed', 'blocked']);
@@ -21,6 +21,7 @@ Options:
   --errors <n>              Non-negative integer (default 0)
   --cost-micros <n>         Non-negative integer microdollars (default 0)
   --evidence-ref <value>    Sanitized internal evidence reference, max 300 chars
+  --inspect-journal         Inspect an exact existing key or confirmed absence; never POST
   --read-journal            Read existing evidence only; never POST\n  --journal-host <slug>     Exact host to read (only with --read-journal)\n  --verify-journal          Independently read back the accepted POST\n  --dry-run                 Validate and print the sanitized envelope only
   --help                    Show this help`;
 }
@@ -35,7 +36,7 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--help') return { help: true };
-    if (argument === '--read-journal' || argument === '--verify-journal') {
+    if (argument === '--read-journal' || argument === '--verify-journal' || argument === '--inspect-journal') {
       result[argument.slice(2)] = true;
       continue;
     }
@@ -176,11 +177,15 @@ if (parsedBaseUrl.protocol !== 'https:' && parsedBaseUrl.hostname !== '127.0.0.1
 }
 
 try {
-  if (args['journal-host'] && !args['read-journal']) fail('--journal-host requires --read-journal');
+  if (args['journal-host'] && !args['read-journal'] && !args['inspect-journal']) fail('--journal-host requires a read-only journal operation');
+  if (args['inspect-journal'] && (args['read-journal'] || args['verify-journal'])) fail('--inspect-journal cannot be combined with other journal operations');
   const expected = {...envelope, hostSlug: args['journal-host'] ?? envelope.hostSlug};
-  const result = args['read-journal']
+  const result = args['read-journal'] || args['inspect-journal']
     ? {ok: true, readOnly: true}
     : await postEnvelope(parsedBaseUrl, siteToken, runToken, envelope);
+  if (args['inspect-journal']) {
+    result.journalInspection = await inspectRunJournal({baseUrl:parsedBaseUrl,siteToken,expected});
+  }
   if (args['read-journal'] || args['verify-journal']) {
     result.journal = await readRunJournal({baseUrl: parsedBaseUrl, siteToken, expected});
   }
