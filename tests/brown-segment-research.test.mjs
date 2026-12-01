@@ -39,6 +39,16 @@ test('research reader rejects symlinked packets',async t=>{
  const {root,path,packet}=await setup(t);const other=join(root,'other.json');await writeFile(other,JSON.stringify(packet));await rm(path);await symlink(other,path);
  assert.equal((await readSegmentResearch({config:{runtimeRoot:root},route:'V01',now})).status,'RESEARCH_INVALID_OR_STALE');
 });
+test('preplanned assignments retain their bound research when the new collector is installed',async t=>{
+ const {root}=await setup(t);const configPath=join(root,'config.json');await writeFile(configPath,JSON.stringify({runtimeRoot:root}));
+ const assignment=makeInternalAssignment({role:roleFor('V01'),now,policy:'Read-only policy.',sourceRef:'existing-route-plan'});
+ assignment.evidence.push({id:'segment-research-candidates',text:JSON.stringify({status:'RESEARCH_READY_FOR_REVIEW',rows:[row('V01')]}),observedAt:now.toISOString(),kind:'verified_existing_artifact'});
+ const original=JSON.stringify(assignment);
+ const collected=await collectRouteEvidence({assignment,configPath,now,fetchImpl:async()=>{throw new Error('offline');}});
+ assert.equal(collected.some(r=>r.id==='segment-research-candidates'),false);
+ assert.equal(JSON.stringify(assignment),original);
+ validateWorkerAssignment({...assignment,evidence:[...assignment.evidence,...collected]},now.getTime());
+});
 test('oversized Hebrew research remains an explicit source gap instead of stranding a daily worker claim',async t=>{
  const {root,path,packet}=await setup(t);
  packet.rows=Array.from({length:3},(_,i)=>({...row('V01'),sourceUrl:`https://example.com/${i}`,signal:'א'.repeat(1800),nextAction:'א'.repeat(1200),draftInquiry:'א'.repeat(2000),unknowns:Array(8).fill('א'.repeat(400))}));

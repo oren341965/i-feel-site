@@ -54,7 +54,9 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
      rows.push(evidence('geo-existing-protocol',{modifiedAt:meta.mtime.toISOString(),version:p.version,lockedSince:p.locked_since,promptCount:p.prompts?.length,engines:p.engines,prompts:p.prompts,requiredCurrentSample:40,currentSampleMeasured:false,limit:'Historic protocol inspected now; this is not a fresh live-engine sample.'},now,'verified_existing_artifact'));
    } catch {rows.push(evidence('geo-existing-protocol',{status:'READ_FAILED',currentSampleMeasured:false,requiredCurrentSample:40},now));}
  }
- if(/^V(?:0[1-9]|10)$/u.test(assignment.route)){
+ // Operator-prepared assignments may already bind research immutably. Do not
+ // replace that source or append a duplicate evidence ID during installation.
+ if(/^V(?:0[1-9]|10)$/u.test(assignment.route)&&!assignment.evidence?.some(row=>row.id==='segment-research-candidates')){
    rows.push(evidence('segment-research-candidates',await readSegmentResearch({config,route:assignment.route,now}),now,'verified_existing_artifact'));
  }
  // Collected source sizes must fit the real worker envelope before inference.
