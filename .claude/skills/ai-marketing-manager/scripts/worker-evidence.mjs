@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { roleFor } from './worker-roster.mjs';
 import { collectGoogleAdsReadOnly } from '../../google-ads-manager/scripts/google-ads-readonly.mjs';
 import { readSegmentResearch } from './segment-research.mjs';
+import { SALES_SCHEMA_VERSION } from '../../ai-sales-manager/scripts/analyze-sales.mjs';
 const LIMIT=1024*1024;
 const digest=x=>createHash('sha256').update(x).digest('hex');
 const evidence=(id,text,now,kind='live_read_only')=>({id,text:typeof text==='string'?text:JSON.stringify(text),observedAt:now.toISOString(),kind});
@@ -42,7 +43,7 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
      const raw=await readFile(snapshot,'utf8');if(Buffer.byteLength(raw)>20000)throw new Error('limit');
      const snap=JSON.parse(raw.replace(/^\uFEFF/u,''));
      const ageMs=now.getTime()-Date.parse(snap.generatedAt);
-     const usableAsCurrent=snap.schemaVersion===1&&String(snap.boardId)==='2732725332'&&snap.analysisComplete===true&&Number.isFinite(ageMs)&&ageMs>=0&&ageMs<=86400000;
+     const usableAsCurrent=snap.schemaVersion===SALES_SCHEMA_VERSION&&String(snap.boardId)==='2732725332'&&snap.analysisComplete===true&&Number.isFinite(ageMs)&&ageMs>=0&&ageMs<=86400000;
      rows.push(evidence('sales-aggregate',{ageMs:Number.isFinite(ageMs)?ageMs:null,sourceObservedAt:snap.generatedAt??null,usableAsCurrent,aggregate:usableAsCurrent?snap:null,limit:'Aggregate cannot verify individual contact, attribution or human qualification. Stale or invalid content is withheld; collection time does not refresh source time.'},now));
    }catch {rows.push(evidence('sales-aggregate',{status:'READ_FAILED'},now));}
  }
