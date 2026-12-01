@@ -43,6 +43,15 @@
             </svg>
           </button>
         </form>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label for="site-search-filter" class="sr-only">סוג תוצאה</label>
+          <select id="site-search-filter" class="rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm">
+            <option value="all">כל התוצאות</option>
+            <option value="product">מוצרים ומפרטים</option>
+            <option value="pdf">מסמכי PDF</option>
+            <option value="content">תוכן ומדריכים</option>
+          </select>
+        </div>
       </div>
 
       <div class="min-h-48 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
@@ -88,6 +97,7 @@
     body: string;
     type?: 'pdf';
     identifiers?: string;
+    image?: string;
   };
 
   type PreparedRecord = SearchRecord & {
@@ -109,6 +119,11 @@
   const results = document.querySelector<HTMLOListElement>('#site-search-results');
   const moreButton = document.querySelector<HTMLButtonElement>('#site-search-more');
 
+  const filter = document.querySelector<HTMLSelectElement>('#site-search-filter');
+  const trackSearch = (name: string, params: Record<string, string | number>) => {
+    const analytics = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+    if (typeof analytics === 'function') analytics('event', name, { ...params, send_to: 'G-6MHSG7Z8DV' });
+  };
   let indexPromise: Promise<PreparedRecord[]> | undefined;
   let debounceTimer: number | undefined;
   const resultsPerPage = 10;
@@ -191,12 +206,36 @@
     'eelectron': ['איאלקטרונ', 'אי אלקטרונ'],
     'איאלקטרונ': ['eelectron'],
     'אלקטרונ': ['eelectron'],
+    'בקר': ['actuator', 'controller', 'אקטואטור'],
+    'controller': ['בקר'],
+    'bms': ['בקרת מבנה', 'ניהול מבנה', 'desigo'],
+    'desigo': ['bms', 'דסיגו'],
+    'דסיגו': ['desigo'],
+    'מיזוג': ['hvac', 'מזגנ', 'מזגנימ'],
+    'hvac': ['מיזוג'],
+    'מזגנ': ['מיזוג', 'hvac'],
+    'נוכחות': ['presence', 'occupancy'],
+    'presence': ['נוכחות'],
+    'occupancy': ['נוכחות', 'תפוסה'],
+    'גלאי': ['חיישנ', 'sensor', 'detector'],
+    'חיישנ': ['גלאי', 'sensor'],
+    'sensor': ['חיישנ', 'גלאי'],
+    'תאורה': ['lighting'],
+    'lighting': ['תאורה'],
+    'תריס': ['תריסימ', 'shutter', 'blinds'],
+    'shutter': ['תריס'],
+    'הצפה': ['leak', 'water leak'],
+    'leak': ['הצפה'],
+    'טאצוואנד': ['touchwand'],
+    'touchwand': ['טאצוואנד'],
+    'דאלי': ['dali'],
+    'dali': ['דאלי'],
   };
 
   const getTermVariants = (term: string) => {
     const variants = new Set([term]);
     for (const synonym of TERM_SYNONYMS[term] || []) variants.add(synonym);
-    if (!/[\u0590-\u05ff]/.test(term)) return [...variants];
+    if (!/[\u0590-\u05ff]/.test(term)) return [...variants].map(normalize).filter(Boolean);
 
     if (term.length > 3 && /^[ובכלמשה]/.test(term)) variants.add(term.slice(1));
     for (const variant of [...variants]) {
@@ -233,11 +272,20 @@
     return /^[א-ת]{4,}$/.test(term) && [...'ובלכמשה'].some((prefix) => padded.includes(` ${prefix}${term}`));
   };
 
-  const fillerWords = new Set(['את', 'של', 'על', 'עם', 'כל', 'יש', 'איפה', 'מחפש', 'מחפשת', 'תמצא', 'הראה', 'the', 'for', 'with', 'please', 'find', 'show', 'me']);
+  const fillerWords = new Set(['איכ', 'אפשר', 'ניתנ', 'אני', 'אנחנו', 'רוצה', 'צריכ', 'צריכה', 'מה', 'איזה', 'איזו', 'how', 'can', 'i', 'need', 'את', 'של', 'על', 'עם', 'כל', 'יש', 'איפה', 'מחפש', 'מחפשת', 'תמצא', 'הראה', 'the', 'for', 'with', 'please', 'find', 'show', 'me']);
   const getQueryTerms = (query: string) => {
     const terms = [...new Set(query.split(' ').filter((term) => term.length > 1 || /^\d$/.test(term)))];
     const meaningful = terms.filter((term) => !fillerWords.has(term));
     return meaningful.length ? meaningful : terms;
+  };
+
+  // Only attempt keyboard-layout recovery when the original query has no matches.
+  const recoverKeyboard = (query: string) => {
+    // Standard Israeli keyboard, including punctuation keys.
+    const keys: Record<string, string> = {q:'/',w:"'",e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'ן',o:'ם',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'ך',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'ץ',';':'ף'};
+    if (!/^[a-z ,.;']+$/i.test(query) && !/^[א-ת ]+$/.test(query)) return '';
+    const mapping = /^[a-z ,.;']+$/i.test(query) ? keys : Object.fromEntries(Object.entries(keys).map(([key, value]) => [value, key]));
+    return [...query.toLowerCase()].map((char) => mapping[char] || char).join('');
   };
 
   const getModelPattern = (query: string) => {
@@ -397,6 +445,13 @@
 
     if (!matches.length) {
       status.textContent = `לא נמצאו תוצאות עבור „${query}”. נסו מונח קצר, מק״ט או מספר יציאות.`;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/help/';
+      link.className = 'block rounded-xl border border-brand-100 p-4 text-accent-700 font-bold';
+      link.textContent = 'לא מצאתם את מה שחיפשתם? למרכז השירות והעזרה';
+      item.append(link);
+      results.append(item);
       return;
     }
 
@@ -420,6 +475,23 @@
           link.append(type);
         }
 
+        if (record.image && /^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(record.image) && !record.image.startsWith('//') && !record.image.includes('..')) {
+          const image = document.createElement('img');
+          image.src = record.image;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.width = 96;
+          image.height = 72;
+          image.className = 'float-left mr-3 mb-2 h-[72px] w-24 rounded-lg object-contain';
+          image.addEventListener('error', () => image.remove(), { once: true });
+          link.classList.add('flow-root');
+          link.append(image);
+        }
+        link.addEventListener('click', () => trackSearch('internal_search_result_click', {
+          result_path: record.url, result_position: matches.findIndex((match) => match.record === record) + 1,
+          result_type: record.type === 'pdf' ? 'pdf' : isProductUrl(record.url) ? 'product' : 'content',
+        }));
         const title = document.createElement('h3');
         title.className = 'text-lg font-bold text-brand-900 transition group-hover:text-accent-700';
         appendHighlighted(title, record.title, terms);
@@ -442,13 +514,12 @@
     appendResults(0);
   };
 
-  const search = async () => {
+  const search = async (submitted = false) => {
     if (!input || !status || !results) return;
     const query = input.value.trim();
+    const selectedFilter = filter?.value || 'all';
     const normalizedQuery = normalize(query);
-    const modelPattern = getModelPattern(normalizedQuery);
     const terms = getQueryTerms(normalizedQuery);
-    const termGroups = terms.map(getTermVariants);
 
     if (normalizedQuery.length < 2 || !terms.length) {
       results.replaceChildren();
@@ -461,12 +532,30 @@
     status.textContent = 'מחפש…';
     try {
       const records = await loadIndex();
-      if (input.value.trim() !== query) return;
-      const matches = records
-        .map((record) => ({ record, score: scoreRecord(record, normalizedQuery, modelPattern, termGroups) }))
+      if (input.value.trim() !== query || (filter?.value || 'all') !== selectedFilter) return;
+      const rank = (phrase: string) => records
+        .map((record) => ({ record, score: scoreRecord(record, phrase, getModelPattern(phrase), getQueryTerms(phrase).map(getTermVariants)) }))
         .filter(({ score }) => score > 0)
         .sort((left, right) => right.score - left.score || left.record.title.localeCompare(right.record.title, 'he'));
-      renderResults(matches, query, query.split(/\s+/).filter((term) => term.length > 1 || /^\d+$/.test(term)));
+      let matches = rank(normalizedQuery);
+      let displayedQuery = query;
+      if (!matches.length) {
+        const recovered = recoverKeyboard(query);
+        const normalizedRecovered = normalize(recovered);
+        if (normalizedRecovered.length >= 2 && normalizedRecovered !== normalizedQuery) {
+          const recoveredMatches = rank(normalizedRecovered);
+          if (recoveredMatches.length) {
+            matches = recoveredMatches;
+            displayedQuery = recovered;
+          }
+        }
+      }
+      matches = matches.filter(({ record }) => selectedFilter === 'all' ||
+        (selectedFilter === 'pdf' ? record.type === 'pdf' :
+          selectedFilter === 'product' ? record.type !== 'pdf' && isProductUrl(record.url) :
+          record.type !== 'pdf' && !isProductUrl(record.url)));
+      if (submitted) trackSearch('internal_search_submit', { result_count: matches.length, search_filter: selectedFilter, keyboard_recovered: displayedQuery !== query ? 1 : 0, query_length: query.length });
+      renderResults(matches, displayedQuery, displayedQuery.split(/\s+/).filter((term) => term.length > 1 || /^\d+$/.test(term)));
     } catch (error) {
       if (input.value.trim() !== query) return;
       console.error(error);
@@ -484,11 +573,13 @@
   closeButton?.addEventListener('click', () => dialog?.close());
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    search();
+    window.clearTimeout(debounceTimer);
+    void search(true);
   });
+  filter?.addEventListener('change', () => { void search(); });
   input?.addEventListener('input', () => {
     window.clearTimeout(debounceTimer);
-    debounceTimer = window.setTimeout(search, 140);
+    debounceTimer = window.setTimeout(() => { void search(); }, 140);
   });
   dialog?.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();

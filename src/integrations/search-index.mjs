@@ -110,7 +110,16 @@ export async function buildSearchIndex(outputDirectory) {
     const body = toPlainText(mainHtml).slice(0, 24000);
     if (!pageTitle || body.length < 20) continue;
     const identifiers = getProductIdentifiers(html);
-    records.push({ url, title: pageTitle.slice(0, 180), description, headings, body, ...(identifiers && { identifiers }) });
+    // Use only public, local images declared by the page; skip missing assets.
+    const imageTag = (html.match(/<meta\b[^>]*>/gi) ?? []).find((tag) => /\bproperty\s*=\s*["']og:image["']/i.test(tag));
+    const imageValue = decodeEntities(imageTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1] ?? '');
+    const imagePath = imageValue.replace(/^https:\/\/(?:www\.)?i-feel\.co\.il(?=\/)/i, '');
+    let image;
+    if (/^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(imagePath) && !imagePath.includes('..') && !imagePath.startsWith('//')) {
+      const asset = await stat(path.join(outputDirectory, imagePath.slice(1))).catch(() => null);
+      if (asset?.isFile()) image = imagePath;
+    }
+    records.push({ url, title: pageTitle.slice(0, 180), description, headings, body, ...(identifiers && { identifiers }), ...(image && { image }) });
 
     for (const { url: pdfUrl, label } of pdfLinks(mainHtml)) {
       if (documents.has(pdfUrl)) continue;
