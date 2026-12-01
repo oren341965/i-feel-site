@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { roleFor } from './worker-roster.mjs';
 import { collectGoogleAdsReadOnly } from '../../google-ads-manager/scripts/google-ads-readonly.mjs';
+import { readSegmentResearch } from './segment-research.mjs';
 const LIMIT=1024*1024;
 const digest=x=>createHash('sha256').update(x).digest('hex');
 const evidence=(id,text,now,kind='live_read_only')=>({id,text:typeof text==='string'?text:JSON.stringify(text),observedAt:now.toISOString(),kind});
@@ -40,8 +41,9 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
    try{
      const raw=await readFile(snapshot,'utf8');if(Buffer.byteLength(raw)>20000)throw new Error('limit');
      const snap=JSON.parse(raw.replace(/^\uFEFF/u,''));
-     const ageMs=now.getTime()-(await stat(snapshot)).mtimeMs;
-     rows.push(evidence('sales-aggregate',{ageMs,usableAsCurrent:ageMs>=0&&ageMs<=86400000,aggregate:snap,limit:'Aggregate cannot verify individual contact, attribution or human qualification.'},now));
+     const ageMs=now.getTime()-Date.parse(snap.generatedAt);
+     const usableAsCurrent=snap.schemaVersion===1&&String(snap.boardId)==='2732725332'&&snap.analysisComplete===true&&Number.isFinite(ageMs)&&ageMs>=0&&ageMs<=86400000;
+     rows.push(evidence('sales-aggregate',{ageMs:Number.isFinite(ageMs)?ageMs:null,sourceObservedAt:snap.generatedAt??null,usableAsCurrent,aggregate:usableAsCurrent?snap:null,limit:'Aggregate cannot verify individual contact, attribution or human qualification. Stale or invalid content is withheld; collection time does not refresh source time.'},now));
    }catch {rows.push(evidence('sales-aggregate',{status:'READ_FAILED'},now));}
  }
  if(assignment.route==='H05'){
@@ -52,5 +54,18 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
      rows.push(evidence('geo-existing-protocol',{modifiedAt:meta.mtime.toISOString(),version:p.version,lockedSince:p.locked_since,promptCount:p.prompts?.length,engines:p.engines,prompts:p.prompts,requiredCurrentSample:40,currentSampleMeasured:false,limit:'Historic protocol inspected now; this is not a fresh live-engine sample.'},now,'verified_existing_artifact'));
    } catch {rows.push(evidence('geo-existing-protocol',{status:'READ_FAILED',currentSampleMeasured:false,requiredCurrentSample:40},now));}
  }
- return rows;
+ if(/^V(?:0[1-9]|10)$/u.test(assignment.route)){
+   rows.push(evidence('segment-research-candidates',await readSegmentResearch({config,route:assignment.route,now}),now,'verified_existing_artifact'));
+ }
+ // Collected source sizes must fit the real worker envelope before inference.
+ // Oversized data is an explicit missing-source condition, never a half-read
+ // project record or a daily claim stranded by an oversized grounded input.
+ const bounded=[];
+ for(const row of rows){
+   const candidate={...assignment,evidence:[...(assignment.evidence??[]),...bounded,row]};
+   if(row.text.length>18000||Buffer.byteLength(JSON.stringify(candidate),'utf8')>98000){
+     bounded.push(evidence(row.id,{status:'SOURCE_OVER_LIMIT',content:null,limit:'Source omitted to preserve the bounded worker input; do not infer missing facts.'},now,row.kind));
+   }else bounded.push(row);
+ }
+ return bounded;
 }

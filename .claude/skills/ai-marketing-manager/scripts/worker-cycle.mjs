@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readBrownMayaEvidence } from './maya-worker-evidence.mjs';
 import { readManagedJournal } from '../../ai-sales-manager/scripts/managed-telemetry.mjs';
 import { WORKER_ROLES } from './worker-roster.mjs';
+import { buildBusinessWorkPlan, assignmentBusinessContract } from './business-work-plan.mjs';
 const selfRoot=fileURLToPath(new URL('.',import.meta.url));
 const sha=x=>createHash('sha256').update(x).digest('hex');
 export function israelClock(now=new Date()) {
@@ -33,9 +34,12 @@ export async function checkBrownCalendar({now=new Date(),fetchImpl=fetch}={}) {
 export function makeInternalAssignment({role,now=new Date(),policy,sourceRef,cycle='daily'}) {
  const local=israelClock(now);const date=local.date.replaceAll('-','');
  const id='brown-'+role.route.toLowerCase()+'-'+cycle+'-'+date+'-v1';
- return {id,intentId:'brown-'+role.route.toLowerCase()+'-'+cycle+'-review-'+date,route:role.route,executorId:'brown-worker-'+role.route.toLowerCase(),ownerAgent:'ai-marketing-manager',mode:'report_only',objective:role.objective,sourceRef,
-  assignedAt:now.toISOString(),dueAt:new Date(now.getTime()+12*3600000).toISOString(),
-  evidence:[{id:'canonical-policy',text:policy.slice(0,17000),observedAt:now.toISOString(),kind:'canonical_policy'}]};
+ const dueAt=new Date(now.getTime()+12*3600000).toISOString();
+ const plan=buildBusinessWorkPlan({route:role.route,assignedAt:now.toISOString(),dueAt});
+ return {id,intentId:'brown-'+role.route.toLowerCase()+'-'+cycle+'-review-'+date,route:role.route,executorId:'brown-worker-'+role.route.toLowerCase(),ownerAgent:'ai-marketing-manager',mode:'report_only',objective:role.objective+' '+assignmentBusinessContract(plan),sourceRef,
+  assignedAt:now.toISOString(),dueAt,
+  evidence:[{id:'canonical-policy',text:policy.slice(0,17000),observedAt:now.toISOString(),kind:'canonical_policy'},
+   {id:'business-work-plan',text:JSON.stringify(plan),observedAt:now.toISOString(),kind:'canonical_policy'}]};
 }
 export async function verifyLocalWorkerReceipt({receiptPath,assignment,telemetryCommandPath,journalReader=readManagedJournal}) {
  const receipt=JSON.parse(await readFile(receiptPath,'utf8'));
