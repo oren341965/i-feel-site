@@ -43,6 +43,15 @@
             </svg>
           </button>
         </form>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label for="site-search-filter" class="sr-only">סוג תוצאה</label>
+          <select id="site-search-filter" class="rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm">
+            <option value="all">כל התוצאות</option>
+            <option value="product">מוצרים ומפרטים</option>
+            <option value="pdf">מסמכי PDF</option>
+            <option value="content">תוכן ומדריכים</option>
+          </select>
+        </div>
       </div>
 
       <div class="min-h-48 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
@@ -88,6 +97,7 @@
     body: string;
     type?: 'pdf';
     identifiers?: string;
+    image?: string;
   };
 
   type PreparedRecord = SearchRecord & {
@@ -109,6 +119,11 @@
   const results = document.querySelector<HTMLOListElement>('#site-search-results');
   const moreButton = document.querySelector<HTMLButtonElement>('#site-search-more');
 
+  const filter = document.querySelector<HTMLSelectElement>('#site-search-filter');
+  const trackSearch = (name: string, params: Record<string, string | number>) => {
+    const analytics = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+    if (typeof analytics === 'function') analytics('event', name, { ...params, send_to: 'G-6MHSG7Z8DV' });
+  };
   let indexPromise: Promise<PreparedRecord[]> | undefined;
   let debounceTimer: number | undefined;
   const resultsPerPage = 10;
@@ -460,6 +475,23 @@
           link.append(type);
         }
 
+        if (record.image && /^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(record.image) && !record.image.startsWith('//') && !record.image.includes('..')) {
+          const image = document.createElement('img');
+          image.src = record.image;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.width = 96;
+          image.height = 72;
+          image.className = 'float-left mr-3 mb-2 h-[72px] w-24 rounded-lg object-contain';
+          image.addEventListener('error', () => image.remove(), { once: true });
+          link.classList.add('flow-root');
+          link.append(image);
+        }
+        link.addEventListener('click', () => trackSearch('internal_search_result_click', {
+          result_path: record.url, result_position: matches.findIndex((match) => match.record === record) + 1,
+          result_type: record.type === 'pdf' ? 'pdf' : isProductUrl(record.url) ? 'product' : 'content',
+        }));
         const title = document.createElement('h3');
         title.className = 'text-lg font-bold text-brand-900 transition group-hover:text-accent-700';
         appendHighlighted(title, record.title, terms);
@@ -482,9 +514,10 @@
     appendResults(0);
   };
 
-  const search = async () => {
+  const search = async (submitted = false) => {
     if (!input || !status || !results) return;
     const query = input.value.trim();
+    const selectedFilter = filter?.value || 'all';
     const normalizedQuery = normalize(query);
     const terms = getQueryTerms(normalizedQuery);
 
@@ -499,7 +532,7 @@
     status.textContent = 'מחפש…';
     try {
       const records = await loadIndex();
-      if (input.value.trim() !== query) return;
+      if (input.value.trim() !== query || (filter?.value || 'all') !== selectedFilter) return;
       const rank = (phrase: string) => records
         .map((record) => ({ record, score: scoreRecord(record, phrase, getModelPattern(phrase), getQueryTerms(phrase).map(getTermVariants)) }))
         .filter(({ score }) => score > 0)
@@ -517,6 +550,11 @@
           }
         }
       }
+      matches = matches.filter(({ record }) => selectedFilter === 'all' ||
+        (selectedFilter === 'pdf' ? record.type === 'pdf' :
+          selectedFilter === 'product' ? record.type !== 'pdf' && isProductUrl(record.url) :
+          record.type !== 'pdf' && !isProductUrl(record.url)));
+      if (submitted) trackSearch('internal_search_submit', { result_count: matches.length, search_filter: selectedFilter, keyboard_recovered: displayedQuery !== query ? 1 : 0, query_length: query.length });
       renderResults(matches, displayedQuery, displayedQuery.split(/\s+/).filter((term) => term.length > 1 || /^\d+$/.test(term)));
     } catch (error) {
       if (input.value.trim() !== query) return;
@@ -535,11 +573,13 @@
   closeButton?.addEventListener('click', () => dialog?.close());
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    search();
+    window.clearTimeout(debounceTimer);
+    void search(true);
   });
+  filter?.addEventListener('change', () => { void search(); });
   input?.addEventListener('input', () => {
     window.clearTimeout(debounceTimer);
-    debounceTimer = window.setTimeout(search, 140);
+    debounceTimer = window.setTimeout(() => { void search(); }, 140);
   });
   dialog?.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
