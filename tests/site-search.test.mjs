@@ -87,3 +87,32 @@ test('the index includes public linked PDFs and product identifiers while respec
   assert.equal(document.title, 'מפרט דימר');
   assert.equal(document.description, 'עומסים וסכמת חיבורים');
 });
+
+test('bilingual DALI controller searches rank matching equipment above projects', () => {
+  const url = '/equipment/siemens-n141-03-knx-dali-gateway/';
+  const index = [
+    prepare({ url, title: 'בקר KNX/DALI Siemens N 141/03', sku: '5WG1141-1AB03', identifiers: '5WG1141-1AB03', description: 'בקר תאורה DALI' }),
+    prepare({ url: '/structure-control/projects/', title: 'פרויקטים בבקרת מבנה ותאורה', body: 'בקר DALI Siemens' }),
+    prepare({ url: '/equipment/siemens-n143-knx-bacnet-ip-gateway/', title: 'בקר IP KNX/BACnet Siemens', sku: '5WG1143-1AB01' }),
+  ];
+  for (const query of ['בקר דאלי', 'בקר DALI', 'DALI controller', 'DALI gateway', 'דאלי controller', 'בקר דלי', 'Siemens DALI controller', 'סימנס בקר דאלי', '5WG1141', '5WG1141-1AB03', '5WG11411AB03']) {
+    assert.equal(search(query, index)[0]?.url, url, query);
+  }
+  assert.equal(search('5WG1141-1AB99', index).length, 0);
+});
+test('product metadata and verified photos are indexed, not generic social graphics', async (t) => {
+  const output = await mkdtemp(path.join(tmpdir(), 'ifeel-search-'));
+  t.after(() => rm(output, { recursive: true, force: true }));
+  await Promise.all(['equipment/a', 'equipment/b', 'assets'].map(dir => mkdir(path.join(output, dir), { recursive: true })));
+  await writeFile(path.join(output, 'assets/product.jpg'), 'fixture');
+  await writeFile(path.join(output, 'assets/social.jpg'), 'fixture');
+  const html = (sku, image) => '<meta property="og:image" content="/assets/social.jpg"><script type="application/ld+json">' + JSON.stringify({'@type':'Product', sku, brand:{name:'Siemens'}, ...(image ? {image} : {})}) + '</script><main><h1>בקר מקצועי</h1><p>תיאור מוצר מקצועי עבור בקר תאורה</p></main>';
+  await writeFile(path.join(output, 'equipment/a/index.html'), html('5WG1141-1AB03', '/assets/product.jpg'));
+  await writeFile(path.join(output, 'equipment/b/index.html'), html('5WG1143-1AB01'));
+  await buildSearchIndex(output);
+  const index = JSON.parse(await readFile(path.join(output, 'search-index.json'), 'utf8'));
+  assert.equal(index[0].sku, '5WG1141-1AB03');
+  assert.equal(index[0].brand, 'Siemens');
+  assert.equal(index[0].image, '/assets/product.jpg');
+  assert.equal(index[1].image, undefined);
+});
