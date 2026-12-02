@@ -100,6 +100,30 @@ async function localImage(outputDirectory, value) {
   return asset?.isFile() ? imagePath : undefined;
 }
 
+// Extract searchable text only from already-public, linked catalog PDFs.
+// Bound memory, page count and text size; scanned or malformed PDFs retain metadata.
+async function extractPdfText(filename, size) {
+  if (size > 30 * 1024 * 1024 || size < 32) return '';
+  let task;
+  try {
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    task = getDocument({ data: new Uint8Array(await readFile(filename)), isEvalSupported: false, useSystemFonts: false, disableFontFace: true, verbosity: 0 });
+    const pdf = await task.promise;
+    let body = '';
+    for (let number = 1; number <= Math.min(pdf.numPages, 100) && body.length < 60000; number++) {
+      const page = await pdf.getPage(number);
+      const content = await page.getTextContent();
+      body += ' ' + content.items.map(item => typeof item.str === 'string' ? item.str : '').join(' ');
+      page.cleanup();
+    }
+    return body.replace(/\s+/g, ' ').trim().slice(0, 60000);
+  } catch {
+    return '';
+  } finally {
+    if (task) await task.destroy().catch(() => {});
+  }
+}
+
 export async function buildSearchIndex(outputDirectory) {
   const files = await findHtmlFiles(outputDirectory);
   const records = [];
@@ -153,14 +177,17 @@ export async function buildSearchIndex(outputDirectory) {
     }
   }
 
-  const publishedDocuments = await Promise.all([...documents.values()].map(async (record) => {
-    const file = await stat(path.join(outputDirectory, record.url.slice(1))).catch((error) => {
+  // Sequential extraction avoids loading multiple large PDFs simultaneously.
+  for (const record of documents.values()) {
+    const filename = path.join(outputDirectory, record.url.slice(1));
+    const file = await stat(filename).catch((error) => {
       if (error.code !== 'ENOENT') throw error;
       return null;
     });
-    return file?.isFile() ? record : null;
-  }));
-  records.push(...publishedDocuments.filter(Boolean));
+    if (!file?.isFile()) continue;
+    const body = await extractPdfText(filename, file.size);
+    records.push({ ...record, body });
+  }
   records.sort((left, right) => left.url.localeCompare(right.url, 'he'));
   await writeFile(path.join(outputDirectory, 'search-index.json'), JSON.stringify(records), 'utf8');
   return records.length;
