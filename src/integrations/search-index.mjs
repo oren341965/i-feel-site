@@ -70,20 +70,34 @@ function pdfLinks(html) {
   });
 }
 
-function getProductIdentifiers(html) {
+function getProductData(html) {
   const identifiers = new Set();
+  const images = new Set();
+  let sku = '', brand = '';
   for (const [, content] of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let schema;
     try { schema = JSON.parse(content); } catch { continue; }
-    const nodes = schema?.['@graph'] ?? schema;
-    for (const node of [nodes].flat()) {
+    for (const node of [schema?.['@graph'] ?? schema].flat()) {
       if (![node?.['@type']].flat().includes('Product')) continue;
       for (const value of [node.sku, node.mpn, node.model, node.alternateName].flat()) {
         if (typeof value === 'string' && value.trim()) identifiers.add(value.trim());
       }
+      if (!sku && typeof node.sku === 'string') sku = node.sku;
+      if (!brand) brand = typeof node.brand === 'string' ? node.brand : typeof node.brand?.name === 'string' ? node.brand.name : '';
+      for (const value of [node.image].flat()) {
+        const candidate = typeof value === 'string' ? value : value?.contentUrl ?? value?.url;
+        if (typeof candidate === 'string') images.add(candidate);
+      }
     }
   }
-  return [...identifiers].join(' · ');
+  return { identifiers: [...identifiers].join(' · '), images: [...images], sku, brand };
+}
+
+async function localImage(outputDirectory, value) {
+  const imagePath = decodeEntities(value ?? '').replace(/^https:\/\/(?:www\.)?i-feel\.co\.il(?=\/)/i, '');
+  if (!/^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(imagePath) || imagePath.includes('..') || imagePath.startsWith('//')) return undefined;
+  const asset = await stat(path.join(outputDirectory, imagePath.slice(1))).catch(() => null);
+  return asset?.isFile() ? imagePath : undefined;
 }
 
 export async function buildSearchIndex(outputDirectory) {
@@ -109,17 +123,18 @@ export async function buildSearchIndex(outputDirectory) {
       .join(' · ');
     const body = toPlainText(mainHtml).slice(0, 24000);
     if (!pageTitle || body.length < 20) continue;
-    const identifiers = getProductIdentifiers(html);
-    // Use only public, local images declared by the page; skip missing assets.
+    const { identifiers, images, sku, brand } = getProductData(html);
     const imageTag = (html.match(/<meta\b[^>]*>/gi) ?? []).find((tag) => /\bproperty\s*=\s*["']og:image["']/i.test(tag));
-    const imageValue = decodeEntities(imageTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1] ?? '');
-    const imagePath = imageValue.replace(/^https:\/\/(?:www\.)?i-feel\.co\.il(?=\/)/i, '');
+    const ogValue = imageTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1] ?? '';
     let image;
-    if (/^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(imagePath) && !imagePath.includes('..') && !imagePath.startsWith('//')) {
-      const asset = await stat(path.join(outputDirectory, imagePath.slice(1))).catch(() => null);
-      if (asset?.isFile()) image = imagePath;
+    // Never present a generated social graphic as a photograph of equipment.
+    const isEquipment = Boolean(sku) || /^\/equipment\/[^/]+\/$/.test(url);
+    const skuImages = /^[a-z0-9.-]+$/i.test(sku) ? ['jpg', 'png', 'webp'].map(ext => '/assets/siemens-knx/images/' + sku + '.' + ext) : [];
+    for (const candidate of [...images, ...skuImages, ...(!isEquipment ? [ogValue] : [])]) {
+      image = await localImage(outputDirectory, candidate);
+      if (image) break;
     }
-    records.push({ url, title: pageTitle.slice(0, 180), description, headings, body, ...(identifiers && { identifiers }), ...(image && { image }) });
+    records.push({ url, title: pageTitle.slice(0, 180), description, headings, body, ...(identifiers && { identifiers }), ...(sku && { sku }), ...(brand && { brand }), ...(image && { image }) });
 
     for (const { url: pdfUrl, label } of pdfLinks(mainHtml)) {
       if (documents.has(pdfUrl)) continue;
