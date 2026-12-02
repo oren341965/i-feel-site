@@ -8,16 +8,16 @@
   <div class="home-intro-copy">
     <p class="home-intro-eyebrow">I FEEL · תכנון, התקנה ושירות משנת 2008</p>
     <h1>מערכות חכמות לבית ולמבנה,<br><span>תחת אחריות אחת</span></h1>
-    <p class="home-intro-description">תאורה, מיזוג, הצללה ואבטחה שמתוכננים לעבוד יחד. צוות אחד מלווה אתכם מהתוכניות ועד השימוש ביום־יום.</p>
+    <p class="home-intro-description">שולטים בתאורה, בתריסים, במיזוג ובאבטחה ממקום אחד. אנחנו מתכננים, מתקינים ומלווים אתכם גם אחרי המסירה.</p>
     <div class="home-intro-routes">
       <a href="/start/" data-ga-event="homepage_new_project_click" data-ga-params='{"source_page":"homepage_hero"}'>
-        <strong>אני מתכנן פרויקט חדש</strong><span>בית פרטי, פרויקט יזמי או מבנה ←</span>
+        <strong>אני מתכנן פרויקט חדש</strong><span>בית בבנייה, שיפוץ, פרויקט מגורים או מבנה ←</span>
       </a>
       <a href="/help/" data-ga-event="homepage_existing_system_click" data-ga-params='{"source_page":"homepage_hero"}'>
-        <strong>כבר יש לי מערכת ואני צריך עזרה</strong><span>תמיכה, תחזוקה ושדרוגים ←</span>
+        <strong>כבר יש לי מערכת ואני צריך עזרה</strong><span>פתיחת קריאת שירות, הדרכה או שדרוג מערכת ←</span>
       </a>
     </div>
-    <p class="home-intro-note">בית חכם ו־KNX · מסלול נפרד לבקרת מבנה BMS</p>
+    <p class="home-intro-note"><a href="#homepage-quick-consultation" class="font-bold underline underline-offset-4" data-ga-event="consultation_click" data-ga-params='{"source_page":"homepage_hero"}'>בקשו שיחת ייעוץ</a></p>
   </div>
   <figure class="home-intro-photo">
     <img src="/assets/smart-home-ramat-hasharon.webp" alt="חלל מגורים בפרויקט בית חכם של I FEEL ברמת השרון" width="750" height="510" fetchpriority="high" />
@@ -25,20 +25,35 @@
   </figure>
 </section>
 
-<!-- Clear entry paths for the two distinct decision-makers. -->
-<nav aria-label="שירותי בית חכם, KNX ובקרת מבנה" class="border-b border-brand-100 bg-white py-5">
-  <div class="max-w-6xl mx-auto px-4 text-sm md:text-base text-brand-800 leading-relaxed">
-    <strong>מחפשים חברת בית חכם בישראל?</strong>
-    <a href="/smart-home/" class="text-accent-700 font-bold underline mx-1">תכנון והתקנת בית חכם</a>
-    ·
-    <a href="/knx-smart-home/" class="text-accent-700 font-bold underline mx-1">אינטגרטור KNX בישראל</a>
-    ·
-    <a href="/projects/private-homes/" class="text-accent-700 font-bold underline mx-1">בתים פרטיים שביצענו</a>
-    <span class="mx-2 text-brand-300">|</span>
-    לפרויקט מסחרי:
-    <a href="/ddc-controllers-bms/" class="text-accent-700 font-bold underline mx-1">בקרי DDC</a>
-    ·
-    <a href="/bms-industry/" class="text-accent-700 font-bold underline mx-1">BMS למפעלים</a>
+<nav aria-labelledby="homepage-customer-paths" class="border-b border-brand-100 bg-white py-7">
+  <div class="max-w-6xl mx-auto px-4">
+    <h2 id="homepage-customer-paths" class="mb-4 text-xl font-extrabold text-brand-900">מה מתאים לפרויקט שלכם?</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <li>
+        <a href="/smart-home/" class="block h-full rounded-lg border border-brand-200 px-4 py-3 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900" data-ga-event="audience_private_click" data-ga-params='{"source_page":"homepage_shortcuts","project_type":"new_home"}'>
+          <strong class="block text-brand-900">בונים או משפצים בית</strong>
+          <span class="text-sm text-brand-700">תכנון בית חכם לפני עבודות החשמל</span>
+        </a>
+      </li>
+      <li>
+        <a href="/wireless-smart-home-existing-apartment/" class="block h-full rounded-lg border border-brand-200 px-4 py-3 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900" data-ga-event="audience_private_click" data-ga-params='{"source_page":"homepage_shortcuts","project_type":"existing_home"}'>
+          <strong class="block text-brand-900">גרים בדירה קיימת</strong>
+          <span class="text-sm text-brand-700">הוספת שליטה חכמה עם פתרונות אלחוטיים</span>
+        </a>
+      </li>
+      <li>
+        <a href="/contractor-customer-care/" class="block h-full rounded-lg border border-brand-200 px-4 py-3 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900" data-ga-event="audience_developer_click" data-ga-params='{"source_page":"homepage_shortcuts"}'>
+          <strong class="block text-brand-900">מתכננים פרויקט מגורים</strong>
+          <span class="text-sm text-brand-700">תשתית חכמה ליזמים ואפשרויות שדרוג לדיירים</span>
+        </a>
+      </li>
+      <li>
+        <a href="/structure-control/" class="block h-full rounded-lg border border-brand-200 px-4 py-3 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900" data-ga-event="audience_bms_click" data-ga-params='{"source_page":"homepage_shortcuts"}'>
+          <strong class="block text-brand-900">מנהלים או מתכננים מבנה</strong>
+          <span class="text-sm text-brand-700">בקרת מבנה לניהול מיזוג, אנרגיה ותשתיות</span>
+        </a>
+      </li>
+    </ul>
   </div>
 </nav>
 
@@ -47,8 +62,8 @@
   <div class="max-w-6xl mx-auto px-4">
     <div class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6 md:p-8">
       <div class="mb-6">
-        <h2 class="text-2xl md:text-3xl font-extrabold text-brand-900">רוצים להתייעץ על פרויקט? נשמח לחזור אליכם</h2>
-        <p class="text-brand-700 mt-2">בית חכם, KNX או בקרת מבנה BMS. השאירו פרטים כאן, בלי לעבור לעמוד נוסף.</p>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-brand-900">בקשו שיחת ייעוץ על הפרויקט</h2>
+        <p class="text-brand-700 mt-2">ספרו לנו איפה ומה אתם מתכננים. צוות המכירות יחזור אליכם בשעות הפעילות.</p>
       </div>
       <div id="homepage-lead-sent" class="hidden mb-5 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-900" role="status" aria-live="polite">
         הפנייה התקבלה. צוות המכירות יחזור אליכם בשעות הפעילות.
@@ -125,6 +140,23 @@
     if ((status === 'error' || status === 'missing' || status === 'bad-email') && failed) failed.classList.remove('hidden');
   })();
 </script>
+
+<!-- Clear entry paths for the two distinct decision-makers. -->
+<nav aria-label="שירותי בית חכם, KNX ובקרת מבנה" class="border-b border-brand-100 bg-white py-5">
+  <div class="max-w-6xl mx-auto px-4 text-sm md:text-base text-brand-800 leading-relaxed">
+    <strong>מחפשים חברת בית חכם בישראל?</strong>
+    <a href="/smart-home/" class="text-accent-700 font-bold underline mx-1">תכנון והתקנת בית חכם</a>
+    ·
+    <a href="/knx-smart-home/" class="text-accent-700 font-bold underline mx-1">אינטגרטור KNX בישראל</a>
+    ·
+    <a href="/projects/private-homes/" class="text-accent-700 font-bold underline mx-1">בתים פרטיים שביצענו</a>
+    <span class="mx-2 text-brand-300">|</span>
+    לפרויקט מסחרי:
+    <a href="/ddc-controllers-bms/" class="text-accent-700 font-bold underline mx-1">בקרי DDC</a>
+    ·
+    <a href="/bms-industry/" class="text-accent-700 font-bold underline mx-1">BMS למפעלים</a>
+  </div>
+</nav>
 
 <!-- 2. VERIFIED PROOF BAR (no logos until written approval — decision 4) -->
 <section class="bg-brand-50 border-y border-brand-100" aria-label="נתוני אמון">
