@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 const url = 'https://i-feel.co.il/answers/bms-vrf-integration/';
 const question = 'איך מחברים BMS למיזוג VRF?';
-const answer = 'חיבור מערכת בקרת מבנה (BMS) למיזוג VRF נעשה דרך שער/כרטיס ייעודי (gateway) של יצרן המיזוג, שמתרגם את פרוטוקול ה-VRF לפרוטוקול תקני — בדרך כלל BACnet או Modbus — שה-BMS מבין. כך ניתן לשלוט בטמפרטורה, במצבי העבודה ובלוחות הזמנים פר-אזור, לכבות יחידות באזורים ריקים, ולנטר צריכת אנרגיה — הכול ממסוף הבקרה המרכזי.';
+const answer = 'חיבור מערכת בקרת מבנה (BMS) למיזוג VRF נעשה דרך בקר/כרטיס ייעודי (gateway) של יצרן המיזוג, שמתרגם את פרוטוקול ה-VRF לפרוטוקול תקני — בדרך כלל BACnet או Modbus — שה-BMS מבין. כך ניתן לשלוט בטמפרטורה, במצבי העבודה ובלוחות הזמנים פר-אזור, לכבות יחידות באזורים ריקים, ולנטר צריכת אנרגיה — הכול ממסוף הבקרה המרכזי.';
 const meta = {
   title: 'איך מחברים BMS למיזוג VRF? | i-feel',
   description: answer.slice(0,155), canonical: url, ogTitle: question+' | i-feel', ogDescription: 'אינטגרציית BMS ל-VRF דרך gateway — BACnet/Modbus, שליטה אזורית וניטור אנרגיה.', ogUrl: url, ogImage: 'https://i-feel.co.il/assets/og-cover.jpg',
@@ -12,7 +12,7 @@ const meta = {
     { '@type':'Article', headline:question, author:{ '@id':'https://i-feel.co.il/#business' }, publisher:{ '@id':'https://i-feel.co.il/#business' }, mainEntityOfPage:url, inLanguage:'he-IL' },
     { '@type':'FAQPage', mainEntity:[
       { '@type':'Question', name:question, acceptedAnswer:{ '@type':'Answer', text:answer } },
-      { '@type':'Question', name:'איזה פרוטוקול משמש לחיבור VRF?', acceptedAnswer:{ '@type':'Answer', text:'בדרך כלל BACnet או Modbus, דרך שער ייעודי של יצרן המיזוג (Daikin, Mitsubishi, LG וכד׳). השער מחבר את ה-VRF לבקר ה-DDC או לשרת Siemens Desigo.' } },
+      { '@type':'Question', name:'איזה פרוטוקול משמש לחיבור VRF?', acceptedAnswer:{ '@type':'Answer', text:'בדרך כלל BACnet או Modbus, דרך בקר ייעודי של יצרן המיזוג (Daikin, Mitsubishi, LG וכד׳). הבקר מחבר את ה-VRF לבקר ה-DDC או לשרת Siemens Desigo.' } },
       { '@type':'Question', name:'מה אפשר לשלוט בו ב-VRF דרך ה-BMS?', acceptedAnswer:{ '@type':'Answer', text:'טמפרטורה, מצבי עבודה (קירור/חימום), הפעלה וכיבוי פר-אזור, לוחות זמנים, וניטור צריכת אנרגיה — עם התראות על תקלות.' } } ] }
   ] })
 };

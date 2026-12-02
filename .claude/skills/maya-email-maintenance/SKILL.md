@@ -170,3 +170,15 @@ node .\.claude\skills\maya-email-maintenance\scripts\report-email-audit.mjs `
 ```
 
 The reporter requires the two Management System credentials from the local protected process environment. `--dry-run` validates the exact envelope without network transmission.
+
+## Native scheduled read-only review evidence
+
+For an existing manager-assigned read-only task on the existing Codex heartbeat,
+read [scheduled-review-evidence.md](references/scheduled-review-evidence.md) before
+collecting task-specific sources. Use the existing runner's `begin-review` and
+`finish-review` commands after the existing identity, calendar, task timing and
+single-session gates. This narrowly permits native ACK/Result and aggregate
+worker evidence in the existing bus. It adds no customer action, draft, Monday
+write, channel authority, scheduler or second session. A stale production-ready
+flag in an assignment is not a fresh read-only service-identity test. Never change
+that flag: the helper authenticates the actual host through its existing wrapper.

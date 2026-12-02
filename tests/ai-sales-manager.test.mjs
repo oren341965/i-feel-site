@@ -6,6 +6,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -454,6 +455,7 @@ test('Maya commissioning export writes parseable BOM-free release pointers under
     '.claude/skills/ai-sales-manager/scripts/maya-vault-bridge.mjs',
     '.claude/skills/ai-sales-manager/scripts/maya-task-e2e-smoke.mjs',
     '.claude/skills/ai-sales-manager/scripts/maya-task-production-runner.mjs',
+    '.claude/skills/ai-sales-manager/scripts/maya-review-worker.mjs',
     'agent-config/maya-codex/AGENTS.md',
     'agent-config/maya-codex/invoke-telemetry.ps1',
     'agent-config/maya-codex/invoke-host-checkin.ps1',
@@ -502,6 +504,35 @@ test('Maya commissioning export writes parseable BOM-free release pointers under
     assert.equal(result.schedulersActivated, 0);
     assert.equal(result.externalSends, 0);
     assert.equal(result.mondayWrites, 0);
+    // Upgrade an already active synthetic worker without resetting any config/schedule.
+    const user = join(root,'maya-user'), runtime = join(root,'maya-runtime');
+    const configPath = join(runtime,'config','config.json');
+    mkdirSync(dirname(configPath),{recursive:true});
+    const config = JSON.stringify({identity:{role:'maya-agent',machineId:'desktop-3lu7bmr',serviceIdentityVerified:true},
+      taskQueue:{protocol:'MAYA_SALES_TASK_V2',ackResultWritesAllowed:true,productionExecutionAllowed:true},
+      automation:{mode:'CURRENT_ACTIVE_MODE',schedulersActivated:1}});
+    writeFileSync(configPath,config);
+    const livePrompt = join(user,'.codex','automations','automation-2','automation.toml');
+    mkdirSync(dirname(livePrompt),{recursive:true});
+    writeFileSync(livePrompt,'synthetic active prompt; preserve exact bytes');
+    const existing = join(runtime,'jobs','maya-vault-bridge.mjs');
+    mkdirSync(dirname(existing),{recursive:true}); writeFileSync(existing,'synthetic old runtime');
+    const quote = value => "'" + String(value).replaceAll("'","''") + "'";
+    const install = '$env:COMPUTERNAME = '+quote('DESKTOP-3LU7BMR')+
+      '\n& '+quote(join(result.releasePath,'INSTALL.ps1'))+
+      ' -BundleRoot '+quote(result.releasePath)+' -VaultRoot '+quote(vault)+
+      ' -RuntimeRoot '+quote(runtime)+' -UserRoot '+quote(user)+
+      ' -UpdateReadOnlyReview -ConfirmMayaWorkstation -ExpectedCommit '+quote(result.commit);
+    const receipt = JSON.parse(execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-Command',install],{encoding:'utf8'}));
+    assert.equal(receipt.status,'REVIEW_UPDATE_VERIFIED');assert.equal(receipt.files.length,7);
+    assert.equal(receipt.configUnchanged,true);assert.equal(receipt.schedulersChanged,0);
+    assert.equal(readFileSync(configPath,'utf8'),config);
+    assert.equal(readFileSync(livePrompt,'utf8'),'synthetic active prompt; preserve exact bytes');
+    assert.equal(readFileSync(join(receipt.backupRoot,'payload','runtime','maya-vault-bridge.mjs'),'utf8'),'synthetic old runtime');
+    const sessionLock=join(user,'ifeel-maya-gmail','worker.lock');
+    mkdirSync(dirname(sessionLock),{recursive:true});writeFileSync(sessionLock,'a'.repeat(32));
+    assert.throws(()=>execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-Command',install],{encoding:'utf8',stdio:'pipe'}),/Maya is busy/);
+    assert.equal(readFileSync(sessionLock,'utf8'),'a'.repeat(32));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
