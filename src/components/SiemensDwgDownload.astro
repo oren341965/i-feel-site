@@ -1,5 +1,6 @@
 ---
 const downloads = {
+  '/articles/siemens-n56881-knx-24-output/': { partNumber: '5WG1568-1AB81', file: '5WG1568-1AB81.dwg', label: 'בקר N 568/81' },
   '/articles/siemens-n12522-knx-power-supply-640ma/': { partNumber: '5WG1125-1AB22', file: '5WG1125-1AB22.dwg', label: 'ספק כוח N 125/22' },
   '/articles/siemens-n56722-knx-16-output/': { partNumber: '5WG1567-1AB22', file: '5WG1567-1AB22.dwg', label: 'בקר N 567/22' },
   '/articles/siemens-n532d51-knx-8-switch-output/': { partNumber: '5WG1532-1DB51', file: '5WG1532-1DB51.dwg', label: 'בקר N 532D51' },
@@ -11,13 +12,8 @@ const downloads = {
   '/articles/siemens-n14103-knx-dali-gateway-plus/': { partNumber: '5WG1141-1AB03', file: '5WG1141-1AB03.dwg', label: 'KNX/DALI Gateway N 141/03' },
 };
 
-const knownMissing = {
-  '/articles/siemens-n56881-knx-24-output/': { partNumber: '5WG1568-1AB81', label: 'בקר N 568/81' },
-};
-
 const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const item = downloads[pathname];
-const missingItem = knownMissing[pathname];
 const downloadUrl = item ? `/assets/siemens-knx/dwg/${item.file}` : '';
 ---
 
@@ -36,16 +32,6 @@ const downloadUrl = item ? `/assets/siemens-knx/dwg/${item.file}` : '';
       >
         הורדת DWG
       </a>
-    </div>
-  </section>
-)}
-
-{missingItem && (
-  <section class="bg-amber-50 border-y border-amber-200 py-7" dir="rtl" aria-label="מצב קובץ DWG">
-    <div class="max-w-5xl mx-auto px-4">
-      <p class="text-sm font-bold text-amber-800 mb-1">CAD / DWG</p>
-      <h2 class="text-xl font-extrabold text-brand-900 mb-2">DWG עבור {missingItem.label} עדיין חסר בארכיון</h2>
-      <p class="text-brand-700">מק״ט <span dir="ltr">{missingItem.partNumber}</span>. הקישור יתווסף כאן מיד לאחר קבלת קובץ ה-DWG.</p>
     </div>
   </section>
 )}
