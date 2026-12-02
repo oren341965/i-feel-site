@@ -135,11 +135,17 @@ foreach ($fileName in $requiredFiles) {
     Write-Host "Copied Siemens DWG: $fileName"
 }
 
+$newDwg = '5WG1568-1AB81.dwg'
+$repoFile = Join-Path $PSScriptRoot ('../../public/assets/siemens-knx/dwg/' + $newDwg)
+if (-not (Test-Path -LiteralPath $repoFile -PathType Leaf)) { throw 'Repository DWG file is missing' }
+Copy-Item -LiteralPath $repoFile -Destination (Join-Path $destination $newDwg) -Force
+$requiredFiles += $newDwg
+
 $manifest = [ordered]@{
     generatedAtUtc = [DateTime]::UtcNow.ToString('o')
     source = 'I FEEL Siemens DWG archive'
     files = $requiredFiles
-    knownMissing = @('5WG1568-1AB81.dwg')
+    knownMissing = @()
 }
 $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $destination 'manifest.json') -Encoding UTF8
 

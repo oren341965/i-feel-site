@@ -19,6 +19,7 @@ jobs:
           files=(
             '5WG1125-1AB22.dwg'
             '5WG1567-1AB22.dwg'
+            '5WG1568-1AB81.dwg'
             '5WG1532-1DB51.dwg'
             '5WG1532-1DB31.dwg'
             '5WG1262-1DB51.dwg'
@@ -32,4 +33,4 @@ jobs:
             test "$code" -ge 200 -a "$code" -lt 400
             echo "OK $code $base/$file"
           done
-          echo 'All 9 Siemens KNX DWG files are live.'
+          echo 'All 10 Siemens KNX DWG files are live.'
