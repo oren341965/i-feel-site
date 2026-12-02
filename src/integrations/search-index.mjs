@@ -70,20 +70,58 @@ function pdfLinks(html) {
   });
 }
 
-function getProductIdentifiers(html) {
+function getProductData(html) {
   const identifiers = new Set();
+  const images = new Set();
+  let sku = '', brand = '';
   for (const [, content] of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let schema;
     try { schema = JSON.parse(content); } catch { continue; }
-    const nodes = schema?.['@graph'] ?? schema;
-    for (const node of [nodes].flat()) {
+    for (const node of [schema?.['@graph'] ?? schema].flat()) {
       if (![node?.['@type']].flat().includes('Product')) continue;
       for (const value of [node.sku, node.mpn, node.model, node.alternateName].flat()) {
         if (typeof value === 'string' && value.trim()) identifiers.add(value.trim());
       }
+      if (!sku && typeof node.sku === 'string') sku = node.sku;
+      if (!brand) brand = typeof node.brand === 'string' ? node.brand : typeof node.brand?.name === 'string' ? node.brand.name : '';
+      for (const value of [node.image].flat()) {
+        const candidate = typeof value === 'string' ? value : value?.contentUrl ?? value?.url;
+        if (typeof candidate === 'string') images.add(candidate);
+      }
     }
   }
-  return [...identifiers].join(' · ');
+  return { identifiers: [...identifiers].join(' · '), images: [...images], sku, brand };
+}
+
+async function localImage(outputDirectory, value) {
+  const imagePath = decodeEntities(value ?? '').replace(/^https:\/\/(?:www\.)?i-feel\.co\.il(?=\/)/i, '');
+  if (!/^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(imagePath) || imagePath.includes('..') || imagePath.startsWith('//')) return undefined;
+  const asset = await stat(path.join(outputDirectory, imagePath.slice(1))).catch(() => null);
+  return asset?.isFile() ? imagePath : undefined;
+}
+
+// Extract searchable text only from already-public, linked catalog PDFs.
+// Bound memory, page count and text size; scanned or malformed PDFs retain metadata.
+async function extractPdfText(filename, size) {
+  if (size > 30 * 1024 * 1024 || size < 32) return '';
+  let task;
+  try {
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    task = getDocument({ data: new Uint8Array(await readFile(filename)), isEvalSupported: false, useSystemFonts: false, disableFontFace: true, verbosity: 0 });
+    const pdf = await task.promise;
+    let body = '';
+    for (let number = 1; number <= Math.min(pdf.numPages, 100) && body.length < 60000; number++) {
+      const page = await pdf.getPage(number);
+      const content = await page.getTextContent();
+      body += ' ' + content.items.map(item => typeof item.str === 'string' ? item.str : '').join(' ');
+      page.cleanup();
+    }
+    return body.replace(/\s+/g, ' ').trim().slice(0, 60000);
+  } catch {
+    return '';
+  } finally {
+    if (task) await task.destroy().catch(() => {});
+  }
 }
 
 export async function buildSearchIndex(outputDirectory) {
@@ -109,8 +147,18 @@ export async function buildSearchIndex(outputDirectory) {
       .join(' · ');
     const body = toPlainText(mainHtml).slice(0, 24000);
     if (!pageTitle || body.length < 20) continue;
-    const identifiers = getProductIdentifiers(html);
-    records.push({ url, title: pageTitle.slice(0, 180), description, headings, body, ...(identifiers && { identifiers }) });
+    const { identifiers, images, sku, brand } = getProductData(html);
+    const imageTag = (html.match(/<meta\b[^>]*>/gi) ?? []).find((tag) => /\bproperty\s*=\s*["']og:image["']/i.test(tag));
+    const ogValue = imageTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1] ?? '';
+    let image;
+    // Never present a generated social graphic as a photograph of equipment.
+    const isEquipment = Boolean(sku) || /^\/equipment\/[^/]+\/$/.test(url);
+    const skuImages = /^[a-z0-9.-]+$/i.test(sku) ? ['jpg', 'png', 'webp'].map(ext => '/assets/siemens-knx/images/' + sku + '.' + ext) : [];
+    for (const candidate of [...images, ...skuImages, ...(!isEquipment ? [ogValue] : [])]) {
+      image = await localImage(outputDirectory, candidate);
+      if (image) break;
+    }
+    records.push({ url, title: pageTitle.slice(0, 180), description, headings, body, ...(identifiers && { identifiers }), ...(sku && { sku }), ...(brand && { brand }), ...(image && { image }) });
 
     for (const { url: pdfUrl, label } of pdfLinks(mainHtml)) {
       if (documents.has(pdfUrl)) continue;
@@ -129,14 +177,17 @@ export async function buildSearchIndex(outputDirectory) {
     }
   }
 
-  const publishedDocuments = await Promise.all([...documents.values()].map(async (record) => {
-    const file = await stat(path.join(outputDirectory, record.url.slice(1))).catch((error) => {
+  // Sequential extraction avoids loading multiple large PDFs simultaneously.
+  for (const record of documents.values()) {
+    const filename = path.join(outputDirectory, record.url.slice(1));
+    const file = await stat(filename).catch((error) => {
       if (error.code !== 'ENOENT') throw error;
       return null;
     });
-    return file?.isFile() ? record : null;
-  }));
-  records.push(...publishedDocuments.filter(Boolean));
+    if (!file?.isFile()) continue;
+    const body = await extractPdfText(filename, file.size);
+    records.push({ ...record, body });
+  }
   records.sort((left, right) => left.url.localeCompare(right.url, 'he'));
   await writeFile(path.join(outputDirectory, 'search-index.json'), JSON.stringify(records), 'utf8');
   return records.length;
