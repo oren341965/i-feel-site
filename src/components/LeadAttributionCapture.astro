@@ -7,39 +7,40 @@
       'utm_term',
       'utm_content',
       'gclid',
+      'wbraid',
+      'gbraid',
       'fbclid',
       'ttclid'
     ];
     var params = new URLSearchParams(window.location.search);
+    // Capture one coherent first tagged touch, never campaign and click IDs
+    // from different visits. Legacy per-key values are intentionally not merged.
     var values = {};
-
-    attributionKeys.forEach(function (key) {
-      var storageKey = 'ifeel_' + key;
-      var stored = '';
-      try { stored = sessionStorage.getItem(storageKey) || ''; } catch (error) {}
-
-      // Keep the first known touch for the browser session. A later visit must
-      // not silently replace the campaign that originally generated the lead.
-      if (!stored) {
-        var current = (params.get(key) || '').trim().slice(0, 200);
-        if (current) {
-          stored = current;
-          try { sessionStorage.setItem(storageKey, current); } catch (error) {}
-        }
+    var touchKey = 'ifeel_first_tagged_touch_v1';
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(touchKey) || 'null');
+      if (saved && saved.version === 1 && saved.values && typeof saved.values === 'object') {
+        attributionKeys.forEach(function (key) {
+          values[key] = typeof saved.values[key] === 'string' ? saved.values[key].slice(0, 200) : '';
+        });
       }
-
-      values[key] = stored;
-    });
+    } catch (error) {}
+    if (Object.keys(values).length === 0) {
+      attributionKeys.forEach(function (key) {
+        values[key] = (params.get(key) || '').trim().slice(0, 200);
+      });
+      if (attributionKeys.some(function (key) { return values[key]; })) {
+        try { sessionStorage.setItem(touchKey, JSON.stringify({ version: 1, values: values })); } catch (error) {}
+      }
+    }
 
     function firstSessionValue(storageKey, current, maxLength) {
-      var stored = '';
-      try { stored = sessionStorage.getItem(storageKey) || ''; } catch (error) {}
-      if (!stored && current) {
-        stored = String(current).trim().slice(0, maxLength);
-        if (stored) {
-          try { sessionStorage.setItem(storageKey, stored); } catch (error) {}
-        }
-      }
+      var stored = null;
+      try { stored = sessionStorage.getItem(storageKey); } catch (error) {}
+      // An empty entry referrer is still evidence. Later navigation must not replace it.
+      if (typeof stored === 'string') return stored;
+      stored = String(current || '').trim().slice(0, maxLength);
+      try { sessionStorage.setItem(storageKey, stored); } catch (error) {}
       return stored;
     }
 
@@ -173,6 +174,32 @@
       fillAllLeadForms();
     }
 
+    // Track funnel drop-off without names, telephone numbers, or form free-text.
+    function recordLeadFormEvent(name, form, detail) {
+      if (typeof window.gtag !== 'function') return;
+      var source = form.querySelector('input[name="source_page"]');
+      var formPath = source && source.value && /^\/[a-z0-9_\/-]*$/i.test(source.value)
+        ? source.value.slice(0, 120)
+        : window.location.pathname.slice(0, 120);
+      window.gtag('event', name, {
+        form_path: formPath,
+        ...(detail ? { invalid_field: detail } : {})
+      });
+    }
+
+    // Native browser invalid events do not dispatch a submit event.
+    document.addEventListener('invalid', function (event) {
+      var target = event.target;
+      var form = target && target.form;
+      if (!form || !form.matches('form[action="/api/lead.php"]')) return;
+      var fieldName = String(target.name || '');
+      if (!['name', 'phone', 'lead_type', 'city', 'heard_from', 'email'].includes(fieldName)) return;
+      var now = Date.now();
+      if (now - Number(form.dataset.ifeelInvalidTrackedAt || 0) < 2500) return;
+      form.dataset.ifeelInvalidTrackedAt = String(now);
+      recordLeadFormEvent('lead_form_validation_failed', form, fieldName);
+    }, true);
+
     // Also cover a lead form that is rendered dynamically after page load.
     document.addEventListener('submit', function (event) {
       var form = event.target;
@@ -181,6 +208,8 @@
         if (!form.checkValidity()) {
           event.preventDefault();
           form.reportValidity();
+        } else {
+          recordLeadFormEvent('lead_form_valid_submit_attempt', form, '');
         }
       } else if (form && form.matches && form.matches('form[action="/api/newsletter.php"]')) {
         fillNewsletterForm(form);

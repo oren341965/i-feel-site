@@ -1,12 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import KnxSwitchesVideo from '../components/KnxSwitchesVideo.astro';
+import { knxSwitchesVideoSchema } from '../data/knx-switches-video-schema.mjs';
+import PeoniaExamples from '../components/PeoniaExamples.astro';
+import DesignerSwitchExamples from '../components/DesignerSwitchExamples.astro';
 import '../styles/knx-advisor.css';
 
 const title = 'איזה מפסק KNX מתאים לבית? יועץ חשמל חכם | I Feel';
-const description = 'כלי אינטראקטיבי לבחירת מפסקי KNX: Siemens TC4/TC5, תאורה, תריסים, מיזוג והתקנה אסתטית בקו אפס עם קופסאות TAV TC4/TAV TC5.';
+const description = 'איזה מפסק KNX מתאים לגוויס 3 (Gewiss 503)? השוו Eelectron 9025 בגרסת 3 מודולים ומסך Siemens TC5, ובדקו תושבת, קופסה והזנת עזר עם I Feel.';
 const canonical = 'https://i-feel.co.il/knx-switch-advisor/';
+const switchesVideoSchema = knxSwitchesVideoSchema(canonical);
+
+const gewissQuestion = 'איזה מפסק KNX מתאים לקופסת גוויס 3 מקום?';
+const gewissAnswer = 'לקופסת גוויס 3 (Gewiss 503) בודקים שתי אפשרויות: לחצן KNX מדגם Eelectron 9025 בגרסת 3 מודולים, בכפוף לתושבת ולעומק הקופסה; או מסך מגע Siemens TC5, כאשר יש פתרון התקנה מתאים. מפרט Siemens מציין קיבוע ב־60 מ״מ, בעוד שקופסת גוויס 3 טיפוסית היא 83.5 מ״מ. לכן TC5 אינו מתחבר ישירות לברגי 83.5 מ״מ; I Feel בודקת אם אפשר להשתמש בתושבת מתאימה או שצריך קופסה אחרת. למסך נדרשת גם הזנת עזר.';
 
 const faqs = [
+  [gewissQuestion, gewissAnswer],
   ['מה ההבדל בין מפסק KNX מסוג מסך Siemens TC4 ל-TC5?', 'TC4 הוא מפסק KNX מסוג מסך בגודל 4 אינץ׳ ובמידות 86×86 מ״מ. TC5 הוא מפסק KNX מסוג מסך בגודל 5 אינץ׳ ובמידות 86×148.8 מ״מ, ולכן הוא גבוה יותר ומציג יותר מידע ופעולות. ההתאמה הסופית תלויה בכמות הפעולות, במערכות ובתכנון.'],
   ['כמה מפסקים צריך בחדר?', 'בדרך כלל מתחילים בנקודה בכניסה. בחדר שינה מוסיפים נקודה ליד המיטה, ובחדר הורים נהוג לשקול נקודה בכל צד של המיטה ובאזורים צמודים. הכלי מתאים את ההצעה למבנה החדר.'],
   ['האם מפסק KNX יכול לשלוט במזגן?', 'כן, בכפוף לסוג המזגן, לממשק התקשורת ולתכנון KNX. במערכת VRF נדרש בדרך כלל מתאם תקשורת מתאים ותיאום עם איש המיזוג.'],
@@ -27,6 +36,7 @@ const faqs = [
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
+    ...(switchesVideoSchema ? [switchesVideoSchema] : []),
     {
       '@type': 'WebApplication',
       '@id': `${canonical}#application`,
@@ -92,6 +102,7 @@ const jsonLd = JSON.stringify({
       </div>
     </nav>
 
+    <KnxSwitchesVideo />
     <section class="advisor-products" id="product-guide" aria-labelledby="product-guide-title">
       <div class="advisor-shell">
         <div class="advisor-section-head advisor-section-head-wide">
@@ -99,6 +110,18 @@ const jsonLd = JSON.stringify({
           <h2 id="product-guide-title">מה כל סוג מפסק נותן לכם בפועל?</h2>
           <p>הבחירה אינה רק לפי מספר לחצנים. צריך להבין האם נדרשת תצוגה משתנה, שליטה במיזוג, פעולה מהירה בחושך, עמידות באזור חוץ או התאמה לעיצוב הקיר.</p>
         </div>
+
+        <section class="advisor-flush-section" id="gewiss-3-module" aria-labelledby="gewiss-3-module-title">
+          <div class="advisor-section-head">
+            <h2 id="gewiss-3-module-title">{gewissQuestion}</h2>
+          </div>
+          <p>{gewissAnswer}</p>
+          <ul>
+            <li><h3>Eelectron 9025 — לחצן מגע ל־3 מודולים</h3><p>לחצן מגע לתאורה, תריסים ותרחישים. בוחרים את <a href="https://www.eelectron.com/en/products/9025-capacitive-knx-switch-3-modules-standard-range/">גרסת 3 המודולים</a> ואת החזית והתושבת לפי הדגם. <a href="/eelectron-knx-israel/">מוצרי Eelectron ב־I Feel</a>.</p></li>
+            <li><h3>Siemens TC5 — מסך מגע עם התקנה מתאימה</h3><p>מסך מגע KNX בגודל 5 אינץ׳. בדקו את <a href="https://cache.industry.siemens.com/dl/files/453/109959453/att_1270742/v1/A6V12259028.pdf">מפרט Siemens</a> מול <a href="https://www.gewiss.com/il/he/products/product.1000002.1000058.GW24403">מידות קופסת גוויס 3</a>. בבנייה חדשה, להתקנה בקו אפס אפשר לתכנן מראש <a href="#flush-boxes">קופסת השקעה TAV TC5</a>.</p></li>
+          </ul>
+          <p>לפני הזמנה יש לאמת דגם קופסה, מרחק בין ברגים, עומק ותשתית KNX. <a href="/contactus/#project-enquiry" data-track="advisor_gewiss_fit_check">בדיקת התאמה עם I Feel</a>.</p>
+        </section>
 
         <div class="advisor-scale-note">
           <strong>השוואת גודל אמיתית:</strong>
@@ -257,6 +280,14 @@ const jsonLd = JSON.stringify({
               </div>
             </article>
 
+            <article id="moorgen-knx" class="advisor-family-card">
+              <img src="/assets/catalogs/moorgen-knx-panel.webp" alt="פאנל קיר Moorgen מסדרת Swiss" width="480" height="360" loading="lazy" />
+              <div><span>פאנלים ותרמוסטטים</span><h4>Moorgen KNX</h4>
+                <p>פאנלים מסדרות Swiss ו־Steve Leung, מפסקי Newton Retro ותרמוסטטים במבחר גימורים.</p>
+                <a href="/moorgen-knx/">לדגמים ולקטלוג Moorgen</a>
+              </div>
+            </article>
+
             <article class="advisor-family-card">
               <img src="/assets/knx-advisor/mdt-catalog-preview.webp" alt="דוגמאות מפסקי KNX של MDT מתוך קטלוג I Feel" width="1100" height="778" loading="lazy" />
               <div><span>לחצנים, חיווי ודגמים עם תצוגה</span><h4>MDT Glass Push Button</h4>
@@ -295,15 +326,20 @@ const jsonLd = JSON.stringify({
             </article>
 
             <article class="advisor-family-card advisor-family-card-marked">
-              <div class="advisor-family-mark advisor-family-mark-abb" aria-hidden="true"><small>ABB i-bus KNX</small><strong>PEONIA</strong><span>Design range</span></div>
-              <div><span>לחצן KNX בשפה עיצובית קלאסית</span><h4>ABB PEONIA</h4>
-                <p><b>מה מקבלים:</b> הפעלה ישירה ללא דפי מסך; במשפחה המתועדת משולבים מצמד BUS וחיישן טמפרטורה.</p>
-                <p><b>כדאי כאשר:</b> רוצים לשלב לחצן KNX בקו העיצוב של ABB ובחדר עם פעולות קבועות.</p>
-                <p><b>בודקים לפני הזמנה:</b> דגם, מספר לחצנים, מסגרת, צבע, סימון ופונקציות זמינות.</p>
-                <a href="https://landscapes.abb.com/r/9AKK107492A3188.pdf" target="_blank" rel="noopener">לקטלוג ABB הרשמי ←</a>
+              <img src="/assets/abb-peonia/3-6-black.webp" alt="מפסק ABB PEONIA עם 3/6 לחצנים בשחור מט" width="189" height="191" loading="lazy" />
+              <div><span>לחצן KNX בעיצוב ABB</span><h4>ABB PEONIA</h4>
+                <p><b>מה מקבלים:</b> חיישן KNX עם לחצנים הניתנים להחלפה. ניתן לתכנת פעולות כמו תאורה, עמעום, תריסים ותרחישים; בחלק מהדגמים יש חיישן טמפרטורה, חיישן קרבה ותצוגת מידע.</p>
+                <p><b>מידות החזית (רוחב × גובה):</b> דגמי 2/4 ו־3/6 לחצנים: <bdi dir="ltr">86 × 86 מ״מ</bdi> (8.6 × 8.6 ס״מ). דגם 5/10 לחצנים: <bdi dir="ltr">85.7 × 143.55 מ״מ</bdi> (8.57 × 14.36 ס״מ).</p>
+                <p><b>משפחות דגם:</b> 2/4 לחצנים — <bdi dir="ltr">PEB/U2.0.1</bdi>; 3/6 לחצנים — <bdi dir="ltr">PEB/U3.0.1</bdi>; 5/10 לחצנים — <bdi dir="ltr">PEB/U5.0.1</bdi>. סיומת המק״ט משתנה לפי צבע וגימור.</p>
+                <p><b>התאמה למקום עד 10 × 10 ס״מ:</b> דגמי 2/4 ו־3/6 מתאימים למגבלת המידה. דגם 5/10 צר מ־10 ס״מ, אך גבוה מ־10 ס״מ.</p>
+                <p><b>לפני הזמנה:</b> יש לאמת דגם, מספר לחצנים, מסגרת, צבע, סימון וקופסת התקנה מול התוכנית והחשמלאי.</p>
+                <a href="#abb-peonia-examples">לצפייה בדוגמאות PEONIA ובגימורים ↓</a><br />
+                <a href="https://library.e.abb.com/public/cef15824d4084a01bf6c742e42267c48/ABB%20i%20bus%20KNX%20sensor%20PEONIA%20brochure_EN_9AKK107492A6543.PDF_ABB.pdf.pdf" target="_blank" rel="noopener">קטלוג היצרן ABB (PDF, באנגלית) ←</a>
               </div>
             </article>
           </div>
+          <PeoniaExamples />
+  <DesignerSwitchExamples />
           <p class="advisor-family-note">שמות המשפחות כאן אינם מק״ט להזמנה. אחרי בניית התוכן בוחרים דגם מדויק ומאמתים קופסה, הזנה, צבע, סימון ויכולות ETS.</p>
         </div>
 
@@ -574,6 +610,7 @@ const jsonLd = JSON.stringify({
         </section>
 
         <div class="advisor-resource-links" aria-label="קישורים להמשך">
+          <a href="/articles/siemens-knx-push-button-interface/">ממשק לחצנים Siemens וחיבור מפסק חוץ ל־KNX</a>
           <a href="/knx-switch-configurator/" data-track="advisor_to_configurator">בחירת אייקונים וגמרים בקונפיגורטור</a>
           <a href="/switch-configurator/" data-track="advisor_to_configurator">קונפיגורטור מפסקים נוסף</a>
           <a href="/catalogs/">קטלוגים ומדריכי TC4/TC5</a>

@@ -199,7 +199,8 @@ test('source reconciliation accepts Dropbox-style symlink entries and leading bl
   const directory = await sourceSyncFixture(t);
   const entry = resolve(directory, 'vault/02 Skills/Entries/example-skill.md');
   const target = resolve(directory, 'vault/example-skill-target.md');
-  await writeFile(target, '\n---\ntype: skill-registry-entry\nstatus: Active\nversion: test-revision\n---\n\nPrivate body.\n', 'utf8');
+  const sourceHash = createHash('sha256').update(await readFile(resolve(directory, '.claude/skills/example-skill/SKILL.md'))).digest('hex');
+  await writeFile(target, `\n---\ntype: skill-registry-entry\nstatus: Active\nversion: test-revision\nsource_hash: ${sourceHash}\n---\n\nPrivate body.\n`, 'utf8');
   await rm(entry);
   try {
     await symlink(target, entry, 'file');

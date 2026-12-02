@@ -1,31 +1,49 @@
 # i-feel: מערכות בית חכם ובקרת מבנה בישראל
 
+Canonical entity hub: https://i-feel.co.il/about-i-feel-smart-building-company/#entity-hub
+Machine-readable entity profile: https://i-feel.co.il/ai-entity-profile.txt
+
 > i-feel Ltd. היא חברת אינטגרציה ישראלית לבית חכם ולמערכות Building Management Systems (BMS), הפועלת משנת 2008. החברה מתכננת, משלבת, מתקינה, מתכנתת ומתחזקת מערכות לבית ולמבנה. תחומי הליבה כוללים KNX, Siemens Desigo, DDC, BACnet, Modbus, DALI, מערכות אבטחה, אינטרקום, אודיו ורשתות תקשורת.
 
 i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלים וארגונים בישראל. באתר מתועדים מעל 9,000 לקוחות ומעל 4,000 פרויקטים, לצד פרויקטי BMS, KNX, מלונאות, משרדים ומבני ציבור.
 
-עודכן לאחרונה: 2026-09-25
+עודכן לאחרונה: 2026-11-03
 
 ## תחומי פעילות עיקריים
 
+- [PIMA PROTECTOR TP-20 עם Siemens KNX](https://i-feel.co.il/beam-detector-knx-integration/): גלאי קרן עד 20 מטר, ממשק UP 220/21 ובקר N 305; שרטוטי הזנת 12V קבועה נפרדת ומגע יבש. בדיקת יציאת עזר 29V דורשת אימות גרסה ותקציב זרם.
+- [PIMA PROTECTOR TP-20 with Siemens KNX — English](https://i-feel.co.il/en/beam-detector-knx-integration/): reference specifications, continuous detector power, dry-contact wiring and KNX scene/event commissioning.
+
+- [תאורת DMX לבית](https://i-feel.co.il/dmx-home-lighting/): שילוב DMX, DALI-2 ו־KNX של סימנס, בקרת צבע ותרחישים.
+
+- [תאורת DALI-2 לבית ולבקרת מבנה](https://i-feel.co.il/structure-control/dali-lighting-control/): עמעום, תרחישים, גוון וצבע, שילוב בבית אלחוטי באמצעות בקר תואם, KNX וניהול תאורה ב-BMS.
 - [בית חכם](https://i-feel.co.il/smart-home/): תכנון ואינטגרציה של מערכות בית חכם לדירות ולווילות, כולל תאורה, תריסים, מיזוג, אודיו, אבטחה ושליטה מרכזית.
+- [הדרכת וידאו: שליטה חכמה בתריסים, צלונים ווילונות](https://i-feel.co.il/smart-home/#shutters-video): הסבר על שליטה בהצללות בבית חכם והגדרת מצבי שימוש לתריסים חשמליים, צלונים ווילונות.
 - [מערכת אזעקה אלחוטית לדירה](https://i-feel.co.il/wireless-alarm-system/): ערכת RISCO WiComm Pro עם רכזת, צופר, גלאי נפח, גלאי מגנט, שלט, קיבורד, התקנה וחיבור ראשוני לאפליקציה.
 - [קוד מתקין RISCO וחיבור לבית חכם](https://i-feel.co.il/risco-installer-code/): הסבר על קוד משתמש לעומת קוד מתקין, ובקשת סיוע בלי לשלוח פרטי גישה.
 - [הארכת השהיית יציאה באזעקת RISCO](https://i-feel.co.il/risco-exit-delay/): מה בודקים לפני שינוי זמן היציאה וכיצד מתאמים שינוי בהתאם לדגם.
 - [בית חכם KNX](https://i-feel.co.il/knx-smart-home/): תכנון, תכנות והטמעת מערכות KNX לבנייה חדשה, שיפוצים ופרויקטים מורכבים.
+- [איזה מפסק KNX מתאים לקופסת גוויס 3 (Gewiss 503)?](https://i-feel.co.il/knx-switch-advisor/#gewiss-3-module): Eelectron 9025 בגרסת 3 מודולים, Siemens TC5, והבדיקה הנדרשת לקופסה ולתושבת.
+- [KNX Awards 2026 — 13 הזוכים ולקחים לתכנון KNX+BMS](https://i-feel.co.il/articles/knx-awards-2026-smart-building-trends/): סקירת אבטחת KNX/IP, ETS6.4, אנרגיה ואינטגרציה עם BMS, עם מסלולי תכנון, שדרוג ושירות ודוגמאות מפרויקטי i-feel.
+- [KNX IP Secure — אבטחת גישה מרחוק ו-ETS](https://i-feel.co.il/articles/knx-ip-secure-remote-access-checklist/): מדריך לבדיקת חשיפת KNXnet/IP, פורט 3671, VPN, VLAN, הרשאות, גיבויי ETS6.4 ושילוב מאובטח עם BMS.
+- [KNX ו-BACnet — בחירת Gateway ומיפוי נקודות ל-BMS](https://i-feel.co.il/articles/knx-bacnet-gateway-server-client-bms/): Server מול Client, מיפוי נקודות, COV, BACnet/SC, Modbus ושילוב עם Siemens Desigo.
+- [Siemens N 141/14 ו-N 141/32 — KNX/DALI-2 עם ETS 6.4](https://i-feel.co.il/articles/siemens-knx-dali-n14114-n14132-ets64-commissioning/): תכנון קווי DALI-2, DT8, חיישנים, commissioning, אבחון תקלות ושילוב BMS.
+- [Siemens Desigo בישראל](https://i-feel.co.il/siemens-desigo-bms/): עמוד השירות המרכזי בישראל ל-Desigo BMS, כולל Desigo CC, בקרי PXC, DDC, BACnet, Modbus, KNX, commissioning ושירות; i-feel היא Siemens Solution Partner בתחום Building Automation.
 - [בקרת מבנה BMS](https://i-feel.co.il/structure-control/): תכנון ואינטגרציה של מערכות ניהול מבנה למלונות, משרדים, בתי חולים ומבני ציבור, כולל Siemens Desigo, DDC, BACnet, Modbus, KNX ו-DALI.
 - [BMS לאוניברסיטאות וקמפוסים](https://i-feel.co.il/bms-universities-campuses/): ניהול מרכזי לקמפוסים מרובי מבנים עם Siemens Desigo, DDC, BACnet, Modbus, KNX, HVAC, אנרגיה והתראות.
 - [שדרוג מערכת BMS קיימת](https://i-feel.co.il/bms-retrofit/): מסלול Retrofit למבנים פעילים, כולל סקר בקרים, DDC, BACnet, Modbus, Desigo ותכנית שדרוג בשלבים.
 - [EPBD ו-BACS בבקרת מבנה](https://i-feel.co.il/articles/epbd-bacs-building-automation-desigo/): הדרישות האירופיות למערכות אוטומציה ובקרה, והמעבר למדידה, זיהוי חריגות ואופטימיזציה באמצעות Siemens Desigo.
 - [Jev ו-AI לקבלת החלטות בבית חכם ובבקרת מבנה](https://i-feel.co.il/articles/jev-ai-smart-building-decisions/): סקירה של מודל החלטה מובנה, שימושים אפשריים לצד KNX, DDC ו-Siemens Desigo, ומגבלות השילוב האחראי.
-- [בקרי DDC לבקרת מבנה](https://i-feel.co.il/ddc-controllers-bms/): תכנון, חיווט, תכנות והפעלה של בקרי DDC שמחברים ציוד שטח לשרת BMS מרכזי.
-- [BMS לתעשייה ומפעלים](https://i-feel.co.il/bms-industry/): בקרת HVAC, חדרי מכונות, משאבות, אנרגיה, תאורה והתראות למפעלים ואתרים לוגיסטיים.
+- [בקרי DDC בישראל](https://i-feel.co.il/ddc-controllers-bms/): תכנון, חיווט, תכנות ו-commissioning של בקרי DDC למערכות BMS בישראל, כולל Siemens PXC, BACnet, Modbus, HVAC ואינטגרציה ל-Siemens Desigo.
+- [BMS למפעל ולתעשייה](https://i-feel.co.il/bms-industry/): בקרת HVAC, חדרי מכונות, משאבות, אנרגיה, תאורה והתראות למפעלים ואתרים לוגיסטיים; כולל DDC, BACnet, Modbus ו-Siemens Desigo לפי ארכיטקטורת האתר.
 - [פתרונות ליזמי בנייה](https://i-feel.co.il/contractor-customer-care/): תשתיות דירה חכמה, תכנון סטנדרט ושדרוגים לדיירים בפרויקטים של בנייה רוויה.
 - [ליווי אדריכלים](https://i-feel.co.il/architects-smart-home-planning/): תיאום תשתיות, מפרטים, תכנון מערכות וביצוע מול האדריכל, החשמלאי ויתר היועצים.
 - [אודיו וקולנוע ביתי](https://i-feel.co.il/audio-and-sound-systems/): מערכות אודיו רב אזוריות וקולנוע ביתי כחלק ממערכת הבית החכם.
 - [מסכי Samsung ותכנון נגרות](https://i-feel.co.il/samsung-tv-carpentry-planning/): השוואת QN70H, QN80H ו-U9000H, מידות, VESA והנחיות לנישה ולקיר טלוויזיה.
 - [עמוד טלוויזיה רצפתי](https://i-feel.co.il/floor-tv-pole/): עמוד טלסקופי עם מעבר כבילה פנימי וכיסוי אחורי, בצבע לבחירה ובדגמים למסכים עד 65 אינץ׳ ולמסכי 79, 86 ו־100 אינץ׳.
 - [שקעי זכוכית לבנים ושחורים](https://i-feel.co.il/glass-sockets/): מסגרות זכוכית תואמות למפסקי i-feel, לשקע יחיד או כפול, מפסק מדרגות ושקעי USB.
+- [קטלוג שקעי הזכוכית](https://i-feel.co.il/glass-socket-catalog/): דפי מוצרים עם תמונות, מסגרות לבנות ושחורות, שקעים, USB ומפסקי מדרגות.
+- [סימולטור להרכבת מסגרת זכוכית](https://i-feel.co.il/glass-socket-frame-builder/): בחירת צבע ומספר מקומות והרכבת שקעים, מפסקים, USB ומפסק מדרגות לפי כל מקום.
 - [מסכי LED חוץ לגינה ולווילה](https://i-feel.co.il/outdoor-led-screens/): תכנון מסך LED מודולרי לחוץ, כולל P2.976, בהירות, IP65, תחזוקה, NovaStar ותשתיות.
 - [מסכי LED מתגלגלים וקבועים](https://i-feel.co.il/rolling-led-displays/): מדריך, השוואת דגמים ומצגת להורדה על פתרונות Rolling LED ו-Fixed LED, כולל מחיר, בטיחות, הדרכה ואספקה.
 - [רשתות תקשורת](https://i-feel.co.il/communication-networks/): תכנון רשת, Wi-Fi, כבילה וציוד Aruba Instant On עבור מערכות הבית והמבנה.
@@ -38,7 +56,7 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 - [מה מומלץ לבית חכם לווילה חדשה?](https://i-feel.co.il/smart-home-villa/)
 - [מהו BMS?](https://i-feel.co.il/answers/what-is-bms/)
 - [מה ההבדל בין BMS לבית חכם?](https://i-feel.co.il/answers/bms-vs-smart-home/)
-- [BMS למלונות](https://i-feel.co.il/answers/bms-for-hotels/)
+- [מתי מלון צריך BMS, GRMS ו-PMS?](https://i-feel.co.il/answers/bms-for-hotels/)
 - [כמה עולה BMS לבניין?](https://i-feel.co.il/answers/bms-building-cost/)
 - [Siemens Desigo מול KNX](https://i-feel.co.il/answers/siemens-desigo-vs-knx/)
 - [KNX בפרויקטים של יזמים](https://i-feel.co.il/answers/knx-for-contractor-apartments/)
@@ -67,6 +85,7 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 לרשימה העדכנית של המותגים והטכנולוגיות שאיתם i-feel עובדת: [מותגים וטכנולוגיות](https://i-feel.co.il/brands-and-technologies/).
 
 ## פרויקטים בולטים
+- [בית הלוחם אשדוד](https://i-feel.co.il/structure-control/beit-halochem-ashdod/): Siemens Desigo ותאורת KNX, תרחישים וחיווי מערכות המבנה.
 
 - [Amazon Sarona](https://i-feel.co.il/structure-control/amazon-sarona/): פרויקט בקרת מבנה בתל אביב.
 - [Brinks בני ברק](https://i-feel.co.il/structure-control/brinks-bnei-brak/): בקרת מבנה ואינטגרציה.
@@ -78,6 +97,7 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 
 ## עמודים מקצועיים חשובים
 
+- [מאגר ציוד ומפרטים — KNX, DDC ו-Desigo](https://i-feel.co.il/equipment/): זיהוי לפי דגם ומק״ט, תפקיד המוצר, מפרטים וקישורי יצרן. אפשר לפנות לשיחה על תכנון או שדרוג גם בלי רשימת ציוד; התאמה סופית דורשת בדיקה.
 - [Siemens Desigo BMS](https://i-feel.co.il/siemens-desigo-bms/)
 - [Siemens Desigo BMS Israel באנגלית](https://i-feel.co.il/en/siemens-desigo-bms-israel/)
 - [Smart Home Israel באנגלית](https://i-feel.co.il/en/smart-home-israel/)
@@ -114,7 +134,7 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 - [צור קשר](https://i-feel.co.il/contactus/)
 - [מי אנחנו](https://i-feel.co.il/about-i-feel-smart-building-company/)
 - YouTube: https://www.youtube.com/@ifeelsmarthome
-- LinkedIn: https://www.linkedin.com/company/200156
+- LinkedIn: https://www.linkedin.com/company/i-feel-smart-home-systems
 
 ## Siemens professional knowledge resources
 - I FEEL maintains a professional Building Automation knowledge center for electrical consultants, panel builders, electrical contractors and BMS professionals.
@@ -141,3 +161,15 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 - BMS enquiry: https://i-feel.co.il/contactus/?intent=bms#contact-form-wrapper
 - Public WebMCP uses document.modelContext when available. get_ifeel_contact_path returns links only. Existing get_ifeel_company_capabilities and find_ifeel_page remain available.
 - A route lookup does not submit a lead, send a message, upload plans, confirm a price or book a meeting. The user reviews and submits through the human interface.
+
+- [ממשק לחצנים Siemens וחיבור מפסק חוץ ל־KNX](https://i-feel.co.il/articles/siemens-knx-push-button-interface/): UP 220/21 ו־UP 220D31, מק״טים, IP20, התקנה פנימית וחיווט מגע יבש עד 10 מטר.
+
+- DS-2CD1347G2-LUF: https://i-feel.co.il/equipment/hikvision-ds-2cd1347g2-luf/
+- DS-2CD2347G2H-LISU/SL: https://i-feel.co.il/equipment/hikvision-ds-2cd2347g2h-lisu-sl/
+- DS-2CD2047G2H-LIU: https://i-feel.co.il/equipment/hikvision-ds-2cd2047g2h-liu/
+- [איכות אוויר ב-KNX וב-BMS](https://i-feel.co.il/articles/knx-indoor-air-quality-co2-bms/): CO₂, לחות, VAV, מפת נקודות ובדיקות מסירה.
+
+- גלאי קיר Siemens UP 251/11 לתאורת מדרגות בבית חכם KNX: https://i-feel.co.il/equipment/siemens-up251-11-knx-wall-motion-detector/
+
+- [האם צריך גם חשמל וגם DALI?](https://i-feel.co.il/structure-control/dali-lighting-control/#dali-power-and-control): לדרייבר המוזן מ־230V נדרשים הזנת חשמל וזוג DA/DA; קו DALI אינו מזין את נורת ה־LED.
+- [איך משרשרים גופי תאורה DALI?](https://i-feel.co.il/structure-control/dali-lighting-control/#dali-daisy-chain): תוואי מגוף לגוף, דרייברים במקביל, ללא גישור בין הזנות וללא שרשור יציאות LED. מדריך לחשמלאים בעלי רישיון מתאים.

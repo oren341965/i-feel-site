@@ -79,6 +79,11 @@ const structureSchemas = [...structure.matchAll(/<script[^>]+type=["']applicatio
 const faqNode = structureSchemas.flatMap((schema) => schema['@graph'] ?? [schema]).find((node) => node['@type'] === 'FAQPage');
 if (!faqNode || faqNode.mainEntity?.length !== 7) errors.push(`structure-control: expected 7 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
 
+const contractorPage = await readFile(path.join(distRoot, 'contractor-customer-care/index.html'), 'utf8');
+if (!contractorPage.includes('href="/lp/smart-home-developers/"')) {
+  errors.push('contractor-customer-care: missing internal link to the developer lead page');
+}
+
 const article = await readFile(path.join(distRoot, 'articles/bms-retrofit-existing-building/index.html'), 'utf8');
 if (/name=["']robots["'][^>]+noindex/i.test(article)) errors.push('new article: unexpectedly marked noindex');
 const articleWords = stripHtml(article).split(/\s+/).filter(Boolean).length;
@@ -95,6 +100,21 @@ if (!sitemap.includes('https://i-feel.co.il/as-made/')) errors.push('sitemap: AS
 if (!homepage.includes('href="/as-made/"')) errors.push('homepage: footer link to AS-MADE hub is missing');
 
 const searchRecords = JSON.parse(await readFile(path.join(distRoot, 'search-index.json'), 'utf8'));
+const imageRecords = searchRecords.filter((record) => record.image);
+if (!imageRecords.length) errors.push('search index: no image thumbnails indexed');
+for (const record of imageRecords) {
+  if (!/^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(record.image) || record.image.startsWith('//') || record.image.includes('..')) {
+    errors.push('search index: invalid local thumbnail for ' + record.url);
+    continue;
+  }
+  try {
+    await readFile(path.join(distRoot, record.image.slice(1)));
+  } catch {
+    errors.push('search index: missing thumbnail for ' + record.url);
+  }
+}
+const dimmerPdf = searchRecords.find((record) => record.url === '/assets/catalogs/zwave-glass-dimmer-spec.pdf');
+if (dimmerPdf?.type !== 'pdf' || !/דימר.*Z-Wave/.test(dimmerPdf.title)) errors.push('search index: searchable Z-Wave dimmer PDF is missing');
 const asMadeSearchRecord = searchRecords.find((record) => record.url === '/as-made/');
 if (!asMadeSearchRecord) errors.push('search index: AS-MADE hub is missing');
 const indexedAsMadeForms = searchRecords.filter((record) => record.url.startsWith('/as-made/') && record.url !== '/as-made/');

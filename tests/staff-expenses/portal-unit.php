@@ -38,8 +38,48 @@ require_once $repositoryRoot . '/public/staff-expenses/_history.php';
 require_once $repositoryRoot . '/public/staff-expenses/_readiness.php';
 require_once $repositoryRoot . '/public/staff-expenses/_mcohome_faults.php';
 require_once $repositoryRoot . '/public/staff-expenses/_supervision.php';
+require_once $repositoryRoot . '/public/staff-expenses/_installation_closeout.php';
 
 try {
+    $closeoutUrl = 'https://i-feel.monday.com/boards/123/pulses/456';
+    $closeoutProject = [
+        'name' => 'Example project', 'date' => 'Site visit', 'schedule' => 'Not booked',
+        'evidence' => 'No verified receipt', 'monday' => $closeoutUrl,
+        'tasks' => [['Installer', 'Confirm installation', 'Open']],
+        'equipment' => [['Switch', '1', 'Unverified']], 'checks' => [['Delivery', 'Open']],
+        'docs' => [['Source', $closeoutUrl]], 'viewers' => ['outside@example.com'],
+    ];
+    $closeoutSnapshot = ['snapshot_date' => '2026-11-09', 'projects' => [$closeoutProject]];
+    $closeoutCurrent = ['projects' => [
+        ['monday' => $closeoutUrl, 'viewers' => ['authorized@example.com'], 'approved_cost_budget' => 100],
+        ['monday' => 'https://i-feel.monday.com/boards/123/pulses/789', 'name' => 'Other project'],
+    ]];
+    $closeoutMerged = portal_closeout_merge_snapshot($closeoutCurrent, $closeoutSnapshot);
+    portal_test_expect(count($closeoutMerged['projects']) === 2, 'Import should retain unrelated projects.');
+    portal_test_expect($closeoutMerged['projects'][0]['viewers'] === ['authorized@example.com'], 'Import should preserve permissions.');
+    portal_test_expect($closeoutMerged['projects'][0]['approved_cost_budget'] === 100, 'Import should preserve verified economics.');
+    portal_test_expect(portal_closeout_merge_snapshot($closeoutMerged, $closeoutSnapshot) === $closeoutMerged, 'Import should be idempotent.');
+    portal_test_expect(portal_closeout_merge_snapshot([], $closeoutSnapshot)['projects'][0]['viewers'] === [], 'New records must default to managers only.');
+    $economics = [
+        'contract_net' => 10000, 'payment_url' => $closeoutUrl,
+        'delivered_equipment_cost' => 3500, 'equipment_cost_url' => $closeoutUrl,
+        'actual_worker_days' => 2, 'actual_work_url' => $closeoutUrl,
+        'other_cost' => 0, 'other_cost_url' => $closeoutUrl,
+        'planned_worker_days' => 1, 'schedule_url' => $closeoutUrl,
+        'remaining_equipment_cost' => 200, 'remaining_other_cost' => 0, 'remaining_cost_url' => $closeoutUrl,
+    ];
+    $projection = portal_closeout_economics(portal_closeout_validate_economics($economics));
+    portal_test_expect($projection['labor'] === 4800.0 && $projection['margin'] === 1700.0, 'Fully loaded actual labor is incorrect.');
+    portal_test_expect($projection['forecast_margin'] === -900.0, 'Forecast must include remaining labor and equipment.');
+    unset($economics['equipment_cost_url']);
+    portal_test_expect(portal_closeout_economics($economics)['forecast_margin'] === null, 'Costs without evidence must not produce a loss.');
+    $closeoutSnapshot['projects'][] = $closeoutProject;
+    try {
+        portal_closeout_merge_snapshot($closeoutCurrent, $closeoutSnapshot);
+        throw new RuntimeException('Duplicate Monday cards must be rejected.');
+    } catch (InvalidArgumentException $expected) {
+    }
+
     portal_test_expect(
         defined('IFEEL_PORTAL_SESSION_COOKIE_PATH')
         && constant('IFEEL_PORTAL_SESSION_COOKIE_PATH') === '/staff-expenses/',
@@ -878,6 +918,30 @@ try {
         && !portal_supervision_customer_name_matches('יגאל שמיע', 'יגאל שרייבר'),
         'Supervision exact customer-name matching is wrong.'
     );
+
+    $vendorToken = str_repeat('a', 64);
+    $vendorRecord = ['vendorEvidenceTokenHash' => hash('sha256', $vendorToken), 'vendorEvidenceExpiresAt' => 200];
+    portal_test_expect(mcohome_evidence_token_valid($vendorRecord, $vendorToken, 100), 'Valid manufacturer token rejected.');
+    portal_test_expect(!mcohome_evidence_token_valid($vendorRecord, $vendorToken, 200), 'Expired manufacturer token accepted.');
+    portal_test_expect(!mcohome_evidence_token_valid($vendorRecord, str_repeat('b', 64), 100), 'Wrong manufacturer token accepted.');
+    portal_test_expect(!mcohome_evidence_token_valid([], $vendorToken, 100), 'Legacy evidence without token must remain private.');
+    portal_test_expect(mcohome_evidence_range('bytes=2-5', 10) === [2, 5], 'Video byte range failed.');
+    portal_test_expect(mcohome_evidence_range('bytes=-3', 10) === [7, 9], 'Video suffix range failed.');
+    portal_test_expect(mcohome_evidence_range('bytes=10-', 10) === null, 'Out-of-bounds video range accepted.');
+    portal_test_expect(mcohome_evidence_range('bytes=0-2,5-7', 10) === null, 'Multiple byte ranges must be rejected.');
+    portal_json_write(mcohome_connection_file(), ['url' => 'https://example.com/exec', 'secret' => str_repeat('c', 64), 'owner' => 'oren@i-feel.co.il', 'verifiedAt' => '2026-10-14']);
+    portal_test_expect(mcohome_gateway_config() === null, 'Non-Google gateway must be rejected.');
+    portal_test_expect(mcohome_request_gateway(['url' => 'https://example.com/exec', 'secret' => 'private'], ['action' => 'health'])['status'] === 'invalid_config', 'Gateway SSRF filter failed.');
+    $testGateway = ['url' => 'https://script.google.com/macros/s/' . str_repeat('A', 30) . '/exec', 'secret' => str_repeat('c', 64), 'owner' => 'oren@i-feel.co.il', 'verifiedAt' => '2026-10-14'];
+    portal_json_write(mcohome_connection_file(), $testGateway);
+    portal_test_expect(mcohome_gateway_config() === ['url' => $testGateway['url'], 'secret' => $testGateway['secret']], 'Verified private portal gateway configuration failed.');
+    portal_json_write(mcohome_connection_file(), []);
+    $videoEventId = 'MCO-20261014-100005-F3EFC4';
+    $videoFixture = ['stored' => str_repeat('d', 32) . '.mp4', 'mime' => 'video/mp4', 'name' => 'fault.mp4', 'size' => 3];
+    portal_ensure_directory(dirname(mcohome_media_path($videoEventId, $videoFixture)));
+    file_put_contents(mcohome_media_path($videoEventId, $videoFixture), 'abc');
+    $videoAttachments = mcohome_email_attachments(['eventId' => $videoEventId, 'media' => [$videoFixture]]);
+    portal_test_expect(count($videoAttachments) === 1 && $videoAttachments[0]['mime'] === 'video/mp4', 'Server mail must attach short fault videos before Google activation.');
 
     $readiness = portal_readiness_report();
     portal_test_expect(

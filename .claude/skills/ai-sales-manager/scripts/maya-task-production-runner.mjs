@@ -7,6 +7,8 @@ import {
   reviewMayaTaskReadOnly,
 } from './maya-vault-bridge.mjs';
 
+import { runMayaReadOnlyWorkerCommand, reconcileMayaFailedReview } from './maya-review-worker.mjs';
+
 const MAX_STDIN_BYTES = 32 * 1024;
 
 function safeId(value, label) {
@@ -23,7 +25,7 @@ function parseArgs(argv) {
   let taskId = null;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
-    if (['prepare', 'complete', 'review-read-only'].includes(arg) && command === null) {
+    if (['prepare', 'complete', 'review-read-only', 'begin-review', 'finish-review', 'reconcile-failed-review'].includes(arg) && command === null) {
       command = arg;
     } else if (arg === '--config' && argv[index + 1]) {
       configPath = resolve(argv[index + 1]);
@@ -84,7 +86,9 @@ function publicResult(result) {
 }
 
 export async function runMayaTaskProductionCommand({ command, configPath, taskId, input, now = new Date() }) {
-  if (!['prepare', 'complete', 'review-read-only'].includes(command)) throw new Error('RUNNER_ARGUMENT_INVALID');
+  if (!['prepare', 'complete', 'review-read-only', 'begin-review', 'finish-review', 'reconcile-failed-review'].includes(command)) throw new Error('RUNNER_ARGUMENT_INVALID');
+  if (command === 'reconcile-failed-review') return reconcileMayaFailedReview({configPath,taskId,input});
+  if (['begin-review', 'finish-review'].includes(command)) return runMayaReadOnlyWorkerCommand({command, configPath, taskId, input});
   const result = command === 'prepare'
     ? await prepareMayaProductionTask({ configPath, taskId, evidence: input, now })
     : command === 'complete'

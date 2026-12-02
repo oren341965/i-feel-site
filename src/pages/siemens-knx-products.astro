@@ -3,6 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const products = [
   {
+    category: 'גלאי תנועה לקיר',
+    items: [
+      { title: 'גלאי קיר Siemens UP 251/11 לתאורת מדרגות', subtitle: 'חיבור לבית חכם KNX · הדלקה וכיבוי אוטומטיים לפי תנועה', partNumber: '5WG1251-2AB11', href: '/equipment/siemens-up251-11-knx-wall-motion-detector/', dwgFile: '' },
+    ],
+  },
+  {
     category: 'ספקי כוח ותשתית',
     items: [
       { title: 'ספק כוח KNX Siemens 640mA – N 125/22', subtitle: 'ספק כוח KNX ‏29V DC / 640mA', partNumber: '5WG1125-1AB22', href: '/articles/siemens-n12522-knx-power-supply-640ma/', dwgFile: '5WG1125-1AB22.dwg' },
@@ -11,7 +17,7 @@ const products = [
   {
     category: 'בקרי מיתוג ויציאות',
     items: [
-      { title: 'בקר KNX Siemens 24 יציאות – N 568/81', subtitle: 'בקר KNX רב תכליתי עם 24 יציאות', partNumber: '5WG1568-1AB81', href: '/articles/siemens-n56881-knx-24-output/', dwgFile: '' },
+      { title: 'בקר KNX Siemens 24 יציאות – N 568/81', subtitle: 'בקר KNX רב תכליתי עם 24 יציאות', partNumber: '5WG1568-1AB81', href: '/articles/siemens-n56881-knx-24-output/', dwgFile: '5WG1568-1AB81.dwg' },
       { title: 'בקר KNX Siemens 16 יציאות – N 567/22', subtitle: 'בקר KNX עם 16 יציאות מיתוג', partNumber: '5WG1567-1AB22', href: '/articles/siemens-n56722-knx-16-output/', dwgFile: '5WG1567-1AB22.dwg' },
       { title: 'בקר KNX Siemens 8 יציאות – N 532D51', subtitle: '8 יציאות מיתוג 10AX', partNumber: '5WG1532-1DB51', href: '/articles/siemens-n532d51-knx-8-switch-output/', dwgFile: '5WG1532-1DB51.dwg' },
       { title: 'בקר KNX Siemens 4 יציאות – N 532D31', subtitle: '4 יציאות מיתוג 10AX', partNumber: '5WG1532-1DB31', href: '/articles/siemens-n532d31-knx-4-switch-output/', dwgFile: '5WG1532-1DB31.dwg' },
@@ -40,7 +46,9 @@ const products = [
   {
     category: 'DALI',
     items: [
-      { title: 'Siemens N 141/21 – KNX DALI Gateway Twin Plus', subtitle: 'מפרט טכני לשער KNX / DALI', partNumber: '5WG1141-1AB21', href: '/articles/siemens-n14121-knx-dali-gateway-twin-plus/', dwgFile: '' },
+      { title: 'Siemens N 141/14 – KNX/DALI-2 Gateway', subtitle: 'קו DALI אחד · ETS 6.4 · DALI-2', partNumber: '5WG1141-1AB14', href: '/articles/siemens-knx-dali-n14114-n14132-ets64-commissioning/', dwgFile: '' },
+      { title: 'Siemens N 141/32 Twin – KNX/DALI-2 Gateway', subtitle: 'שני קווי DALI · ETS 6.4 · DALI-2', partNumber: '5WG1141-1AB32', href: '/articles/siemens-knx-dali-n14114-n14132-ets64-commissioning/', dwgFile: '' },
+      { title: 'Siemens N 141/21 – KNX DALI Gateway Twin Plus', subtitle: 'מפרט טכני לבקר KNX / DALI', partNumber: '5WG1141-1AB21', href: '/articles/siemens-n14121-knx-dali-gateway-twin-plus/', dwgFile: '' },
       { title: 'Siemens KNX / DALI Gateway Plus – N 141/03', subtitle: 'קו DALI אחד', partNumber: '5WG1141-1AB03', href: '/articles/siemens-n14103-knx-dali-gateway-plus/', dwgFile: '5WG1141-1AB03.dwg' },
     ],
   },
@@ -82,7 +90,7 @@ const siemensKnowledgeResources = [
 const allItems = products.flatMap((group) => group.items);
 const canonical = 'https://i-feel.co.il/siemens-knx-products/';
 const title = 'מוצרים ומפרטים טכניים Siemens KNX | DWG ומק״טים | i-feel';
-const description = 'מרכז המוצרים והמפרטים הטכניים של Siemens KNX ב-I FEEL: בקרי יציאות, כניסות, תריסים, דימרים, ספקי כוח ו-KNX/DALI, כולל מק״טים וקובצי DWG.';
+const description = 'מרכז המוצרים והמפרטים הטכניים של Siemens KNX ב-I FEEL: בקרי יציאות, כניסות, תריסים, דימרים, ספקי כוח, גלאי תנועה לקיר ו-KNX/DALI, כולל מק״טים וקובצי DWG.';
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -115,6 +123,7 @@ const jsonLd = JSON.stringify({
         <p class="text-accent-400 font-semibold mb-3">מוצרים ומפרטים טכניים · Siemens GAMMA / KNX</p>
         <h1 class="text-4xl md:text-5xl font-extrabold mb-5">מוצרים ומפרטים טכניים Siemens KNX</h1>
         <p class="max-w-4xl text-lg text-brand-100 leading-relaxed">מרכז המוצרים של Siemens KNX באתר I FEEL. אפשר לאתר מוצר לפי מספר יציאות, שימוש, דגם או מק״ט, לפתוח מפרט טכני ולהוריד DWG כאשר הקובץ זמין.</p>
+        <a href="/equipment/" class="mt-6 inline-flex rounded-lg bg-accent-500 px-5 py-3 font-bold text-white hover:bg-accent-600">למאגר כל דפי המוצר והמפרטים</a>
       </div>
     </section>
 
@@ -147,9 +156,9 @@ const jsonLd = JSON.stringify({
       <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 class="text-2xl font-extrabold text-brand-900 mb-1">CAD / DWG ליועצים, מתכננים ויצרני לוחות</h2>
-          <p class="text-brand-700">9 קובצי DWG זמינים להורדה ישירה. הקובץ של N 568/81 יסומן כחסר עד שנקבל אותו.</p>
+          <p class="text-brand-700">10 קובצי DWG זמינים להורדה ישירה, כולל בקר N 568/81.</p>
         </div>
-        <span class="inline-flex shrink-0 rounded-full bg-white border border-brand-200 px-4 py-2 text-sm font-bold text-brand-700">9 קבצים זמינים</span>
+        <span class="inline-flex shrink-0 rounded-full bg-white border border-brand-200 px-4 py-2 text-sm font-bold text-brand-700">10 קבצים זמינים</span>
       </div>
     </section>
 
@@ -205,5 +214,14 @@ const jsonLd = JSON.stringify({
       </div>
     </section>
   </div>
-<section class="max-w-5xl mx-auto my-10 px-6 py-6 rounded-xl bg-brand-50 border border-brand-100"><h2 class="text-2xl font-bold mb-3">בחירת דימרים וגופי תאורה</h2><p><a class="text-accent-700 underline font-bold" href="/articles/knx-dimmers-triac-0-10v-dali2/">מדריך לבחירת דימרים: התאמת גופי תאורה לבקרי Siemens KNX</a></p></section>
+<section class="max-w-5xl mx-auto my-10 px-6 py-6 rounded-xl bg-brand-50 border border-brand-100">
+  <h2 class="text-2xl font-bold mb-3">מדריכי תכנון משלימים</h2>
+  <ul class="space-y-3 text-brand-800">
+    <li><a class="text-accent-700 underline font-bold" href="/articles/siemens-knx-push-button-interface/">ממשקי לחצנים Siemens KNX: חיבור מפסק חוץ, IP20 וחיווט מגע יבש</a></li>
+    <li><a class="text-accent-700 underline font-bold" href="/knx-presence-motion-detectors/#beam-detector-knx">פתרון משולב: גלאי PIMA PROTECTOR TP-20 עד 20 מטר, PBI ובקר תרחישים N 305 — מפרט ושרטוטים</a> · <a class="underline" href="/en/beam-detector-knx-integration/" lang="en">English product page</a></li>
+    <li><a class="text-accent-700 underline font-bold" href="/articles/knx-dimmers-triac-0-10v-dali2/">בחירת דימרים: התאמת גופי תאורה לבקרי Siemens KNX</a></li>
+  </ul>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 py-8"><h2 class="text-2xl font-bold mb-3">תאורת אווירה וצבע בבית</h2><p>מתכננים פסי LED צבעוניים לצד התאורה היומיומית? ראו <a href="/dmx-home-lighting/" class="text-accent-600 underline">תאורת DMX לבית בשילוב DALI-2 ו־KNX של סימנס</a>: בחירת בקרים, תרחישים ותכנון מצב פתיחה לבן.</p></section>
 </BaseLayout>

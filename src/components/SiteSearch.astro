@@ -43,6 +43,16 @@
             </svg>
           </button>
         </form>
+        <div id="site-search-suggestions" class="mt-2 flex flex-wrap gap-2" aria-label="הצעות חיפוש"></div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label for="site-search-filter" class="sr-only">סוג תוצאה</label>
+          <select id="site-search-filter" class="rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm">
+            <option value="all">כל התוצאות</option>
+            <option value="product">מוצרים ומפרטים</option>
+            <option value="pdf">מסמכי PDF</option>
+            <option value="content">תוכן ומדריכים</option>
+          </select>
+        </div>
       </div>
 
       <div class="min-h-48 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
@@ -50,6 +60,7 @@
           הקלידו לפחות שתי אותיות כדי להתחיל לחפש.
         </p>
         <ol id="site-search-results" class="mt-4 space-y-3" aria-label="תוצאות חיפוש"></ol>
+        <button id="site-search-more" type="button" hidden class="mt-4 rounded-lg border border-brand-200 px-4 py-2 text-sm font-bold hover:bg-brand-50">הצגת תוצאות נוספות</button>
       </div>
     </div>
 </dialog>
@@ -85,6 +96,11 @@
     description: string;
     headings: string;
     body: string;
+    type?: 'pdf';
+    identifiers?: string;
+    image?: string;
+    sku?: string;
+    brand?: string;
   };
 
   type PreparedRecord = SearchRecord & {
@@ -92,7 +108,9 @@
     normalizedDescription: string;
     normalizedHeadings: string;
     normalizedBody: string;
-    compactSearch: string;
+    normalizedUrl: string;
+    normalizedIdentifiers: string;
+    headlineWords: string[];
   };
 
   const openButton = document.querySelector<HTMLButtonElement>('#site-search-open');
@@ -102,19 +120,42 @@
   const input = document.querySelector<HTMLInputElement>('#site-search-input');
   const status = document.querySelector<HTMLElement>('#site-search-status');
   const results = document.querySelector<HTMLOListElement>('#site-search-results');
+  const moreButton = document.querySelector<HTMLButtonElement>('#site-search-more');
 
+  const suggestions = document.querySelector<HTMLElement>('#site-search-suggestions');
+  const filter = document.querySelector<HTMLSelectElement>('#site-search-filter');
+  const trackSearch = (name: string, params: Record<string, string | number>) => {
+    const analytics = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+    if (typeof analytics === 'function') analytics('event', name, { ...params, send_to: 'G-6MHSG7Z8DV' });
+  };
   let indexPromise: Promise<PreparedRecord[]> | undefined;
   let debounceTimer: number | undefined;
+  const resultsPerPage = 10;
 
   const normalize = (value: string) => value
     .normalize('NFKD')
     .toLocaleLowerCase('he')
     .replace(/[\u0591-\u05c7]/g, '')
     .replace(/[ךםןףץ]/g, (letter) => ({ ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' })[letter] || letter)
+    .replace(/([\u05d0-\u05ea])["'׳״“”‘’]+(?=[\u05d0-\u05ea])/g, '$1')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+    .trim()
+    .replace(/\bz wave\b/g, 'zwave')
+    .replace(/(^| )זי וו?יי?ב(?= |$)/g, '$1zwave')
+    .replace(/(^| )קיי אנ אקס(?= |$)/g, '$1knx')
+    .replace(/(^| )(?:micro module|מיקרו מודול)(?= |$)/g, '$1micromodule')
+    .replace(/(^| )(?:דאלי|דלי|d a l i)(?= |$)/g, '$1dali')
+    .replace(/(^| )(?:בקנט|באקנט|bac net)(?= |$)/g, '$1bacnet')
+    .replace(/(^| )(?:קנקס|קנכ|k n x)(?= |$)/g, '$1knx')
+    .replace(/\bwi fi\b/g, 'wifi')
+    .replace(/\b(?:9025 ?eelectron|eelectron ?9025)\b/g, 'eelectron 9025')
+    .replace(/\b(os|tc|gp|pxc|ap|mega) (\d+[a-z]?)\b/g, '$1$2');
 
   const TERM_SYNONYMS: Record<string, string[]> = {
+    'מרלוג': ['מרלוגימ', 'מרכז לוגיסטי', 'מרכזימ לוגיסטיימ'],
+    'מרלוגימ': ['מרלוג', 'מרכז לוגיסטי', 'מרכזימ לוגיסטיימ'],
+    'חניונ': ['חניונימ'],
+    'חניונימ': ['חניונ'],
     'מוצא': ['יציאה', 'יציאות'],
     'מוצאימ': ['יציאה', 'יציאות'],
     'יציאה': ['יציאות', 'מוצא', 'מוצאימ'],
@@ -125,12 +166,157 @@
     'כניסות': ['כניסה'],
     'אקטואטור': ['בקר'],
     'actuator': ['בקר'],
+    'מפסק': ['מפסקי', 'מפסקים', 'מתג', 'מתגים', 'לחצן', 'לחצנים'],
+    'מפסקי': ['מפסק', 'מפסקים', 'מתג', 'מתגים'],
+    'מפסקים': ['מפסק', 'מפסקי', 'מתג', 'מתגים'],
+    'מתג': ['מפסק', 'מפסקים', 'מתגים'],
+    'מתגים': ['מפסק', 'מפסקי', 'מפסקים'],
+    'מערכת': ['מערכות'],
+    'מערכות': ['מערכת'],
+    'אודיו': ['שמע', 'סאונד', 'audio'],
+    'שמע': ['אודיו', 'סאונד', 'audio'],
+    'סאונד': ['אודיו', 'שמע', 'audio'],
+    'audio': ['אודיו', 'שמע'],
+    'רמקולי': ['רמקול', 'רמקולימ', 'speaker', 'speakers'],
+    'speakers': ['רמקול', 'רמקולימ', 'speaker'],
+    'קולנוע': ['הום תיאטר', 'home theater'],
+    'knx': ['קנקס', 'קיי אנ אקס'],
+    'קנקס': ['knx'],
+    'zwave': ['זיוויב', 'זי וייב', 'זי וויב'],
+    'זיוויב': ['zwave'],
+    'דימר': ['דימור', 'עמעומ', 'עמעמ', 'dimmer', 'dimming'],
+    'דימור': ['דימר', 'עמעומ', 'dimming'],
+    'עמעומ': ['דימר', 'דימור', 'dimmer'],
+    'dimmer': ['דימר', 'דימור', 'עמעומ', 'dimming'],
+    'dimming': ['דימר', 'דימור', 'dimmer'],
+    'זכוכית': ['glass'],
+    'glass': ['זכוכית'],
+    'switch': ['מפסק', 'מתג', 'לחצנ'],
+    'מסמכ': ['מפרט', 'קטלוג', 'pdf'],
+    'מפרט': ['spec', 'specification', 'datasheet'],
+    'spec': ['מפרט', 'specification', 'datasheet'],
+    'datasheet': ['מפרט', 'spec', 'specification'],
+    'סכמת': ['סכמה', 'סכמות', 'תרשימ', 'diagram'],
+    'סכמה': ['סכמת', 'סכמות', 'תרשימ', 'diagram'],
+    'סכמות': ['סכמה', 'סכמת', 'תרשימ', 'diagram'],
+    'diagram': ['סכמת', 'סכמות', 'תרשימ'],
+    'רמקול': ['רמקולימ', 'רמקולי', 'speaker', 'speakers'],
+    'רמקולימ': ['רמקול', 'רמקולי', 'speaker', 'speakers'],
+    'speaker': ['רמקול', 'רמקולימ', 'speakers'],
+    'אינטרקומ': ['intercom'],
+    'intercom': ['אינטרקומ'],
+    'סימנס': ['siemens'],
+    'siemens': ['סימנס'],
+    'gewiss': ['גוויס', 'גויס'],
+    'גוויס': ['gewiss', 'גויס'],
+    'גויס': ['gewiss', 'גוויס'],
+    'eelectron': ['איאלקטרונ', 'אי אלקטרונ'],
+    'איאלקטרונ': ['eelectron'],
+    'אלקטרונ': ['eelectron'],
+    'בקר': ['בקרי', 'בקרימ', 'actuator', 'controller', 'gateway', 'אקטואטור'],
+    'בקרי': ['בקר', 'controller', 'actuator', 'gateway'],
+    'בקרימ': ['בקר', 'controller', 'actuator', 'gateway'],
+    'gateway': ['בקר', 'בקר תקשורת'],
+    'controllers': ['controller', 'בקר', 'בקרימ'],
+    'actuators': ['actuator', 'בקר', 'בקרימ'],
+    'גייטווי': ['gateway', 'בקר'],
+    'power': ['כח', 'כוח'],
+    'supply': ['ספק'],
+    'ספק': ['supply'],
+    'כוח': ['power', 'כח'],
+    'כח': ['power', 'כוח'],
+    'output': ['יציאה', 'יציאות', 'output'],
+    'outputs': ['יציאה', 'יציאות', 'output'],
+    'input': ['כניסה', 'כניסות'],
+    'inputs': ['כניסה', 'כניסות'],
+    'relay': ['ממסר', 'ממסרימ'],
+    'ממסר': ['relay'],
+    'blind': ['תריס', 'תריסימ'],
+    'blinds': ['תריס', 'תריסימ'],
+    'bacnet': ['בקנט'],
+    'controller': ['בקר', 'בקרי', 'בקרימ', 'gateway', 'actuator'],
+    'bms': ['בקרת מבנה', 'ניהול מבנה', 'desigo'],
+    'desigo': ['bms', 'דסיגו'],
+    'דסיגו': ['desigo'],
+    'מיזוג': ['hvac', 'מזגנ', 'מזגנימ'],
+    'hvac': ['מיזוג'],
+    'מזגנ': ['מיזוג', 'hvac'],
+    'נוכחות': ['presence', 'occupancy'],
+    'presence': ['נוכחות'],
+    'occupancy': ['נוכחות', 'תפוסה'],
+    'גלאי': ['חיישנ', 'sensor', 'detector'],
+    'חיישנ': ['גלאי', 'sensor'],
+    'sensor': ['חיישנ', 'גלאי'],
+    'תאורה': ['lighting'],
+    'lighting': ['תאורה'],
+    'תריס': ['תריסימ', 'shutter', 'blinds'],
+    'shutter': ['תריס'],
+    'הצפה': ['leak', 'water leak'],
+    'leak': ['הצפה'],
+    'טאצוואנד': ['touchwand'],
+    'touchwand': ['טאצוואנד'],
+    'דאלי': ['dali'],
+    'dali': ['דאלי'],
+    'detector': ['גלאי', 'חיישנ'],
+    'sensors': ['sensor', 'חיישנ', 'גלאי'],
+    'touchscreen': ['מסכ מגע', 'touch panel'],
+    'מסכ': ['screen', 'display', 'panel'],
+    'מגע': ['touch'],
+    'touch': ['מגע'],
+    'screen': ['מסכ'],
+    'panel': ['פנל', 'מסכ', 'לוח'],
+    'psu': ['ספק כוח', 'power supply'],
+    'modbus': ['מודבס', 'מודבוס'],
+    'מודבס': ['modbus'],
+    'מודבוס': ['modbus'],
+    'מצלמה': ['camera', 'מצלמות'],
+    'מצלמות': ['camera', 'cameras', 'מצלמה'],
+    'camera': ['מצלמה', 'מצלמות'],
+    'cameras': ['camera', 'מצלמות'],
+    'אזעקה': ['alarm', 'intrusion'],
+    'alarm': ['אזעקה'],
+    'אבטחה': ['security'],
+    'security': ['אבטחה'],
+    'רשת': ['network'],
+    'network': ['רשת'],
+    'אקוסטיקה': ['acoustics'],
+    'acoustics': ['אקוסטיקה'],
+    'אנרגיה': ['energy'],
+    'energy': ['אנרגיה'],
+    'חיסכונ': ['saving', 'efficiency'],
+    'efficiency': ['יעילות', 'חיסכונ'],
+    'יעילות': ['efficiency'],
+    'חימומ': ['heating'],
+    'heating': ['חימומ'],
+    'קירור': ['cooling'],
+    'cooling': ['קירור'],
+    'מלונ': ['hotel', 'מלונות'],
+    'hotel': ['מלונ', 'מלונות'],
+    'לוגיסטיקה': ['logistics'],
+    'logistics': ['לוגיסטיקה', 'מרלוג'],
+    'חשמל': ['electricity', 'electrical'],
+    'electrical': ['חשמל'],
+    'חכמ': ['smart'],
+    'smart': ['חכמ'],
+    'בית': ['home'],
+    'home': ['בית'],
+    'מבנה': ['building'],
+    'building': ['מבנה'],
+    'בקרה': ['control'],
+    'control': ['בקרה', 'שליטה'],
+    'שליטה': ['control'],
+    'ריסקו': ['risco'],
+    'risco': ['ריסקו'],
+    'היקוויזנ': ['hikvision'],
+    'hikvision': ['היקוויזנ'],
+    'אקובוקס': ['akuvox'],
+    'akuvox': ['אקובוקס'],
   };
 
   const getTermVariants = (term: string) => {
     const variants = new Set([term]);
     for (const synonym of TERM_SYNONYMS[term] || []) variants.add(synonym);
-    if (!/[\u0590-\u05ff]/.test(term)) return [...variants];
+    if (!/[\u0590-\u05ff]/.test(term)) return [...variants].map(normalize).filter(Boolean);
 
     if (term.length > 3 && /^[ובכלמשה]/.test(term)) variants.add(term.slice(1));
     for (const variant of [...variants]) {
@@ -140,40 +326,97 @@
       if (variant.length > 3 && variant.endsWith('ת')) variants.add(`${variant.slice(0, -1)}ה`);
       if (variant.length > 3 && variant.endsWith('ה')) variants.add(`${variant.slice(0, -1)}ת`);
     }
-    return [...variants].filter((variant) => variant.length > 1);
+    return [...variants].map(normalize).filter((variant) => variant.length > 1);
   };
 
   const isProductUrl = (url: string) =>
-    url === '/siemens-knx-products/' || url.startsWith('/articles/siemens-');
+    url === '/siemens-knx-products/' ||
+    url === '/equipment/' ||
+    url === '/gp9/' ||
+    url.startsWith('/equipment/') ||
+    url.startsWith('/articles/siemens-') ||
+    url.startsWith('/av/') ||
+    url === '/knx-switch-advisor/' ||
+    url === '/knx-switch-configurator/';
+
+  const isProductHubUrl = (url: string) =>
+    url === '/siemens-knx-products/' || url === '/equipment/' ||
+    url === '/audio-and-sound-systems/' || url === '/knx-switch-advisor/';
+
+  const hasPhrase = (text: string, phrase: string) => (` ${text} `).includes(` ${phrase} `);
 
   const containsTerm = (text: string, term: string) => {
-    if (/^\d+$/.test(term)) {
-      return (` ${text} `).includes(` ${term} `);
+    if (hasPhrase(text, term)) return true;
+    if (term.length < 3 || /\d| /.test(term)) return false;
+    const padded = ` ${text}`;
+    if (padded.includes(` ${term}`)) return true;
+    return /^[א-ת]{4,}$/.test(term) && [...'ובלכמשה'].some((prefix) => padded.includes(` ${prefix}${term}`));
+  };
+
+  const fillerWords = new Set(['איכ', 'אפשר', 'ניתנ', 'אני', 'אנחנו', 'רוצה', 'צריכ', 'צריכה', 'מה', 'איזה', 'איזו', 'how', 'can', 'i', 'need', 'את', 'של', 'על', 'עם', 'כל', 'יש', 'איפה', 'מחפש', 'מחפשת', 'תמצא', 'הראה', 'the', 'for', 'with', 'please', 'find', 'show', 'me']);
+  const getQueryTerms = (query: string) => {
+    const terms = [...new Set(query.split(' ').filter((term) => term.length > 1 || /^\d$/.test(term)))];
+    const meaningful = terms.filter((term) => !fillerWords.has(term));
+    return meaningful.length ? meaningful : terms;
+  };
+
+  // Only attempt keyboard-layout recovery when the original query has no matches.
+  const recoverKeyboard = (query: string) => {
+    // Standard Israeli keyboard, including punctuation keys.
+    const keys: Record<string, string> = {q:'/',w:"'",e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'ן',o:'ם',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'ך',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'ץ',';':'ף'};
+    if (!/^[a-z ,.;']+$/i.test(query) && !/^[א-ת ]+$/.test(query)) return '';
+    const mapping = /^[a-z ,.;']+$/i.test(query) ? keys : Object.fromEntries(Object.entries(keys).map(([key, value]) => [value, key]));
+    return [...query.toLowerCase()].map((char) => mapping[char] || char).join('');
+  };
+
+  const getModelPattern = (query: string) => {
+    const compact = query.replace(/ /g, '');
+    if (!/^[a-z0-9]{3,36}$/.test(compact) || !/[a-z]/.test(compact) || !/\d/.test(compact)) return null;
+    return new RegExp(`(?:^| )${[...compact].join(' ?')}(?= |$)`);
+  };
+
+  const isNearMatch = (word: string, term: string) => {
+    if (Math.abs(word.length - term.length) > 1) return false;
+    let mismatch = 0;
+    while (mismatch < term.length && word[mismatch] === term[mismatch]) mismatch += 1;
+    if (mismatch === term.length) return word.length === term.length + 1;
+    if (word.length !== term.length) {
+      const [longer, shorter] = word.length > term.length ? [word, term] : [term, word];
+      return longer.slice(mismatch + 1) === shorter.slice(mismatch);
     }
-    return text.includes(term);
+    return word.slice(mismatch + 1) === term.slice(mismatch + 1) ||
+      (word[mismatch] === term[mismatch + 1] && word[mismatch + 1] === term[mismatch] &&
+        word.slice(mismatch + 2) === term.slice(mismatch + 2));
+  };
+
+  const prepareRecord = (record: SearchRecord): PreparedRecord => {
+    const normalizedTitle = normalize(record.title);
+    const normalizedDescription = normalize(record.description);
+    const normalizedHeadings = normalize(record.headings);
+    return {
+      ...record,
+      normalizedTitle,
+      normalizedDescription,
+      normalizedHeadings,
+      normalizedBody: normalize(record.body),
+      normalizedUrl: normalize(record.url),
+      normalizedIdentifiers: normalize(record.identifiers || ''),
+      headlineWords: [...new Set(`${normalizedTitle} ${normalizedDescription} ${normalizedHeadings}`.split(' '))],
+    };
   };
 
   const loadIndex = () => {
     if (!indexPromise) {
-      indexPromise = fetch('/search-index.json')
+      indexPromise = fetch('/search-index.json', { cache: 'no-cache' })
         .then((response) => {
           if (!response.ok) throw new Error(`Search index returned ${response.status}`);
           return response.json() as Promise<SearchRecord[]>;
         })
-        .then((records) => records.map((record) => {
-          const normalizedTitle = normalize(record.title);
-          const normalizedDescription = normalize(record.description);
-          const normalizedHeadings = normalize(record.headings);
-          const normalizedBody = normalize(record.body);
-          return {
-            ...record,
-            normalizedTitle,
-            normalizedDescription,
-            normalizedHeadings,
-            normalizedBody,
-            compactSearch: `${normalizedTitle} ${normalizedDescription} ${normalizedHeadings} ${normalizedBody}`.replace(/\s+/g, ''),
-          };
-        }));
+        .then((records) => records.map(prepareRecord))
+        .catch((error) => {
+          indexPromise = undefined;
+          throw error;
+        });
     }
     return indexPromise;
   };
@@ -222,99 +465,209 @@
     return `${start ? '…' : ''}${text.slice(start, end).trim()}${end < text.length ? '…' : ''}`;
   };
 
-  const scoreRecord = (record: PreparedRecord, normalizedQuery: string, compactQuery: string, termGroups: string[][]) => {
-    let score = 0;
+  const scoreRecord = (
+    record: PreparedRecord,
+    normalizedQuery: string,
+    modelPattern: RegExp | null,
+    termGroups: string[][],
+  ) => {
+    const fields = [
+      [record.normalizedIdentifiers, 56],
+      [record.normalizedTitle, 48],
+      [record.normalizedHeadings, 24],
+      [record.normalizedDescription, 18],
+      [record.normalizedUrl, 16],
+      [record.normalizedBody, 5],
+    ] as const;
+    const compactQuery = normalizedQuery.replace(/ /g, '');
+    const partialSku = /^[a-z0-9]{5,36}$/.test(compactQuery) && /[a-z]/.test(compactQuery) && /\d/.test(compactQuery) &&
+      (record.sku || '').toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(compactQuery);
+    if (partialSku) return 500 + compactQuery.length;
+    const modelScore = modelPattern && fields.find(([value]) => modelPattern.test(value))?.[1];
+    let score = fields.reduce((sum, [value, weight]) => sum + (hasPhrase(value, normalizedQuery) ? weight * 2 : 0), 0);
     let matchedTerms = 0;
-
-    if (record.normalizedTitle.includes(normalizedQuery)) score += 100;
-    if (record.normalizedHeadings.includes(normalizedQuery)) score += 55;
-    if (record.normalizedDescription.includes(normalizedQuery)) score += 35;
-    if (record.normalizedBody.includes(normalizedQuery)) score += 14;
-    if (compactQuery.length >= 6 && record.compactSearch.includes(compactQuery)) score += 95;
-
-    for (const variants of termGroups) {
-      let matched = false;
-      if (variants.some((term) => containsTerm(record.normalizedTitle, term))) { score += 38; matched = true; }
-      if (variants.some((term) => containsTerm(record.normalizedHeadings, term))) { score += 22; matched = true; }
-      if (variants.some((term) => containsTerm(record.normalizedDescription, term))) { score += 14; matched = true; }
-      if (variants.some((term) => containsTerm(record.normalizedBody, term))) { score += 4; matched = true; }
-      if (matched) matchedTerms += 1;
+    let strongMatches = 0;
+    let usedTypo = false;
+    for (const alternatives of termGroups) {
+      const [term] = alternatives;
+      const termModel = /\d/.test(term) ? getModelPattern(term) : null;
+      const field = fields.find(([value]) => alternatives.some((variant) => containsTerm(value, variant)) || termModel?.test(value));
+      if (field) {
+        const [value, weight] = field;
+        score += hasPhrase(value, term) ? weight : weight * 0.72;
+        matchedTerms += 1;
+        if (weight >= 18) strongMatches += 1;
+      } else if (!usedTypo && !/\d/.test(term) && term.length >= (/^[a-z]+$/.test(term) ? 5 : 4) &&
+        record.headlineWords.some((word) => isNearMatch(word, term))) {
+        matchedTerms += 1;
+        usedTypo = true;
+        score += 8;
+      } else if (/\d/.test(term) && !modelScore) {
+        return 0;
+      }
     }
 
-    const requiredMatches = termGroups.length <= 4 ? termGroups.length : Math.ceil(termGroups.length * 0.7);
-    if (matchedTerms < requiredMatches) return 0;
+    if (modelScore) score += 180 + modelScore * 2;
+    else if (matchedTerms < termGroups.length) {
+      if (termGroups.length < 3 || matchedTerms !== termGroups.length - 1 || !strongMatches) return 0;
+      score *= 0.32;
+    }
+    if (usedTypo) score *= 0.65;
+    if (record.type === 'pdf' && matchedTerms === termGroups.length && /(?:מפרט|סכמ|קטלוג|pdf|spec|diagram)/.test(normalizedQuery)) score += 18;
 
-    if (isProductUrl(record.url)) score += 75;
-    if (record.url === '/siemens-knx-products/') score += 15;
-    return score + matchedTerms * 5;
+    const asksAudio = /(?:אודיו|שמע|סאונד|רמקול|קולנוע|audio|speaker)/.test(normalizedQuery);
+    const asksSwitches = /(?:מפסק|מתג|לחצנ|knx|קנקס)/.test(normalizedQuery);
+    if (asksAudio && record.url.startsWith('/av/')) score += 16;
+    if (asksSwitches && (record.url === '/knx-switch-advisor/' || record.url === '/knx-switch-configurator/')) score += 8;
+    const productIntent = /(?:^| )(?:בקר|בקרי|בקרימ|controller|controllers|gateway|actuator|actuators|גלאי|detector|sensor|דימר|dimmer|מפסק|switch|ספק|supply)(?= |$)/.test(normalizedQuery);
+    if (isProductUrl(record.url) && !isProductHubUrl(record.url)) {
+      score += 10;
+      if (productIntent && matchedTerms === termGroups.length && strongMatches >= 1) score += 36;
+    }
+    if (productIntent && record.url.includes('/projects/') && !modelScore) score *= 0.55;
+    return score;
   };
 
   const renderResults = (matches: Array<{ record: SearchRecord; score: number }>, query: string, terms: string[]) => {
     if (!results || !status) return;
     results.replaceChildren();
+    if (moreButton) moreButton.hidden = true;
 
     if (!matches.length) {
       status.textContent = `לא נמצאו תוצאות עבור „${query}”. נסו מונח קצר, מק״ט או מספר יציאות.`;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/help/';
+      link.className = 'block rounded-xl border border-brand-100 p-4 text-accent-700 font-bold';
+      link.textContent = 'לא מצאתם את מה שחיפשתם? למרכז השירות והעזרה';
+      item.append(link);
+      results.append(item);
       return;
     }
 
-    status.textContent = `נמצאו ${matches.length} תוצאות מובילות עבור „${query}”.`;
-    for (const { record } of matches) {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = record.url;
-      link.className = 'group block rounded-xl border border-brand-100 p-4 transition hover:border-accent-400 hover:bg-brand-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-accent-500';
-
-      if (isProductUrl(record.url)) {
-        const type = document.createElement('span');
-        type.className = 'mb-1.5 inline-flex rounded-full bg-accent-50 px-2.5 py-1 text-xs font-bold text-accent-800';
-        type.textContent = record.url === '/siemens-knx-products/' ? 'מרכז מוצרים ומפרטים' : 'מוצר / מפרט טכני';
-        link.append(type);
+    const appendResults = (start: number) => {
+      const end = Math.min(start + resultsPerPage, matches.length);
+      status.textContent = `מוצגות ${end} מתוך ${matches.length} תוצאות עבור „${query}”.`;
+      if (moreButton) {
+        moreButton.hidden = end === matches.length;
+        moreButton.onclick = () => appendResults(end);
       }
+      for (const { record } of matches.slice(start, end)) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = record.url;
+        link.className = 'group block rounded-xl border border-brand-100 p-4 transition hover:border-accent-400 hover:bg-brand-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-accent-500';
 
-      const title = document.createElement('h3');
-      title.className = 'text-lg font-bold text-brand-900 transition group-hover:text-accent-700';
-      appendHighlighted(title, record.title, terms);
+        if (record.type === 'pdf' || isProductUrl(record.url)) {
+          const type = document.createElement('span');
+          type.className = 'mb-1.5 inline-flex rounded-full bg-accent-50 px-2.5 py-1 text-xs font-bold text-accent-800';
+          type.textContent = record.type === 'pdf' ? 'מסמך PDF' : isProductHubUrl(record.url) ? 'מרכז מוצרים ומפרטים' : 'מוצר / מפרט טכני';
+          link.append(type);
+        }
 
-      const snippet = document.createElement('p');
-      snippet.className = 'mt-1.5 line-clamp-2 text-sm leading-6 text-brand-600';
-      appendHighlighted(snippet, makeSnippet(record, query, terms), terms);
+        if (record.image && /^\/[\w./-]+\.(?:webp|png|jpe?g|avif)$/i.test(record.image) && !record.image.startsWith('//') && !record.image.includes('..')) {
+          const image = document.createElement('img');
+          image.src = record.image;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.width = 96;
+          image.height = 72;
+          image.className = 'float-left mr-3 mb-2 h-[72px] w-24 rounded-lg object-contain';
+          image.addEventListener('error', () => image.remove(), { once: true });
+          link.classList.add('flow-root');
+          link.append(image);
+        }
+        link.addEventListener('click', () => trackSearch('internal_search_result_click', {
+          result_path: record.url, result_position: matches.findIndex((match) => match.record === record) + 1,
+          result_type: record.type === 'pdf' ? 'pdf' : isProductUrl(record.url) ? 'product' : 'content',
+        }));
+        const title = document.createElement('h3');
+        title.className = 'text-lg font-bold text-brand-900 transition group-hover:text-accent-700';
+        appendHighlighted(title, record.title, terms);
 
-      const path = document.createElement('span');
-      path.className = 'mt-2 block text-xs font-medium text-accent-700';
-      path.dir = 'ltr';
-      path.textContent = record.url;
+        const snippet = document.createElement('p');
+        snippet.className = 'mt-1.5 line-clamp-2 text-sm leading-6 text-brand-600';
+        appendHighlighted(snippet, makeSnippet(record, query, terms), terms);
 
-      link.append(title, snippet, path);
-      item.append(link);
-      results.append(item);
-    }
+        const path = document.createElement('span');
+        path.className = 'mt-2 block text-xs font-medium text-accent-700';
+        path.dir = 'ltr';
+        path.textContent = record.url;
+
+        link.append(title);
+        if (record.sku || record.brand) {
+          const meta = document.createElement('p');
+          meta.className = 'mt-1 text-sm font-semibold text-brand-700';
+          meta.textContent = [record.brand, record.sku ? 'מק״ט: ' + record.sku : ''].filter(Boolean).join(' · ');
+          link.append(meta);
+        }
+        link.append(snippet, path);
+        item.append(link);
+        results.append(item);
+      }
+      if (start > 0) results.children[start]?.querySelector('a')?.focus();
+    };
+    appendResults(0);
   };
 
-  const search = async () => {
+  const search = async (submitted = false) => {
     if (!input || !status || !results) return;
     const query = input.value.trim();
+    const selectedFilter = filter?.value || 'all';
     const normalizedQuery = normalize(query);
-    const compactQuery = normalizedQuery.replace(/\s+/g, '');
-    const terms = [...new Set(normalizedQuery.split(' ').filter((term) => term.length > 1 || /^\d+$/.test(term)))];
-    const termGroups = terms.map(getTermVariants);
+    const terms = getQueryTerms(normalizedQuery);
 
     if (normalizedQuery.length < 2 || !terms.length) {
       results.replaceChildren();
+      suggestions?.replaceChildren();
+      if (moreButton) moreButton.hidden = true;
       status.textContent = 'הקלידו לפחות שתי אותיות כדי להתחיל לחפש.';
       return;
     }
 
+    if (moreButton) moreButton.hidden = true;
     status.textContent = 'מחפש…';
     try {
       const records = await loadIndex();
-      const matches = records
-        .map((record) => ({ record, score: scoreRecord(record, normalizedQuery, compactQuery, termGroups) }))
+      if (input.value.trim() !== query || (filter?.value || 'all') !== selectedFilter) return;
+      const rank = (phrase: string) => records
+        .map((record) => ({ record, score: scoreRecord(record, phrase, getModelPattern(phrase), getQueryTerms(phrase).map(getTermVariants)) }))
         .filter(({ score }) => score > 0)
-        .sort((left, right) => right.score - left.score || left.record.title.localeCompare(right.record.title, 'he'))
-        .slice(0, 10);
-      renderResults(matches, query, query.split(/\s+/).filter((term) => term.length > 1 || /^\d+$/.test(term)));
+        .sort((left, right) => right.score - left.score || left.record.title.localeCompare(right.record.title, 'he'));
+      let matches = rank(normalizedQuery);
+      if (suggestions) {
+        suggestions.replaceChildren();
+        const choices = [...new Set(matches.map(({ record }) => record.sku || record.title))].filter(Boolean).slice(0, 4);
+        for (const choice of choices) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'max-w-full truncate rounded-lg border border-brand-200 bg-white px-2 py-1 text-xs';
+          button.textContent = choice;
+          button.addEventListener('click', () => { input.value = choice; void search(true); });
+          suggestions.append(button);
+        }
+      }
+      let displayedQuery = query;
+      if (!matches.length) {
+        const recovered = recoverKeyboard(query);
+        const normalizedRecovered = normalize(recovered);
+        if (normalizedRecovered.length >= 2 && normalizedRecovered !== normalizedQuery) {
+          const recoveredMatches = rank(normalizedRecovered);
+          if (recoveredMatches.length) {
+            matches = recoveredMatches;
+            displayedQuery = recovered;
+          }
+        }
+      }
+      matches = matches.filter(({ record }) => selectedFilter === 'all' ||
+        (selectedFilter === 'pdf' ? record.type === 'pdf' :
+          selectedFilter === 'product' ? record.type !== 'pdf' && isProductUrl(record.url) :
+          record.type !== 'pdf' && !isProductUrl(record.url)));
+      if (submitted) trackSearch('internal_search_submit', { result_count: matches.length, search_filter: selectedFilter, keyboard_recovered: displayedQuery !== query ? 1 : 0, query_length: query.length });
+      renderResults(matches, displayedQuery, displayedQuery.split(/\s+/).filter((term) => term.length > 1 || /^\d+$/.test(term)));
     } catch (error) {
+      if (input.value.trim() !== query) return;
       console.error(error);
       status.textContent = 'לא הצלחנו לטעון את החיפוש. נסו שוב בעוד רגע.';
     }
@@ -330,11 +683,13 @@
   closeButton?.addEventListener('click', () => dialog?.close());
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    search();
+    window.clearTimeout(debounceTimer);
+    void search(true);
   });
+  filter?.addEventListener('change', () => { void search(); });
   input?.addEventListener('input', () => {
     window.clearTimeout(debounceTimer);
-    debounceTimer = window.setTimeout(search, 140);
+    debounceTimer = window.setTimeout(() => { void search(); }, 140);
   });
   dialog?.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();

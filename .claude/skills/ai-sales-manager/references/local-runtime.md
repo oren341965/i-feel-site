@@ -2,6 +2,8 @@
 
 The intended runtime root is `C:\ifeel-sales`. Repository files are templates only; installation is a separate approved step. Do not register Task Scheduler jobs in phase A.
 
+Meta is outside Shark's workflow scope per Oren's 2026-11-28 instruction. `morning-run.mjs` and `preflight-readonly.mjs` skip its collector even when old host configuration says connected/liveVerified. The report marks it `EXCLUDED_BY_OWNER_TEMPORARY`, with no synthetic spend or lead counts. Existing Google/Monday/attribution failures still block their dependent work. The total paid-media budget guard still treats missing Meta spend as incomplete evidence if the budget policy includes Meta; it does not abort the read-only sales run or authorize an increase. Deploy this canonical skill through the managed installer after merge; do not change secrets, connector flags or schedules to implement the exclusion.
+
 ```text
 C:\ifeel-sales\
   data\
@@ -24,6 +26,13 @@ C:\ifeel-sales\
   `monday-repair-preview-current.json` containing item IDs and repair codes but no customer or employee
   names. It then refreshes the attribution snapshot from a separate complete read. Either reconciliation
   failure stops the morning run; neither refresh can write to Monday.
+- A successful Monday refresh also atomically saves the complete PII-free
+  `analysisEvidence` projection as `state\sales-analysis-current.json`. Configure
+  decision `salesAnalysis` to that file and decision `attribution` to the existing
+  refreshed attribution snapshot after read-back verification. The older aggregate
+  snapshot lacks treatment and reconciliation fields and cannot replace this input.
+  Failed refreshes preserve the prior evidence time; decision readiness still
+  rejects evidence older than 24 hours or inconsistent source populations.
 - The qualified-lead producer accepts only an approved private CRM export inside the runtime, derives
   opaque identity keys with a machine-local HMAC credential, and emits the strict PII-free snapshot under
   `data\` or `state\`. The installer never creates that credential or fabricates business classifications.
@@ -32,8 +41,15 @@ C:\ifeel-sales\
   cases. A measured breach writes `state\urgent-alert-current.json` and appears at the top of the Daily
   Oren Brief. Capacity alerts name Oren; critical-service alerts name Oren and Arik. The artifact does
   not send externally until a delivery channel and exact recipient identities receive separate approval.
-- Installation removes the former reporting-only target 9 and returns decision readiness to the
-  registered v1 5–6 net-new target. No campaign or budget is changed by this config migration.
+- Oren's 2026-10-24 decision sets the business reporting target to 9 qualified leads per week
+  (4 villas, 2 electrical contractors, 3 new BMS companies) and the monthly paid-media ceiling
+  to ILS 4,000. The template supplies these defaults to new/missing configuration; upgrades
+  preserve an existing owner target as one atomic value and preserve an existing monthly cap.
+  Updating an existing host to the newly approved values is a separate scoped config change.
+  Invalid/null configured targets remain invalid for the readiness validator, not silently repaired.
+  Report progress through `businessLeadGoal`; the legacy Ads write-policy hold at five remains
+  separate. `POLICY_TARGET_MISMATCH` must not be bypassed. This decision neither changes live
+  campaign budgets nor renews authorization, enables writes, or changes maturity/schedulers.
 - Set `VAULT_ROOT` in each machine's local `config.json`; never commit the machine-specific path.
 - Copy aggregate snapshots to the Vault only after a future maturity/approval change.
 - `morning-run.mjs` may write `state/system-state.json`, one daily local log, one local Daily Oren Brief, one idempotent dry-run request under `${VAULT_ROOT}/AI-Sales/_bus/to-claude`, and one idempotent Maya `SYSTEM_TEST_RESPONSE`. It performs no external send or platform mutation.
@@ -45,3 +61,7 @@ C:\ifeel-sales\
 - The installed launcher uses `run-morning-managed.mjs` and the host-local I FEEL MANAGEMENT DPAPI wrapper. It reports one stable `morning-sales-YYYYMMDD` run as `running` and then exactly one terminal `succeeded` or `failed` state. Only aggregate counters and a sanitized evidence reference leave the host; customer data, prompts, tokens and absolute paths never enter telemetry.
 - The telemetry subprocess has a hard 75-second timeout. A hung control-plane call is terminated and reported as a visible failure; it never leaves the local morning run stuck indefinitely.
 - Telemetry is evidence, not authority. It does not enable Maya, external sends, Monday writes, advertising changes, publication or deployment. Missing host telemetry fails the launcher visibly and must not be bypassed by searching for or copying credentials.
+- A failed managed run appends a fixed stage and failure code to its evidence reference, for example
+  `sales-manager:morning-failed:20261011:monday-snapshot:MONDAY_SNAPSHOT_STALE`.
+  These enums identify the recovery step without exporting raw error messages. Unknown errors remain
+  `MORNING_RUN_FAILED`; inspect local evidence and run the no-write preflight on the failing host.

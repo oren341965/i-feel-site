@@ -11,6 +11,7 @@ on:
     paths-ignore:
       - '.claude/**'
       - 'agent-config/**'
+      - 'docs/**'
       - 'tests/**'
       - 'scripts/workstations/**'
       - 'scripts/deploy/seo-autopublish.mjs'
@@ -23,7 +24,9 @@ permissions:
 
 concurrency:
   group: site-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep production pushes queued so a newer merge cannot cancel an upload in progress.
+  # Pull-request previews can still be superseded safely.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
@@ -107,10 +110,16 @@ jobs:
           php -l public/api/consume-conversion.php
           php tests/enhanced-conversion-data.test.php
           php tests/consume-conversion-runtime.test.php
+          php tests/lead-delivery-runtime.test.php
           node --test tests/lead-conversion-proof.test.mjs tests/lead-measurement.test.mjs tests/lead-attribution-capture.test.mjs
 
       - name: Test bounded marketing decisions with synthetic inputs only
         run: node --test tests/google-ads-decision-loop.test.mjs
+
+      - name: Validate deployment script syntax
+        run: |
+          node --check scripts/deploy/ftps-upload.mjs
+          node --test tests/ftps-upload-integrity.test.mjs
 
       - name: Build and validate Astro site
         run: npm run build
