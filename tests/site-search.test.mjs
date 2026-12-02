@@ -116,3 +116,29 @@ test('product metadata and verified photos are indexed, not generic social graph
   assert.equal(index[0].image, '/assets/product.jpg');
   assert.equal(index[1].image, undefined);
 });
+
+test('public PDF text is searchable even when absent from its link label', async (t) => {
+  const output = await mkdtemp(path.join(tmpdir(), 'ifeel-search-pdf-'));
+  t.after(() => rm(output, { recursive: true, force: true }));
+  await mkdir(path.join(output, 'assets/catalogs'), { recursive: true });
+  await writeFile(path.join(output, 'index.html'), '<main><h1>Technical library</h1><p>Public documentation and manuals</p><a href="/assets/catalogs/sample.pdf">Download documentation</a></main>');
+  const stream = 'BT /F1 12 Tf 20 100 Td (UniqueCalibrationCode) Tj ET';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((object, index) => { offsets.push(pdf.length); pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n'; });
+  const xref = pdf.length;
+  pdf += 'xref\n0 6\n0000000000 65535 f \n' + offsets.slice(1).map(offset => String(offset).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  await writeFile(path.join(output, 'assets/catalogs/sample.pdf'), pdf);
+  await buildSearchIndex(output);
+  const records = JSON.parse(await readFile(path.join(output, 'search-index.json'), 'utf8'));
+  const doc = records.find(record => record.type === 'pdf');
+  assert.match(doc.body, /UniqueCalibrationCode/);
+  assert.equal(search('UniqueCalibrationCode', records.map(prepare))[0]?.url, '/assets/catalogs/sample.pdf');
+});
