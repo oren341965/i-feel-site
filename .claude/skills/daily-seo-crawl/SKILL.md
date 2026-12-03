@@ -426,3 +426,8 @@ Rules:
 - After deployment, re-fetch the live sitemap and test every listed URL. Do not report the issue as fixed until the production crawl has zero unexpected 4xx/5xx results.
 - Add this check to the daily SEO health review and to every `verify-live`/deployment verification flow.
 - Record the root cause and prevention rule when a new class of indexing error is discovered, so the same failure is not repeated.
+
+
+## סדר כתיבה מקצועי באתר
+
+- סדר קריאה חובה לכל כתבה ודף מוצר: תחילה הצגת המוצר והבעיה, הסבר הפתרון, יתרונות, תמונות וסרטון; אחר כך שימושים, המלצות תכנון ופתרונות I FEEL, כולל פנייה לייעוץ; בסוף בלבד מפרטים, מק״טים, טבלאות כיסוי, הכנות התקנה, מגבלות ואזהרות טכניות, וקישורים למסמכי יצרן. אפשר להוסיף בראש העמוד קישור פנימי למפרט בסוף. אין לפזר הערות טכניות ומקורות לאורך החלק ההסברי.
