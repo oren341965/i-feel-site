@@ -26,10 +26,11 @@ jobs:
             '5WG1543-1DB31.dwg'
             '5WG1554-1DB31.dwg'
             '5WG1141-1AB03.dwg'
+            '5WG1568-1AB81.dwg'
           )
           for file in "${files[@]}"; do
             code=$(curl --silent --show-error --location --output /dev/null --write-out '%{http_code}' --max-time 45 "$base/$file")
             test "$code" -ge 200 -a "$code" -lt 400
             echo "OK $code $base/$file"
           done
-          echo 'All 9 Siemens KNX DWG files are live.'
+          echo 'All 10 Siemens KNX DWG files are live.'
