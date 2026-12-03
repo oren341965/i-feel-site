@@ -20,7 +20,7 @@ const jsonLd = JSON.stringify({
 });
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} ogImage={new URL(photo, canonical).href} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
   <article class="mx-auto max-w-4xl px-4 py-12 text-brand-900 md:px-6" dir="rtl">
     <nav aria-label="מיקום באתר" class="mb-6 text-sm"><a class="underline" href="/articles/">מאמרים ומדריכים</a> / בית חכם</nav>
     <h1 class="mb-5 text-3xl font-extrabold md:text-5xl">{title}</h1>
@@ -56,9 +56,9 @@ const jsonLd = JSON.stringify({
 
     <section class="my-8 rounded-lg border border-brand-200 bg-brand-50 p-5" aria-labelledby="bathroom-placement">
       <h2 id="bathroom-placement" class="mb-3 text-xl font-bold">האם מפסק מוגן מים מגן גם על המודול?</h2>
-      <p class="leading-relaxed">ההגנה של חזית המפסק אינה קובעת את ההגנה של המודול שמאחוריה. בדף הנתונים שנבדק לא מופיע דירוג IP למודול. חשמלאי מוסמך צריך לבדוק את המיקום ואת מכלול ההתקנה לפי הוראות היצרן, התקן והדין החלים. אם המיקום אינו מתאים או שהתאמתו אינה מאומתת, אפשר לבחון הצבת המודול במקום יבש ומותר, בתנאי שהתשתית והדגם מתאימים.</p>
+      <p class="leading-relaxed">ההגנה של חזית המפסק אינה קובעת את ההגנה של המודול שמאחוריה. בדף הנתונים שנבדק לא מופיע דירוג IP למודול, ומדריך Touchwand מורה שלא למקם אותו במקום לח. חשמלאי מוסמך צריך לבדוק את המיקום ואת מכלול ההתקנה לפי הוראות היצרן, התקן והדין החלים. אם המיקום אינו מתאים או שהתאמתו אינה מאומתת, אפשר לבחון הצבת המודול במקום יבש ומותר, בתנאי שהתשתית והדגם מתאימים.</p>
     </section>
-    <p class="leading-relaxed">מקורות: <a class="underline" href="/assets/catalogs/zwave-micro-module.pdf">דף הנתונים של Touchwand</a> · <a class="underline" href="https://www.i-feel.co.il/wp-content/uploads/2023/06/Catalogue-ZWAVE-2023-1.pdf#page=18">קטלוג Z-Wave, פרק InWand</a> · <a class="underline" href="https://www.gov.il/he/pages/regulated_professions">רישוי עבודות חשמל</a>.</p>
+    <p class="leading-relaxed">מקורות: <a class="underline" href="/assets/catalogs/zwave-micro-module.pdf">דף הנתונים של Touchwand</a> · <a class="underline" href="/assets/catalogs/zwave-catalog-2025.pdf#page=19">קטלוג Z-Wave, פרק InWand</a> · <a class="underline" href="https://www.manualslib.com/manual/1911313/Touchwand-Inwand-Tw303100-Series.html?page=4">הוראות הבטיחות של Touchwand</a> · <a class="underline" href="https://www.gov.il/he/pages/regulated_professions">רישוי עבודות חשמל</a>.</p>
     <p class="mt-4"><a class="font-bold underline" href="/articles/siemens-knx-push-button-interface/">לפתרון המקביל במערכת Siemens KNX</a></p>
   </article>
 </BaseLayout>
