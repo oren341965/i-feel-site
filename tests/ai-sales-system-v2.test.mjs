@@ -615,15 +615,18 @@ test('sales manager entrypoint is a bounded router with explicit authority and l
   assert.match(lifecycle, /`customer-payment-collection` \| DEFER/);
 });
 
-test('existing morning task opts Brown workers in with trusted origin and retains gates',async(t)=>{
- const fixture=await createVaultRuntimeFixture(t);let calls=0;
+test('existing morning task opts Brown workers in and hands off only completed results with gates retained',async(t)=>{
+ const fixture=await createVaultRuntimeFixture(t);let calls=0;const order=[];
  const runner=async args=>{calls++;assert.equal(args.configPath,fixture.configPath);assert.equal(args.trigger,'existing_morning_runtime');return {status:'CYCLE_RECONCILED',reportedResults:14,verifiedAutonomous:0};};
- const disabled=await runMorningDryRun({configPath:fixture.configPath,now:NOW,brownWorkerRunner:runner});
- assert.equal(disabled.brownWorkers,null);assert.equal(calls,0);
+ const completedAt=new Date(new Date(NOW).getTime()+10*60000);
+ const handoff=async args=>{order.push('handoff');assert.equal(calls,1);assert.equal(args.brownWorkers.reportedResults,14);assert.equal(args.config.VAULT_ROOT,fixture.config.VAULT_ROOT);assert.equal(args.now.toISOString(),completedAt.toISOString());return {status:'READY_FOR_EXISTING_CONTROL',deliveryStatus:'LOCAL_VAULT_ONLY_NOT_USER_RECEIPT'};};
+ const disabled=await runMorningDryRun({configPath:fixture.configPath,now:NOW,brownWorkerRunner:runner,brownHandoffWriter:handoff});
+ assert.equal(disabled.brownWorkers,null);assert.equal(disabled.brownHandoff,null);assert.equal(calls,0);assert.deepEqual(order,[]);
  fixture.config.brownWorkers={enabled:true,mode:'report_only'};
  await writeFile(fixture.configPath,JSON.stringify(fixture.config),'utf8');
- const enabled=await runMorningDryRun({configPath:fixture.configPath,now:NOW,brownWorkerRunner:runner});
+ const enabled=await runMorningDryRun({configPath:fixture.configPath,now:NOW,brownWorkerRunner:runner,brownHandoffWriter:handoff,completionClock:()=>completedAt});
  assert.equal(calls,1);assert.equal(enabled.brownWorkers.reportedResults,14);
+ assert.deepEqual(order,['handoff']);assert.equal(enabled.brownHandoff.deliveryStatus,'LOCAL_VAULT_ONLY_NOT_USER_RECEIPT');
  assert.equal(enabled.maya.externalActionsAllowed,false);
  assert.equal(enabled.postRunSelfCheck.budgetChangesPerformed,false);
 });
@@ -634,3 +637,7 @@ import './brown-worker-cycle.test.mjs';
 import './brown-route-lifecycle.test.mjs';
 import './brown-maya-receipt-port.test.mjs';
 import './maya-scheduled-review.test.mjs';
+import './brown-business-work-plan.test.mjs';
+import './brown-segment-research.test.mjs';
+import './brown-morning-handoff.test.mjs';
+import './brown-existing-pipeline.test.mjs';

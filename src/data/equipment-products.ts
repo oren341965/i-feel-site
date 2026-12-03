@@ -47,7 +47,7 @@ export const equipmentProducts = [
   },
   {
     slug: 'siemens-n141-03-knx-dali-gateway', category: 'תאורה ו-DALI', brand: 'Siemens', sku: '5WG1141-1AB03',
-    title: 'שער KNX/DALI Siemens N 141/03', summary: 'שער KNX לקו DALI אחד, לניהול תאורה, קבוצות ותרחישים מתוך מערכת KNX.',
+    title: 'בקר KNX/DALI Siemens N 141/03', summary: 'בקר KNX לקו DALI אחד, לניהול תאורה, קבוצות ותרחישים מתוך מערכת KNX.',
     purpose: 'ה-Gateway מקשר בין אובייקטים ופקודות KNX לבין התקני תאורת DALI. ניתן להפעיל, לעמעם ולנהל קבוצות, וכן להעביר חיוויים בהתאם ליישום.',
     specifications: [['יצרן ודגם', 'Siemens N 141/03'], ['מק״ט', '5WG1141-1AB03'], ['ערוצי DALI', 'קו אחד'], ['היקף ערוץ לפי Siemens', 'עד 64 התקני DALI; עד 16 קבוצות'], ['תכונות', 'שליטה פרטנית/קבוצתית, עמעום וחיווי תקלות']],
     notes: ['יש לוודא התאמה בין ציוד התאורה, גרסת היישום, סוגי התקני DALI ודרישות הפרויקט.', 'ה-Gateway אינו מחליף תכנון ובדיקת קו DALI.'],
@@ -87,7 +87,7 @@ export const equipmentProducts = [
   },
   {
     slug: 'siemens-n143-knx-bacnet-ip-gateway', category: 'תקשורת ואינטגרציה', brand: 'Siemens', sku: '5WG1143-1AB01',
-    title: 'שער IP KNX/BACnet Siemens N 143/01', summary: 'שער תקשורת IP בין אובייקטים במערכת KNX לבין מערכת BACnet לבקרת מבנה.',
+    title: 'בקר IP KNX/BACnet Siemens N 143/01', summary: 'בקר תקשורת IP בין אובייקטים במערכת KNX לבין מערכת BACnet לבקרת מבנה.',
     purpose: 'ה-Gateway ממפה נקודות KNX לאובייקטי BACnet ומאפשר למערכת בקרת המבנה לקרוא או לכתוב ערכים בהתאם לסוג האובייקט ולהגדרה.',
     specifications: [['יצרן ודגם', 'Siemens N 143/01'], ['מק״ט', '5WG1143-1AB01'], ['פרוטוקולים', 'KNX ו-BACnet/IP'], ['תפקיד', 'מיפוי נקודות ואובייקטים בין המערכות'], ['הגדרה', 'כתובות, סוגי נקודות והרשאות בפרויקט']],
     notes: ['נדרשת התאמה בין אובייקטי KNX, שמות/מספרי BACnet ודרישות מערכת ה-BMS.', 'יש לשנות סיסמאות שירות ולהקשיח הגדרות רשת בהתאם להנחיות היצרן.'],
