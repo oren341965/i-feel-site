@@ -64,21 +64,26 @@ const jsonLd = JSON.stringify({
           <p class="text-lg text-brand-700 leading-relaxed mb-5">
             Siemens N 543D31 מיועד לארבעה מנועי תריס או הצללה במתח AC 230V. הוא נותן שליטה בעלייה, ירידה, עצירה ומיקום, לצד זיהוי אוטומטי של מצבי הקצה וקביעת זמן התנועה של כל מנוע.
           </p>
-          <a href={dataSheetUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-3 font-bold text-white transition hover:bg-accent-700">
-            פתיחת ה-Datasheet הרשמי של Siemens
-          </a>
+          <a href="#technical-details" class="font-bold underline text-accent-700">למפרט הטכני ולהנחיות ההתקנה</a>
+          
         </div>
       </section>
 
-      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-14" aria-label="נתונים מרכזיים">
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">4</div><div class="mt-2 text-sm font-semibold">מנועי AC</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">6A</div><div class="mt-2 text-sm font-semibold">לערוץ מנוע</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">230V</div><div class="mt-2 text-sm font-semibold">מתח מנועים</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">4</div><div class="mt-2 text-sm font-semibold">מודולים בלוח</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-2xl font-extrabold text-accent-700">AUTO</div><div class="mt-2 text-sm font-semibold">זמן תנועה אוטומטי</div></div>
-      </section>
+      
 
       <div class="prose-he max-w-none">
+        <section>
+          <h2>מתי כדאי לבחור בגרסת ארבעת התריסים?</h2>
+          <div class="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">קומה או אזור קטן</h3><p class="m-0 text-brand-700">פתרון מתאים לאזור הכולל עד ארבעה תריסים או מערכות הצללה.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">חיסכון במקום בלוח</h3><p class="m-0 text-brand-700">ארבעה מודולים בלבד, ללא ויתור על פונקציות המיקום והבטיחות.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">הרחבת מערכת קיימת</h3><p class="m-0 text-brand-700">תוספת ממוקדת של ארבעה מנועים למערכת KNX קיימת.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">דיוק בתנועה</h3><p class="m-0 text-brand-700">קביעת זמן אוטומטית ושליטה לפי אחוז פתיחה.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">הגנה על סוככים</h3><p class="m-0 text-brand-700">שילוב פקודות רוח, גשם וכפור עם עדיפות לפונקציות בטיחות.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">בדיקה קלה</h3><p class="m-0 text-brand-700">הפעלה ישירה וחיווי LED מסייעים בהתקנה ובשירות.</p></div>
+          </div>
+        </section>
+
         <section>
           <h2>ארבעה ערוצי מנוע ייעודיים</h2>
           <p>
@@ -133,54 +138,13 @@ const jsonLd = JSON.stringify({
           </p>
         </section>
 
-        <section>
-          <h2>ללא ספק כוח עזר וללא אפס לבקר</h2>
-          <p>
-            האלקטרוניקה של הבקר מוזנת מקו ה-KNX. אין צורך בספק כוח עזר או בחיבור מוליך אפס לבקר עצמו. חיבור המנועים, ההזנות וההגנות מתבצע לפי תכנית החשמל והוראות ההתקנה.
-          </p>
-        </section>
+        
 
-        <aside class="my-8 rounded-xl border-r-4 border-accent-600 bg-accent-50 p-5 not-prose">
-          <h2 class="text-xl font-extrabold text-brand-900 mb-2">חשוב לדעת: ארבעה מנועי AC בלבד</h2>
-          <p class="m-0 text-brand-700 leading-relaxed">
-            Siemens N 543D31 הוא בקר ייעודי לארבעה מנועי AC 230V. הוא אינו מפעיל מעגלי תאורה, אינו דימר ואינו מתאים לשליטה ישירה במנועי DC.
-          </p>
-        </aside>
+        
 
-        <section>
-          <h2>מתי כדאי לבחור בגרסת ארבעת התריסים?</h2>
-          <div class="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">קומה או אזור קטן</h3><p class="m-0 text-brand-700">פתרון מתאים לאזור הכולל עד ארבעה תריסים או מערכות הצללה.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">חיסכון במקום בלוח</h3><p class="m-0 text-brand-700">ארבעה מודולים בלבד, ללא ויתור על פונקציות המיקום והבטיחות.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">הרחבת מערכת קיימת</h3><p class="m-0 text-brand-700">תוספת ממוקדת של ארבעה מנועים למערכת KNX קיימת.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">דיוק בתנועה</h3><p class="m-0 text-brand-700">קביעת זמן אוטומטית ושליטה לפי אחוז פתיחה.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">הגנה על סוככים</h3><p class="m-0 text-brand-700">שילוב פקודות רוח, גשם וכפור עם עדיפות לפונקציות בטיחות.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">בדיקה קלה</h3><p class="m-0 text-brand-700">הפעלה ישירה וחיווי LED מסייעים בהתקנה ובשירות.</p></div>
-          </div>
-        </section>
+        
 
-        <section>
-          <h2>נתונים טכניים מרכזיים</h2>
-          <div class="not-prose overflow-hidden rounded-xl border border-brand-100 my-6">
-            <table class="w-full text-right">
-              <tbody class="divide-y divide-brand-100">
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900 w-2/5">דגם</th><td class="p-4">Siemens N 543D31</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מק״ט</th><td class="p-4">5WG1543-1DB31</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מספר ערוצי מנוע</th><td class="p-4">4 מנועי תריס או הצללה</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">סוג מנוע</th><td class="p-4">AC 230V, 50/60Hz</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">זרם נקוב</th><td class="p-4">6A לעומס התנגדותי לכל ערוץ</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">הספק מרבי בעומס התנגדותי</th><td class="p-4">1,380W לערוץ, בהתאם לתנאי היצרן</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">זיהוי זמן תנועה</th><td class="p-4">מדידת זרם וזיהוי מצבי קצה, החל מזרם מנוע של 75mA</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">רוחב בלוח</th><td class="p-4">4 מודולים, 72 מ״מ</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">הזנת אלקטרוניקה</th><td class="p-4">מקו KNX, ללא ספק כוח עזר</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">דרגת הגנה</th><td class="p-4">IP20</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="text-sm text-brand-600">
-            הנתונים מתייחסים למסמכי Siemens. התאמת המנוע, החיווט, ההגנות ופונקציות הבטיחות חייבת להתבצע לפי תכנון החשמל, נתוני יצרן המנוע והתקנים החלים בישראל.
-          </p>
-        </section>
+        
       </div>
 
       <section class="mt-12 rounded-2xl bg-brand-50 border border-brand-100 p-6 md:p-8">
@@ -200,6 +164,53 @@ const jsonLd = JSON.stringify({
           <a href="/catalogs/#siemens-knx-actuators" class="inline-flex items-center justify-center rounded-lg border border-white/30 px-5 py-3 font-bold text-white hover:bg-white/10">לכל דפי המוצר של Siemens</a>
         </div>
       </section>
+      <div id="technical-details" class="prose-he max-w-none mt-12 border-t border-brand-100 pt-8">
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-14" aria-label="נתונים מרכזיים">
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">4</div><div class="mt-2 text-sm font-semibold">מנועי AC</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">6A</div><div class="mt-2 text-sm font-semibold">לערוץ מנוע</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">230V</div><div class="mt-2 text-sm font-semibold">מתח מנועים</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">4</div><div class="mt-2 text-sm font-semibold">מודולים בלוח</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-2xl font-extrabold text-accent-700">AUTO</div><div class="mt-2 text-sm font-semibold">זמן תנועה אוטומטי</div></div>
+      </section>
+      <section>
+          <h2>נתונים טכניים מרכזיים</h2>
+          <div class="not-prose overflow-hidden rounded-xl border border-brand-100 my-6">
+            <table class="w-full text-right">
+              <tbody class="divide-y divide-brand-100">
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900 w-2/5">דגם</th><td class="p-4">Siemens N 543D31</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מק״ט</th><td class="p-4">5WG1543-1DB31</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מספר ערוצי מנוע</th><td class="p-4">4 מנועי תריס או הצללה</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">סוג מנוע</th><td class="p-4">AC 230V, 50/60Hz</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">זרם נקוב</th><td class="p-4">6A לעומס התנגדותי לכל ערוץ</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">הספק מרבי בעומס התנגדותי</th><td class="p-4">1,380W לערוץ, בהתאם לתנאי היצרן</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">זיהוי זמן תנועה</th><td class="p-4">מדידת זרם וזיהוי מצבי קצה, החל מזרם מנוע של 75mA</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">רוחב בלוח</th><td class="p-4">4 מודולים, 72 מ״מ</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">הזנת אלקטרוניקה</th><td class="p-4">מקו KNX, ללא ספק כוח עזר</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">דרגת הגנה</th><td class="p-4">IP20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm text-brand-600">
+            התאמת המנוע, החיווט, ההגנות ופונקציות הבטיחות חייבת להתבצע לפי תכנון החשמל, נתוני יצרן המנוע והתקנים החלים בישראל.
+          </p>
+        </section>
+      <section>
+          <h2>ללא ספק כוח עזר וללא אפס לבקר</h2>
+          <p>
+            האלקטרוניקה של הבקר מוזנת מקו ה-KNX. אין צורך בספק כוח עזר או בחיבור מוליך אפס לבקר עצמו. חיבור המנועים, ההזנות וההגנות מתבצע לפי תכנית החשמל והוראות ההתקנה.
+          </p>
+        </section>
+      <aside class="my-8 rounded-xl border-r-4 border-accent-600 bg-accent-50 p-5 not-prose">
+          <h2 class="text-xl font-extrabold text-brand-900 mb-2">חשוב לדעת: ארבעה מנועי AC בלבד</h2>
+          <p class="m-0 text-brand-700 leading-relaxed">
+            Siemens N 543D31 הוא בקר ייעודי לארבעה מנועי AC 230V. הוא אינו מפעיל מעגלי תאורה, אינו דימר ואינו מתאים לשליטה ישירה במנועי DC.
+          </p>
+        </aside>
+      <section class="mt-8 border-t border-brand-100 pt-5"><h3 class="font-bold text-lg mb-3">מסמכי יצרן להרחבה</h3><div class="flex flex-wrap gap-3"><a href={dataSheetUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-3 font-bold text-white transition hover:bg-accent-700">
+            פתיחת ה-Datasheet הרשמי של Siemens
+          </a></div></section>
+      </div>
+
     </div>
   <!-- ifeel:siemens-partner -->
 <div class="not-prose my-10 bg-white border border-brand-100 rounded-xl p-5 shadow-sm">
