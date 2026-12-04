@@ -47,7 +47,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
             echo '<p><strong>אין לבצע את השדרוג לפני שאריק מאשר שהתשלום התקבל.</strong></p>';
         } else {
             $isPilot = ($q['commission']['pilot_tracking_only'] ?? false) === true;
-            if ($isPilot) { echo '<p><strong>פיילוט · למדידה בלבד, ללא תשלום עמלה.</strong></p>'; }
+            if ($isPilot) { echo '<p><strong>פיילוט · למעקב ובדיקת סוף החודש, ללא העברה אוטומטית.</strong></p>'; }
             if (!$arik || $isPilot) {
                 echo '<p>' . ($isPilot ? 'עמלה מחושבת למעקב: ' : 'העמלה שלי מהשדרוג: ') . (is_array($q['commission'] ?? null)
                     ? portal_h(portal_upgrade_money($q['commission']['cents'])) : 'לא חושבה (תאריך תחולה טרם הוגדר או הבקשה אינה זכאית)') . '</p>';
@@ -106,7 +106,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
     $ledger = portal_upgrade_ledger($recent, $user, $month, $arik);
     echo '<h2>' . ($arik ? 'סיכום עמלות טכנאים — אריק' : 'העמלות שלי') . '</h2><form method="get"><input type="hidden" name="tab" value="quotes"><label>חודש לדוח<input type="month" name="month" value="' . portal_h($month) . '" required></label><button type="submit" class="button">הצג חודש</button></form>';
     if ($phase === 'pilot' || $ledger['pilot_count'] > 0) {
-        echo '<p><strong>פיילוט — מדידה בלבד, ללא תשלום עמלה.</strong></p><p>חודש ' . portal_h($month) . ' · ' . (int) $ledger['pilot_count'] . ' שדרוגים ששולמו ונכללו בפיילוט: ' . portal_h(portal_upgrade_money($ledger['pilot_cents'])) . ' למעקב בלבד.</p>';
+        echo '<p><strong>פיילוט — מעקב ובדיקת סוף החודש, ללא העברה אוטומטית.</strong></p><p>חודש ' . portal_h($month) . ' · ' . (int) $ledger['pilot_count'] . ' שדרוגים ששולמו ונכללו בפיילוט: ' . portal_h(portal_upgrade_money($ledger['pilot_cents'])) . ' למעקב בלבד.</p>';
     }
     if ($phase === 'standard' || $ledger['cents'] !== $ledger['pilot_cents']) {
         echo '<p><strong>סכום מאושר לחודש ' . portal_h($month) . ': ' . portal_h(portal_upgrade_money($ledger['cents'] - $ledger['pilot_cents'])) . '</strong></p>';
