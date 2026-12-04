@@ -1,16 +1,63 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/_upgrade_catalog.php';
+require_once __DIR__ . '/_upgrade_pdf.php';
 
 function portal_upgrade_email(array $user): string
 {
     return portal_normalize_company_email((string) ($user['email'] ?? '')) ?? '';
 }
 
-function portal_upgrade_can_send(array $user): bool
+const IFEEL_UPGRADE_TECH_TEAM = '1461383';
+const IFEEL_UPGRADE_ARIK = 'arik@i-feel.co.il';
+const IFEEL_UPGRADE_NEVER_COPY = 'oren@i-feel.co.il';
+
+function portal_upgrade_actor_allowed(array $user, ?callable $teamLoader = null): bool
 {
-    // Oren explicitly authorized Arik on 2026-12-04. Admin role alone grants no authority.
-    return in_array(portal_upgrade_email($user), ['oren@i-feel.co.il', 'support@i-feel.co.il', 'arik@i-feel.co.il'], true);
+    $email = portal_upgrade_email($user);
+    if ($email === '' || in_array($email, [IFEEL_UPGRADE_NEVER_COPY, 'tech@i-feel.co.il', 'myhome@i-feel.co.il', 'office@i-feel.co.il'], true)) {
+        return false;
+    }
+    if (in_array($email, [IFEEL_UPGRADE_ARIK, 'support@i-feel.co.il'], true)) {
+        return true;
+    }
+    try {
+        $result = $teamLoader !== null ? $teamLoader() : portal_handover_monday_request(
+            'query UpgradeTechnicians($ids: [ID!]) { teams(ids: $ids) { id users { email status kind } } }',
+            ['ids' => [IFEEL_UPGRADE_TECH_TEAM]]
+        );
+    } catch (Throwable $error) {
+        // A timeout or missing teams:read never degrades to domain-based access.
+        return false;
+    }
+    foreach (($result['data']['teams'] ?? []) as $team) {
+        if ((string) ($team['id'] ?? '') !== IFEEL_UPGRADE_TECH_TEAM) { continue; }
+        foreach (($team['users'] ?? []) as $member) {
+            if (strcasecmp((string) ($member['email'] ?? ''), $email) === 0
+                && strtoupper((string) ($member['status'] ?? '')) === 'ACTIVE'
+                && in_array(strtolower((string) ($member['kind'] ?? '')), ['member', 'admin'], true)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+function portal_upgrade_can_send(array $user, ?callable $teamLoader = null): bool
+{
+    // A deployment without a configured private PDF runtime is initially read-only.
+    return getenv('IFEEL_UPGRADE_PDF_SEND_ENABLED') === '1' && portal_upgrade_actor_allowed($user, $teamLoader);
+}
+
+function portal_upgrade_recipients(string $resident, string $sender): array
+{
+    $resident = strtolower(trim($resident));
+    if (!filter_var($resident, FILTER_VALIDATE_EMAIL) || substr($resident, -strlen('@i-feel.co.il')) === '@i-feel.co.il') {
+        throw new RuntimeException('נדרשת כתובת דוא״ל חיצונית תקינה של הדייר כפי שרשומה במאנדיי.');
+    }
+    $copies = [IFEEL_UPGRADE_ARIK];
+    if (!in_array($sender, [IFEEL_UPGRADE_NEVER_COPY, 'support@i-feel.co.il', IFEEL_UPGRADE_ARIK], true)) { $copies[] = $sender; }
+    return array_values(array_unique(array_merge([$resident], $copies)));
 }
 
 function portal_upgrade_can_view(array $quote, array $user): bool
@@ -48,9 +95,10 @@ function portal_upgrade_form_fields(string $action): void
     echo '<input type="hidden" name="csrf" value="' . portal_h(portal_csrf_token()) . '"><input type="hidden" name="action" value="' . portal_h($action) . '">';
 }
 
-function portal_upgrade_send(string $id, array $user, ?callable $mailer = null, ?callable $residentLoader = null): array
+function portal_upgrade_send(string $id, array $user, ?callable $mailer = null, ?callable $residentLoader = null, ?callable $renderer = null, ?callable $teamLoader = null): array
 {
-    if (!portal_upgrade_can_send($user)) { throw new RuntimeException('רק אורן או אריק רשאים לאשר ולשלוח.'); }
+    if (!portal_upgrade_can_send($user, $teamLoader)) { throw new RuntimeException('רק טכנאי מזוהה בצוות המתקינים או מנהל השירות יכולים לשלוח, כשהשליחה מופעלת.'); }
+    $sender = portal_upgrade_email($user);
     $path = portal_upgrade_file($id);
     $lock = fopen($path . '.lock', 'c');
     if ($lock === false || !flock($lock, LOCK_EX)) { throw new RuntimeException('ההצעה בטיפול. נסה שוב מאוחר יותר.'); }
@@ -62,19 +110,27 @@ function portal_upgrade_send(string $id, array $user, ?callable $mailer = null, 
         if (($fresh['email'] ?? '') !== $r['email'] || ($fresh['name'] ?? '') !== $r['name'] || !filter_var($r['email'], FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException('פרטי הלקוח במאנדיי השתנו או חסר דוא״ל תקין. יש ליצור הצעה מעודכנת.');
         }
+        $recipients = portal_upgrade_recipients($r['email'], $sender);
+        // Generate a single local PDF before recording a send attempt. A render failure is retryable
+        // and never invokes a mail transporter.
+        $attachment = portal_upgrade_create_pdf($q, $renderer);
+        $q['pdf_sha256'] = $attachment['sha256'];
         // Reserve before mail: concurrent clicks or ambiguous transport failures never auto-resend.
         $q['approved_by'] = portal_upgrade_email($user); $q['approved_at'] = gmdate('c');
         $q['send_started_at'] = gmdate('c'); $q['deliveries'] = [];
-        foreach (array_unique([$r['email'], 'support@i-feel.co.il', 'arik@i-feel.co.il']) as $email) {
+        foreach ($recipients as $email) {
             $q['deliveries'][$email] = 'pending';
         }
         $q['status'] = 'sending'; portal_json_write($path, $q);
-        $html = portal_upgrade_document($q, true);
         $mailer = $mailer ?? 'portal_send_mail_with_attachments';
         foreach (array_keys($q['deliveries']) as $email) {
             $q['deliveries'][$email] = 'attempting'; portal_json_write($path, $q);
             try {
-                $accepted = $mailer($email, 'I FEEL — הצעת שדרוג ' . $q['number'], 'הצעת השדרוג המלאה, התמונות והמפרטים נמצאים בגוף הודעה זו. סה״כ כולל מע״מ: ' . portal_upgrade_money($q['pricing']['total_cents']), [], $html);
+                $text = 'מצורפת הצעת השדרוג המלאה בקובץ PDF אחד. סה״כ כולל מע״מ: '
+                    . portal_upgrade_money($q['pricing']['total_cents'])
+                    . "\nלאישור ההצעה יש לשלוח הודעה ל־" . IFEEL_UPGRADE_ARIK . ' ולציין את מספר ההצעה ' . $q['number']
+                    . ". ההצעה אינה הזמנה או חיוב.";
+                $accepted = $mailer($email, 'I FEEL — הצעת שדרוג ' . $q['number'], $text, [$attachment], null);
                 $q['deliveries'][$email] = $accepted ? 'accepted_by_transport' : 'failed';
             } catch (Throwable $error) { $q['deliveries'][$email] = 'unknown'; }
             portal_json_write($path, $q);
@@ -89,7 +145,7 @@ function portal_upgrade_send(string $id, array $user, ?callable $mailer = null, 
 function portal_upgrade_handle_post(array $user): void
 {
     portal_verify_csrf();
-    if (portal_upgrade_email($user) === '') { throw new RuntimeException('נדרשת כניסה עם דוא״ל חברה מאומת.'); }
+    if (!portal_upgrade_actor_allowed($user)) { throw new RuntimeException('נדרשת כניסה של טכנאי מצוות המתקינים או מנהל השירות.'); }
     $action = portal_post('action', 60);
     if ($action === 'upgrade_send') {
         if (portal_post('approve', 10) !== 'yes') { throw new RuntimeException('יש לאשר את ההצעה והנמענים.'); }
@@ -111,8 +167,23 @@ function portal_upgrade_handle_post(array $user): void
     if ($scope === '') { throw new InvalidArgumentException('יש לציין את הנחיית אריק או הטכנאי והעבודה המבוקשת.'); }
     $id = bin2hex(random_bytes(16));
     $q = ['id' => $id, 'number' => 'V03-' . date('Ymd') . '-' . strtoupper(substr($id, 0, 8)), 'created_at' => gmdate('c'), 'created_by' => portal_upgrade_email($user), 'resident' => $resident, 'pricing' => $pricing, 'scope' => $scope, 'status' => 'awaiting_manager_approval', 'compatible_confirmed' => true];
+    $sendNow = portal_post('intent', 20) === 'send';
+    if ($sendNow) {
+        if (!portal_upgrade_can_send($user)) { throw new RuntimeException('אין הרשאת שליחה פעילה.'); }
+        if (portal_post('reviewed_email', 254) !== $resident['email']
+            || portal_post('reviewed_total', 24) !== (string) $pricing['total_cents']) {
+            throw new RuntimeException('הנמען או המחיר השתנו. יש להציג תחילה את הפרטים המעודכנים.');
+        }
+    }
     portal_json_write(portal_upgrade_file($id), $q); unset($_SESSION['upgrade_submission']);
     portal_audit('upgrade_quote_created', ['quote_id' => $id]);
+    if ($sendNow) {
+        try {
+            portal_upgrade_send($id, $user);
+        } catch (Throwable $error) {
+            portal_flash_set('error', $error instanceof RuntimeException ? $error->getMessage() : 'לא ניתן לשלוח. בדקו את מצב ההצעה לפני ניסיון נוסף.');
+        }
+    }
     portal_redirect(['tab' => 'quotes', 'quote' => $id]);
 }
 
@@ -147,6 +218,7 @@ function portal_upgrade_document(array $q, bool $email = false): string
       <p>השדרוג מבוסס על תשתית קיימת מתאימה; אינו כולל KNX, חציבה, השחלות, שינוי לוח או תשתית חדשה. תמונות המוצרים להמחשה של הדגמים או הגימורים המתוארים.</p>
       <p><a href="https://i-feel.co.il/general-terms/">תנאים כלליים — מסלול Z-Wave</a></p>
       <h2>מפרטי המוצרים</h2><?php foreach ($p['lines'] as $line): ?><h3><?= portal_h($line['name']) ?></h3><p><?= portal_h($line['spec']) ?> <a href="<?= portal_h(substr($line['source'], 0, 1) === '/' ? 'https://i-feel.co.il' . $line['source'] : $line['source']) ?>">מידע נוסף</a></p><?php endforeach; ?>
+      <p><strong>לאישור:</strong> שלחו אישור ל־<a href="mailto:arik@i-feel.co.il">arik@i-feel.co.il</a> וציינו את מספר ההצעה <?= portal_h($q['number']) ?>. אין לבצע עבודה או חיוב על סמך שליחת ההצעה בלבד.</p>
       <p>I FEEL · 03-508-9553 · i-feel.co.il</p>
     </article>
     <?php return (string) ob_get_clean();
@@ -162,20 +234,21 @@ function portal_render_upgrade_quotes(array $user, ?array $flash): void
 function portal_upgrade_render_content(array $user, ?array $flash): void
 {
     portal_render_flash($flash);
-    if (portal_upgrade_email($user) === '') { throw new RuntimeException('נדרשת כניסה באמצעות דוא״ל חברה.'); }
-    echo '<h1>הצעות שדרוג לבית הקיים</h1><p>בחירת לקוח ← ציוד ושעות עבודה ← תצוגה מקדימה ← אישור ושליחה ללקוח ולאריק.</p>';
+    if (!portal_upgrade_actor_allowed($user)) { throw new RuntimeException('נדרשת כניסה של טכנאי מצוות המתקינים או מנהל השירות.'); }
+    echo '<h1>הצעות שדרוג לבית הקיים</h1><p>בחירת דייר ושדרוג, תצוגת ההצעה ושליחת PDF לאישור הדייר.</p>';
     $quoteId = is_string($_GET['quote'] ?? null) ? $_GET['quote'] : '';
     if ($quoteId !== '') {
         $q = portal_upgrade_load($quoteId, $user);
         echo '<p><a href="' . portal_h(portal_url(['tab' => 'quotes'])) . '">חזרה להצעות</a></p>';
-        echo '<p>נמען: ' . portal_h($q['resident']['email']) . ' · עותק לאריק: support@i-feel.co.il, arik@i-feel.co.il</p>';
+        echo '<p>דייר: ' . portal_h($q['resident']['email']) . ' · סה״כ כולל מע״מ: ' . portal_h(portal_upgrade_money($q['pricing']['total_cents'])) . '</p>';
+        echo '<p>עותקים: אריק והטכנאי השולח בלבד. הדייר מתבקש לאשר את ההצעה.</p>';
         if (isset($q['send_started_at'])) {
             $labels = ['pending' => 'ממתין', 'attempting' => 'ניסיון שליחה — דורש בירור', 'accepted_by_transport' => 'הועבר למערכת הדואר', 'failed' => 'נכשל', 'unknown' => 'תוצאת שליחה אינה ידועה — דורש בירור'];
             foreach ($q['deliveries'] as $email => $status) { echo '<p>' . portal_h($email) . ': ' . portal_h($labels[$status] ?? $status) . '</p>'; }
             echo '<p>קבלת ההודעה במערכת הדואר אינה אישור מסירה לתיבת הנמען. ניסיון חוזר חסום כדי למנוע כפל שליחה.</p>';
         } elseif (portal_upgrade_can_send($user)) { ?>
-          <form method="post"><?php portal_upgrade_form_fields('upgrade_send'); ?><input type="hidden" name="quote_id" value="<?= portal_h($q['id']) ?>"><label><input type="checkbox" name="approve" value="yes" required> בדקתי ומאשר את הלקוח, הציוד, התמונות, שעות העבודה והמחיר. שלח את ההצעה ללקוח ולאריק.</label><button class="button button--primary" type="submit">אישור ושליחה</button></form>
-        <?php } else { echo '<p>ההצעה מוכנה לעיון אורן או אריק. אחד מהם יאשר וישלח מהפורטל.</p>'; }
+          <form method="post"><?php portal_upgrade_form_fields('upgrade_send'); ?><input type="hidden" name="quote_id" value="<?= portal_h($q['id']) ?>"><label><input type="checkbox" name="approve" value="yes" required> בדקתי את הדייר, תכולת ההצעה והמחיר. שלח PDF לדייר ועותק לאריק ולטכנאי השולח.</label><button class="button button--primary" type="submit">שלח</button></form>
+        <?php } else { echo '<p>ההצעה נשמרה. השליחה זמינה רק לטכנאי מורשה או למנהל השירות כשהמערכת מוכנה.</p>'; }
         echo portal_upgrade_document($q); return;
     }
     $recent = [];
@@ -190,19 +263,24 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
     <form method="get"><input type="hidden" name="tab" value="quotes"><label>פרויקט<select name="project" required><option value="">בחר פרויקט</option><?php foreach ($projects as $id => $p): ?><option value="<?= portal_h($id) ?>" <?= $id === $projectId ? 'selected' : '' ?>><?= portal_h($p['title']) ?></option><?php endforeach; ?></select></label><button class="button" type="submit">הצג לקוחות</button></form>
     <?php if ($projectId === '') { return; }
     $residents = portal_handover_residents($projectId);
-    $_SESSION['upgrade_submission'] = bin2hex(random_bytes(24)); ?>
+    $_SESSION['upgrade_submission'] = bin2hex(random_bytes(24));
+    $canSend = portal_upgrade_can_send($user); ?>
+    <script defer src="<?= portal_h(portal_base_path()) ?>upgrade-quotes.js"></script>
     <form method="post" class="upgrade-builder">
       <?php portal_upgrade_form_fields('upgrade_create'); ?><input type="hidden" name="submission_token" value="<?= portal_h($_SESSION['upgrade_submission']) ?>"><input type="hidden" name="project" value="<?= portal_h($projectId) ?>">
-      <h2>1. בחירת לקוח</h2><label>לקוח ממאנדיי<select name="resident" required><option value="">בחר לקוח</option><?php foreach ($residents as $r): ?><option value="<?= portal_h($r['item_id']) ?>"><?= portal_h($r['name'] . ' — דירה ' . $r['apartment'] . ' — ' . ($r['email'] ?: 'חסר דוא״ל')) ?></option><?php endforeach; ?></select></label>
+      <h2>1. בחירת לקוח</h2><label>לקוח ממאנדיי<select name="resident" required><option value="">בחר לקוח</option><?php foreach ($residents as $r): ?><option value="<?= portal_h($r['item_id']) ?>" data-email="<?= portal_h($r['email']) ?>"><?= portal_h($r['name'] . ' — דירה ' . $r['apartment'] . ' — ' . ($r['email'] ?: 'חסר דוא״ל')) ?></option><?php endforeach; ?></select></label>
       <h2>2. בחירת ציוד</h2><p>מחירי ציוד לפני מע״מ. התקנה ותכנות בשורות עבודה נפרדות.</p><div class="upgrade-grid">
-      <?php foreach (portal_upgrade_catalog() as $id => $item): ?><label class="upgrade-card"><img src="<?= portal_h($item['image']) ?>" alt="<?= portal_h($item['name']) ?>" width="150" height="150"><strong><?= portal_h($item['name']) ?></strong><span><?= portal_upgrade_money($item['cents']) ?> לפני מע״מ</span><span><?= portal_h($item['description']) ?></span><span>כמות</span><input type="number" name="quantity[<?= portal_h($id) ?>]" min="0" max="30" step="1" value="0" required></label><?php endforeach; ?></div>
+      <?php foreach (portal_upgrade_catalog() as $id => $item): ?><label class="upgrade-card"><img src="<?= portal_h($item['image']) ?>" alt="<?= portal_h($item['name']) ?>" width="150" height="150"><strong><?= portal_h($item['name']) ?></strong><span><?= portal_upgrade_money($item['cents']) ?> לפני מע״מ</span><span><?= portal_h($item['description']) ?></span><span>כמות</span><input type="number" data-unit-cents="<?= (int) $item['cents'] ?>" name="quantity[<?= portal_h($id) ?>]" min="0" max="30" step="1" value="0" required></label><?php endforeach; ?></div>
       <p>מפסק בודד, החלפת קונטרולר, מסלול שירות חודשי ומוצרים נוספים יתווספו לבחירה לאחר אישור דגם ומחיר. אין שימוש במחירוני פרויקטים אחרים.</p>
       <h2>3. הנחיות ושעות עבודה</h2><label>העבודה המבוקשת ללקוח<textarea name="scope" maxlength="2000" required placeholder="למשל: החלפת מפסק GP9 בסלון והגדרת תרחישי יציאה ולילה לפי הנחיית אריק"></textarea></label>
       <label>שעות עבודה<input type="number" name="hours" min="0" max="16" step="1" value="1" required></label>
       <label>תעריף<select name="labor_mode"><option value="standard">598 ₪ לשעה ראשונה, 398 ₪ לכל שעה נוספת</option><option value="contract_scenes">תרחישים בלבד בהסכם שירות — 250 ₪ לשעה</option></select></label>
       <label><input type="checkbox" name="contract_verified" value="yes"> בדקתי שקיים הסכם שירות תקף (נדרש לתעריף הסכם)</label>
       <label><input type="checkbox" name="compatible" value="yes" required> נבדקה התאמה לתשתית קיימת. העבודה אינה כוללת KNX או תשתית חדשה.</label>
-      <button type="submit" class="button button--primary">הכן הצעה מלאה לתצוגה מקדימה</button>
+      <div class="field--full" aria-live="polite" data-upgrade-review></div>
+      <input type="hidden" name="reviewed_email"><input type="hidden" name="reviewed_total">
+      <?php if ($canSend): ?><button type="submit" name="intent" value="send" class="button button--primary" data-upgrade-send disabled>שלח</button><?php endif; ?>
+      <button type="submit" name="intent" value="preview" class="button">הצעה מלאה לתצוגה מקדימה</button>
     </form>
     <?php
 }

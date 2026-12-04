@@ -31,6 +31,8 @@ jobs:
         with:
           php-version: '7.4'
           coverage: none
+          extensions: mbstring, gd
+          tools: composer:v2
 
       - name: Lint and test staff expenses and external installer portals
         run: |
@@ -39,3 +41,19 @@ jobs:
           php -d upload_max_filesize=12M -d post_max_size=64M -d max_file_uploads=20 tests/staff-expenses/portal-unit.php
           php tests/staff-expenses/upgrade-quotes-unit.php
           node --test tests/external-installer-portal.test.mjs
+
+      - name: Render equipment and scenes PDFs with a private local engine
+        run: |
+          runtime="$(mktemp -d)"
+          output="$RUNNER_TEMP/ifeel-tech-pdf-fixtures"
+          mkdir -p "$output"
+          composer --working-dir="$runtime" require mpdf/mpdf:8.3.2 --no-plugins --no-scripts --no-interaction --prefer-dist
+          composer --working-dir="$runtime" audit --no-interaction
+          IFEEL_UPGRADE_TEST_VENDOR="$runtime/vendor" IFEEL_UPGRADE_TEST_OUTPUT="$output" php tests/staff-expenses/upgrade-quotes-unit.php
+      - name: Preserve synthetic PDF samples for RTL and image review
+        uses: actions/upload-artifact@v4
+        with:
+          name: v03-synthetic-proposal-pdfs
+          path: ${{ runner.temp }}/ifeel-tech-pdf-fixtures/*.pdf
+          if-no-files-found: error
+          retention-days: 3

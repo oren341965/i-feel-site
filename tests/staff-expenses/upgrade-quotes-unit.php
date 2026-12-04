@@ -21,8 +21,22 @@ rejects_quote(static function () use ($quantities) { portal_upgrade_calculate($q
 rejects_quote(static function () { portal_upgrade_calculate(['fake' => 1], '1', 'standard', false); });
 rejects_quote(static function () { portal_upgrade_calculate(['gp9' => -1], '1', 'standard', false); });
 rejects_quote(static function () { portal_upgrade_calculate([], '1.5', 'standard', false); });
-expect_quote(portal_upgrade_can_send($oren) && portal_upgrade_can_send($arik) && portal_upgrade_can_send(['email' => 'arik@i-feel.co.il']), 'Owner and both verified Arik identities');
-expect_quote(!portal_upgrade_can_send($tech) && !portal_upgrade_can_send(['role' => 'admin']), 'No authority from role alone');
+$team = static function () use ($tech) { return ['data' => ['teams' => [['id' => '1461383', 'users' => [
+    ['email' => $tech['email'], 'status' => 'ACTIVE', 'kind' => 'member'],
+    ['email' => 'disabled@i-feel.co.il', 'status' => 'INACTIVE', 'kind' => 'member'],
+    ['email' => 'guest@i-feel.co.il', 'status' => 'ACTIVE', 'kind' => 'guest'],
+    ['email' => 'tech@i-feel.co.il', 'status' => 'ACTIVE', 'kind' => 'member'],
+    ['email' => 'oren@i-feel.co.il', 'status' => 'ACTIVE', 'kind' => 'admin'],
+]]]]]; };
+putenv('IFEEL_UPGRADE_PDF_SEND_ENABLED=0');
+expect_quote(!portal_upgrade_can_send($tech, $team), 'Disabled server flag blocks a known tech');
+putenv('IFEEL_UPGRADE_PDF_SEND_ENABLED=1');
+expect_quote(portal_upgrade_can_send($tech, $team) && portal_upgrade_can_send($arik, $team), 'Active team technician and service manager');
+expect_quote(!portal_upgrade_can_send($oren, $team) && !portal_upgrade_can_send(['role' => 'admin'], $team), 'No owner involvement or role-only authority');
+foreach (['disabled', 'guest', 'tech', 'someone'] as $name) {
+    expect_quote(!portal_upgrade_can_send(['email' => $name . '@i-feel.co.il'], $team), 'Non-active, guest, shared or unrelated identity cannot send');
+}
+expect_quote(!portal_upgrade_can_send($tech, static function () { throw new RuntimeException('scope missing'); }), 'Teams API outage fails closed');
 $q = ['id' => bin2hex(random_bytes(16)), 'number' => 'V03-TEST', 'created_by' => $tech['email'], 'created_at' => gmdate('c'), 'pricing' => $p, 'scope' => '<script>bad</script>', 'resident' => ['project_id' => 'group', 'item_id' => '123', 'name' => '<Test>', 'email' => 'test@example.invalid', 'apartment' => '1', 'project_title' => 'Test project']];
 portal_json_write(portal_upgrade_file($q['id']), $q);
 expect_quote(portal_upgrade_can_view($q, $arik) && portal_upgrade_can_view($q, $tech), 'Manager and author can view');
@@ -33,18 +47,55 @@ expect_quote(strpos($html, 'glass-2b.jpg') !== false && strpos($html, 'https://i
 expect_quote(strpos($html, '<script>bad') === false && strpos($html, '&lt;script&gt;') !== false, 'Escape customer-facing scope');
 foreach (portal_upgrade_catalog() as $item) { expect_quote(is_file($root . '/public' . $item['image']), 'Image exists'); }
 $sent = [];
-$mailer = static function ($email, $subject, $text, $attachments, $html) use (&$sent): bool { $sent[] = $email; return $email !== 'arik@i-feel.co.il'; };
+$pdfHashes = [];
+$rendererCalls = 0;
+$fakePdf = static function ($quote) use (&$rendererCalls): string {
+    $rendererCalls++;
+    return "%PDF-1.4\nsynthetic test fixture: " . $quote['number'] . "\n%%EOF\n";
+};
+$mailer = static function ($email, $subject, $text, $attachments, $html) use (&$sent, &$pdfHashes): bool {
+    $sent[] = $email;
+    expect_quote($html === null && count($attachments) === 1 && $attachments[0]['mime'] === 'application/pdf', 'PDF attachment only');
+    expect_quote(strpos($text, 'V03-TEST') !== false && strpos($text, 'לאישור') !== false, 'Resident approval requested with exact reference');
+    $pdfHashes[] = hash_file('sha256', $attachments[0]['path']);
+    return $email !== 'arik@i-feel.co.il';
+};
 $loader = static function ($r) { return $r; };
-rejects_quote(static function () use ($q, $tech, $mailer, $loader) { portal_upgrade_send($q['id'], $tech, $mailer, $loader); });
-expect_quote($sent === [], 'Forbidden sender must never reach mail transport');
-rejects_quote(static function () use ($q, $oren, $mailer) { portal_upgrade_send($q['id'], $oren, $mailer, static function ($r) { $r['email'] = 'changed@example.invalid'; return $r; }); });
-expect_quote($sent === [], 'Changed resident blocks all sends');
-$result = portal_upgrade_send($q['id'], $arik, $mailer, $loader);
-expect_quote($sent === ['test@example.invalid', 'support@i-feel.co.il', 'arik@i-feel.co.il'], 'Exactly client and both Arik recipients');
+$changed = static function ($r) { $r['email'] = 'changed@example.invalid'; return $r; };
+rejects_quote(static function () use ($q, $oren, $mailer, $loader, $fakePdf, $team) { portal_upgrade_send($q['id'], $oren, $mailer, $loader, $fakePdf, $team); });
+expect_quote($sent === [] && $rendererCalls === 0, 'Forbidden sender reaches neither the renderer nor mail');
+rejects_quote(static function () use ($q, $tech, $mailer, $changed, $fakePdf, $team) { portal_upgrade_send($q['id'], $tech, $mailer, $changed, $fakePdf, $team); });
+expect_quote($sent === [] && $rendererCalls === 0, 'Changed resident blocks rendering and all sends');
+rejects_quote(static function () use ($q, $tech, $mailer, $loader, $team) {
+    portal_upgrade_send($q['id'], $tech, $mailer, $loader, static function () { return '<html>not a PDF</html>'; }, $team);
+});
+expect_quote($sent === [] && empty(portal_upgrade_load($q['id'], $tech)['send_started_at']), 'A render failure does not reserve or send');
+$result = portal_upgrade_send($q['id'], $tech, $mailer, $loader, $fakePdf, $team);
+expect_quote($sent === ['test@example.invalid', 'arik@i-feel.co.il', $tech['email']], 'Exactly resident, one Arik copy and the technician; no Oren');
+expect_quote($rendererCalls === 1 && count(array_unique($pdfHashes)) === 1 && $result['pdf_sha256'] === $pdfHashes[0], 'Render once and send identical PDF bytes');
 expect_quote($result['status'] === 'delivery_review_required' && $result['deliveries']['arik@i-feel.co.il'] === 'failed', 'Per-recipient partial failure visible');
-expect_quote($result['approved_by'] === $arik['email'], 'Recorded human approver');
-rejects_quote(static function () use ($q, $oren, $mailer, $loader) { portal_upgrade_send($q['id'], $oren, $mailer, $loader); });
-expect_quote(count($sent) === 3, 'Duplicate send blocked after partial failure');
+expect_quote($result['approved_by'] === $tech['email'], 'Recorded human sender, without manager approval');
+rejects_quote(static function () use ($q, $tech, $mailer, $loader, $fakePdf, $team) { portal_upgrade_send($q['id'], $tech, $mailer, $loader, $fakePdf, $team); });
+expect_quote(count($sent) === 3 && $rendererCalls === 1, 'Duplicate send blocked after partial failure');
+rejects_quote(static function () use ($tech) { portal_upgrade_recipients('oren@i-feel.co.il', $tech['email']); });
+$local = portal_upgrade_pdf_html($q);
+expect_quote(strpos($local, $root . '/public/shviro-ganei-tikva/assets/sku/glass-2b.jpg') !== false, 'Local exact product photo is part of the PDF HTML');
+expect_quote(strpos($local, 'src="https:') === false, 'PDF renderer does not fetch remote images');
+$vendor = (string) getenv('IFEEL_UPGRADE_TEST_VENDOR');
+if ($vendor !== '') {
+    $runtime = portal_storage_root() . '/upgrade-pdf';
+    portal_ensure_directory($runtime);
+    expect_quote(symlink($vendor, $runtime . '/vendor'), 'Install synthetic private runtime');
+    $scene = $q;
+    $scene['pricing'] = portal_upgrade_calculate([], '2', 'contract_scenes', true);
+    $scene['scope'] = 'שינוי תרחישי יציאה ולילה';
+    foreach (['equipment' => $q, 'scenes' => $scene] as $name => $sample) {
+        $actual = portal_upgrade_render_pdf($sample);
+        expect_quote(substr($actual, 0, 5) === '%PDF-' && strlen($actual) > 10000, 'Real local PDF ' . $name);
+        $output = (string) getenv('IFEEL_UPGRADE_TEST_OUTPUT');
+        if ($output !== '') { file_put_contents($output . '/' . $name . '.pdf', $actual); }
+    }
+}
 rejects_quote(static function () { portal_upgrade_file('../other'); });
 $_SESSION['portal_csrf'] = 'test-known-token'; $_POST['csrf'] = 'wrong';
 rejects_quote(static function () use ($arik) { portal_upgrade_handle_post($arik); });
