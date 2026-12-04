@@ -75,6 +75,7 @@ jobs:
       - name: Test secure staff and external-installer portals
         run: |
           php -d upload_max_filesize=12M -d post_max_size=64M -d max_file_uploads=20 tests/staff-expenses/portal-unit.php
+          php tests/staff-expenses/upgrade-quotes-unit.php
           node --test tests/external-installer-portal.test.mjs
 
       - name: Lint and test I Feel customer portal

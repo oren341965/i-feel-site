@@ -37,4 +37,5 @@ jobs:
           find public/staff-expenses -maxdepth 1 -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           find public/external-installer -maxdepth 1 -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           php -d upload_max_filesize=12M -d post_max_size=64M -d max_file_uploads=20 tests/staff-expenses/portal-unit.php
+          php tests/staff-expenses/upgrade-quotes-unit.php
           node --test tests/external-installer-portal.test.mjs

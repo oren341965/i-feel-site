@@ -537,6 +537,23 @@ input[readonly] { background: #f3f5f8; }
 .closeout-link {
     min-block-size: 44px;
 }
+
+.upgrade-workspace { background:#fff; color:#183c43; padding:24px; border-radius:16px; }
+.upgrade-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-block:20px; }
+.upgrade-card { display:flex; flex-direction:column; gap:10px; padding:20px; border:1px solid #dbe4ef; border-radius:14px; background:#fff; }
+.upgrade-card img { object-fit:contain; align-self:center; }
+.upgrade-builder > label { display:block; margin-block:16px; }
+.upgrade-builder textarea { min-height:100px; }
+.upgrade-document { margin-block:24px; border:1px solid #dbe4ef; border-radius:14px; overflow-x:auto; }
+.upgrade-document section { padding-block:16px; border-bottom:1px solid #dbe4ef; }
+.upgrade-document table { min-width:580px; }
+@media print {
+    body:has(.upgrade-document) .portal-header, body:has(.upgrade-document) .tabs,
+    body:has(.upgrade-document) .portal-footer, body:has(.upgrade-document) form { display:none; }
+    .upgrade-document { border:0; overflow:visible; }
+    .upgrade-document section, .upgrade-document tr { break-inside:avoid; }
+    .upgrade-document table { min-width:0; }
+}
 .closeout-project {
     overflow-wrap: anywhere;
 }
