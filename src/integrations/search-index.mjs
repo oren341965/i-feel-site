@@ -154,7 +154,12 @@ export async function buildSearchIndex(outputDirectory) {
     // Never present a generated social graphic as a photograph of equipment.
     const isEquipment = Boolean(sku) || /^\/equipment\/[^/]+\/$/.test(url);
     const skuImages = /^[a-z0-9.-]+$/i.test(sku) ? ['jpg', 'png', 'webp'].map(ext => '/assets/siemens-knx/images/' + sku + '.' + ext) : [];
-    for (const candidate of [...images, ...skuImages, ...(!isEquipment ? [ogValue] : [])]) {
+    // Explicit model-to-photo associations already documented in the public guides.
+    const documentedProductImages = {
+      '5WG1554-1DB31': '/assets/knx-dimmers/siemens-n554d31.jpg',
+      '5WG1258-2EB22': '/assets/knx-detectors/siemens-up-258-knx-presence-detector.jpg',
+    };
+    for (const candidate of [...images, ...skuImages, documentedProductImages[sku.toUpperCase()], ...(!isEquipment ? [ogValue] : [])]) {
       image = await localImage(outputDirectory, candidate);
       if (image) break;
     }
