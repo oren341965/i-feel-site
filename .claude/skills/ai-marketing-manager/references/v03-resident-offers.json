@@ -1,0 +1,347 @@
+{
+  "policyDate": "2026-12-04",
+  "audience": "דיירי יזמים ובעלי דירות ובתים קיימים; שדרוג נקודתי על בסיס המוצרים והתשתיות הקיימים",
+  "knxPolicy": "חריג בלבד: מערכת KNX קיימת מאומתת או דרישה מפורשת, עם העברה לאיש טכני. אין KNX כברירת מחדל.",
+  "priceStatus": "PRICE_APPROVAL_REQUIRED",
+  "currency": "ILS",
+  "packages": [
+    {
+      "id": "scene-programming",
+      "title": "תכנות GP9 ושינוי תרחישים",
+      "checks": "GP9 אושר על ידי אורן. אימות גרסה ותצורה באתר, מספר מפסקים, תרחישים, בקר והרשאות גישה.",
+      "lines": [
+        {
+          "description": "אפיון וגיבוי",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "תכנות לפי שעה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "בדיקת תרחישים ומסירה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "ביקור אם נדרש",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "zwave-switch",
+      "title": "הוספת מפסק Z-Wave",
+      "checks": "תאימות בקר, אזור תדר, עומס, אפס ועומק קופסה לפי הדגם. להבחין בין לחצן סוללה למפסק רשת.",
+      "lines": [
+        {
+          "description": "מפסק בדגם מאומת לפי יחידה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מסגרת ואביזרים",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "התקנה לפי נקודה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "שיוך לבקר ותכנות",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "בקר רק אם חסר ונדרש",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "glass-standard",
+      "title": "שקעי ומפסקי זכוכית רגילים",
+      "checks": "התאמה לקופסה ולמנגנון. זכוכית היא גימור ולא הוכחה לתכונה חכמה.",
+      "lines": [
+        {
+          "description": "מנגנון לפי נקודה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מסגרת זכוכית לפי מידה וצבע",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "התקנה ובדיקת נקודה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "glass-smart",
+      "title": "שקעי ומפסקי זכוכית חכמים",
+      "checks": "אימות פרוטוקול, בקר, עומס והזנה; לא להבטיח התאמה לכל שקע קיים.",
+      "lines": [
+        {
+          "description": "מנגנון חכם בדגם מאומת",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מסגרת מתאימה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "התקנה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "שיוך ותכנות",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "wireless-alarm",
+      "title": "אזעקה אלחוטית",
+      "checks": "סקר פתחים וחדרים, חיות מחמד, קליטה וגיבוי. אינטגרציה לבית חכם רק לאחר אימות.",
+      "lines": [
+        {
+          "description": "רכזת",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "גלאים לפי סוג וכמות",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "סירנה ואביזרים",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "התקנה והגדרה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מנוי או תקשורת אם נדרשים כשורה נפרדת",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "smart-tv",
+      "title": "טלוויזיה חכמה בדגם קבוע",
+      "checks": "דגם ושנת דגם, אחריות יבואן, מלאי ותוקף הצעה. בדיקת קיר, מידות ותקן תלייה; מנויים אינם כלולים.",
+      "lines": [
+        {
+          "description": "טלוויזיה לפי מקט וגודל מדויקים",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מתקן תלייה תואם",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "הובלה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "תלייה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "חיבור לרשת והגדרה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "כבלים לפי צורך",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "wireless-audio",
+      "title": "רמקולים אלחוטיים",
+      "checks": "מערכת אקולוגית, מקור חשמל ורשת. אלחוטי אינו בהכרח נטול כבל חשמל; אין להחליף ברמקול פסיבי.",
+      "lines": [
+        {
+          "description": "רמקול בדגם וכמות מאומתים",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מעמד אם נדרש",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "הגדרת רשת ואפליקציה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "בדיקת שמע",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "wireless-network",
+      "title": "שיפור רשת אלחוטית",
+      "checks": "סקר קליטה, נתב ספק, קומות, ממד ותשתית קיימת. לא להבטיח מהירות או כיסוי לפני מדידה.",
+      "lines": [
+        {
+          "description": "ערכת Mesh או נקודות גישה בדגם מאומת",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "אביזרי הזנה ותלייה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "התקנה והגדרה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מדידת כיסוי ומסירה",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    }
+  ],
+  "operationalOwner": "Arik, Service Manager",
+  "pricingOwner": "Kharish"
+}

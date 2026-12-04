@@ -64,3 +64,7 @@ Code and installable skills come from GitHub; business knowledge comes from the 
 ## Office worker commissioning
 
 For separate read-only office worker processes, existing morning-runtime integration, receipt integrity and rollout limits, read [office-worker-runtime.md](references/office-worker-runtime.md). This adapter covers 14 office profiles; Maya remains on her own existing V2 runtime. Never equate internal review completion with all 15 autonomous routes or new qualified leads.
+
+## V03 resident upgrade workspace
+
+For developer residents and existing-home product upgrades, apply [V03 workspace](references/v03-resident-workspace.md). Arik directs daily service/resident assignments; Kharish owns pricing, Brown marketing, and Maya handles approved communication. Use the eight structured offers in the business work plan. KNX is an exception, not the default.
