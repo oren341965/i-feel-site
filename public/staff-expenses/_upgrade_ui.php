@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function portal_upgrade_request_kinds(): array
 {
-    return ['scene' => 'שינוי תרחיש מעבר להגדרת הקבלן', 'controller' => 'שינוי תרחיש בקונטרולר', 'alarm' => 'מערכת אזעקה אלחוטית בסיסית', 'ac' => 'שליטה במזגן (למשל Sensibo)', 'socket' => 'הוספת שקע זכוכית', 'frame' => 'הוספת מסגרת זכוכית נפרדת', 'other' => 'שדרוג אחר'];
+    return ['scene' => 'שינוי תרחיש מעבר להגדרת הקבלן', 'controller' => 'שינוי תרחיש בקונטרולר', 'remote' => 'תכנות מרחוק — התערבות אחת', 'alarm' => 'מערכת אזעקה אלחוטית בסיסית', 'ac' => 'שליטה במזגן (למשל Sensibo)', 'socket' => 'הוספת שקע זכוכית', 'frame' => 'הוספת מסגרת זכוכית נפרדת', 'other' => 'שדרוג אחר'];
 }
 
 function portal_upgrade_status(array $q): string
@@ -80,10 +80,11 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         if ($status === 'customer_approved') { portal_upgrade_manager_form('upgrade_payment_confirmed', $q, 'אריק: אשר שהתשלום התקבל'); }
         if (!in_array($status, ['internal_request', 'priced_for_review'], true)) { return; }
         $prior = $q['pricing'] ?? []; $selected = array_column($prior['lines'] ?? [], null, 'id');
-        $sceneButtons = []; $sceneSwitches = []; $controllerHours = 0; $controllerContractVerified = false;
+        $sceneButtons = []; $sceneSwitches = []; $controllerHours = 0; $controllerContractVerified = false; $remoteProgramming = false;
         foreach (($prior['scene_lines'] ?? []) as $line) {
             if ($line['basis'] === 'button') { $sceneButtons[] = $line['location'] . ' | ' . $line['quantity']; }
             elseif ($line['basis'] === 'controller_hour') { $controllerHours = (int) $line['quantity']; $controllerContractVerified = !empty($line['contract_verified']); }
+            elseif ($line['basis'] === 'remote_intervention') { $remoteProgramming = true; }
             else { $sceneSwitches[] = $line['location']; }
         }
         ?>
@@ -101,6 +102,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
           <label>מפסקים שלמים — מזהה פיזי אחד בכל שורה<textarea name="scene_switches" rows="3" maxlength="2000" placeholder="כניסה ראשית"><?= portal_h(implode("\n", $sceneSwitches)) ?></textarea></label>
           <label>שעות תכנות תרחיש בקונטרולר, בנפרד מתכנות לחצנים ומפסקים<input type="number" name="controller_hours" min="0" max="16" step="1" value="<?= $controllerHours ?>"></label>
           <label><input type="checkbox" name="controller_contract_verified" value="yes" <?= $controllerContractVerified ? 'checked' : '' ?>> אימתתי הסכם שירות תקף לדייר (250 ₪ לשעת תכנות בקונטרולר לפני מע״מ; ללא הסכם מאומת 398 ₪).</label>
+          <label><input type="checkbox" name="remote_programming" value="yes" <?= $remoteProgramming ? 'checked' : '' ?>> תכנות מרחוק: התערבות אחת ב־250 ₪ לפני מע״מ, בהצעה נפרדת ללא עבודה או ציוד נוספים.</label>
           <label>הנחה להצעה באחוזים<input name="discount" type="number" min="0" max="100" step="1" value="<?= (int) ($prior['discount_percent'] ?? 0) ?>" required></label>
           <label>אסמכתה להגדרת הקבלן (פנימי)<input name="baseline" maxlength="200" value="<?= portal_h($q['baseline_reference'] ?? '') ?>"></label>
           <label>תיאור מאושר שיופיע בהצעה<textarea name="scope" maxlength="2000" required><?= portal_h($q['scope'] ?? '') ?></textarea></label>
@@ -166,6 +168,7 @@ function portal_upgrade_render_rate_table(): void
         ['תכנות מפסק שלם מעבר להגדרת הקבלן', 20000, 'scene_change'],
         ['תכנות תרחיש בקונטרולר — לשעה, ללא הסכם שירות מאומת', portal_upgrade_controller_hour_cents(false), 'controller_scene'],
         ['תכנות תרחיש בקונטרולר — לשעה, בהסכם שירות מאומת', portal_upgrade_controller_hour_cents(true), 'controller_scene'],
+        ['תכנות מרחוק — התערבות אחת, לא לפי שעה', portal_upgrade_remote_intervention_cents(), 'remote_programming'],
     ];
     foreach (portal_upgrade_catalog() as $id => $item) { $rows[] = [$item['name'], $item['cents'], portal_upgrade_product_category($id)]; }
     $rows[] = ['מסגרת זכוכית נפרדת, לא מסגרת הכלולה בשקע', null, 'glass_frame'];
