@@ -162,6 +162,21 @@ execution. Recheck the current source and obtain Oren's exact approval before se
 
 ### Commissioning
 
+An opt-in `v03Pilot` runtime setting can reserve exactly three proposal attempts
+across all runs. Required settings: enabled true, a stable lowercase id, maxProposals
+3, approver Oren, customerSendsAllowed false, and activatedAt. Only fresh verified
+Arik instructions qualify. Technician context requires a new Arik instruction during
+this pilot. Atomic numbered reservation files persist across processes and restarts;
+failed or interrupted attempts retain slots for reconciliation, never silent retry.
+After three slots, further requests are held. `state/v03-pilots/<id>/report.json`
+and `review.md` record source links, result artifacts, statuses, and review criteria.
+Three source-bound model drafts mean ready for owner review, not customer approval,
+PDF completion or proof of sending. Never automatically transfer approval to Arik.
+Use the canonical `ifeel-smart-home-proposals` skill for final presentation, with
+the user's explicit exception: ONE PDF includes proposal and product specifications,
+logo, visual cover, paginated contents, company description, product photos,
+commercial tables and terms. Preserve unknown SKUs and source-backed images.
+
 Owner-approved commercial rates may be installed privately at
 `<runtimeRoot>/config/v03-owner-pricebook.json`. The V03 collector supplies this as
 `v03-owner-pricebook` evidence before public sources. Required metadata includes
