@@ -16,7 +16,7 @@ function portal_upgrade_catalog(): array
     ];
 }
 
-function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0, string $sceneButtons = '', string $sceneSwitches = '', string $controllerHours = '0'): array
+function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0, string $sceneButtons = '', string $sceneSwitches = '', string $controllerHours = '0', bool $controllerContractVerified = false): array
 {
     if (!preg_match('/^[0-9]{1,2}$/D', $hours) || (int) $hours > 16) {
         throw new InvalidArgumentException('יש לבחור 0 עד 16 שעות שלמות. חלקי שעה דורשים תמחור נפרד מאושר.');
@@ -35,11 +35,11 @@ function portal_upgrade_calculate(array $quantities, string $hours, string $mode
     }
     if ((int) $controllerHours > 0) {
         if ($sceneLines !== []) { throw new InvalidArgumentException('שינוי תרחיש בקונטרולר מתומחר בנפרד מתכנות לחצנים ומפסקים.'); }
-        $rate = portal_upgrade_controller_hour_cents();
-        if ($rate === null) { throw new RuntimeException('טרם הוגדר תעריף מאושר לשעת תכנות בקונטרולר. אין להשתמש בתעריף עבודה רגיל או בתעריף הסכם.'); }
+        $rate = portal_upgrade_controller_hour_cents($controllerContractVerified);
         $unitNet = intdiv($rate * (100 - $discount) + 50, 100);
         $sceneLines[] = ['basis' => 'controller_hour', 'location' => '', 'quantity' => (int) $controllerHours,
-            'unit_list_cents' => $rate, 'unit_net_cents' => $unitNet, 'total_cents' => $unitNet * (int) $controllerHours];
+            'unit_list_cents' => $rate, 'unit_net_cents' => $unitNet, 'total_cents' => $unitNet * (int) $controllerHours,
+            'contract_verified' => $controllerContractVerified];
     }
     if ($sceneLines !== [] && ((int) $hours !== 0 || $mode !== 'standard')) {
         throw new InvalidArgumentException('אין להוסיף שעות עבודה להצעה עם שורות תכנות תרחישים. עבודה נפרדת דורשת הצעה נפרדת.');
@@ -110,8 +110,8 @@ function portal_upgrade_scene_lines(string $buttons, string $switches, int $disc
 }
 
 
-function portal_upgrade_controller_hour_cents(): ?int
+function portal_upgrade_controller_hour_cents(bool $contractVerified): int
 {
-    $setting = (string) getenv('IFEEL_UPGRADE_APPROVED_CONTROLLER_SCENE_HOUR_CENTS');
-    return preg_match('/^[1-9][0-9]{0,6}$/D', $setting) ? (int) $setting : null;
+    // Independent owner-approved controller programming rate, not regular labor.
+    return $contractVerified ? 25000 : 39800;
 }
