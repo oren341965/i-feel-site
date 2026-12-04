@@ -46,8 +46,8 @@
     },
     {
       "id": "zwave-switch",
-      "title": "הוספת מפסק Z-Wave",
-      "checks": "תאימות בקר, אזור תדר, עומס, אפס ועומק קופסה לפי הדגם. להבחין בין לחצן סוללה למפסק רשת.",
+      "title": "החלפה, שדרוג או הוספת מפסק — לפי הנחיה",
+      "checks": "תאימות בקר, אזור תדר, עומס, אפס ועומק קופסה לפי הדגם. להבחין בין לחצן סוללה למפסק רשת. בהחלפה יש לתעד דגם קיים, סיבת ההחלפה ואחריות; לא להציע שדרוג בתשלום במקום טיפול אחריות. בשדרוג יש לפרט מה משתנה ומה נשאר.",
       "lines": [
         {
           "description": "מפסק בדגם מאומת לפי יחידה",
@@ -89,6 +89,11 @@
           "priceSource": null,
           "validUntil": null
         }
+      ],
+      "variants": [
+        "החלפה לדגם תואם",
+        "שדרוג לדגם או תפקוד מאושר",
+        "הוספת מפסק לפי בקשה"
       ]
     },
     {
@@ -343,5 +348,94 @@
     }
   ],
   "operationalOwner": "Arik, Service Manager",
-  "pricingOwner": "Kharish"
+  "pricingOwner": "Kharish",
+  "assignmentPolicy": {
+    "requiredForEveryCustomerQuote": true,
+    "acceptedRequesters": [
+      "Arik via verified support@i-feel.co.il account",
+      "Identified technician on the service case"
+    ],
+    "requiredFields": [
+      "source item/update",
+      "requester identity",
+      "customer/project/apartment",
+      "replacement or upgrade or scenes or glass sockets",
+      "existing model/photo",
+      "requested model/finish/quantity",
+      "installation and warranty scope"
+    ],
+    "withoutInstruction": "Prepare reusable templates only; do not create a customer proposal or infer an upgrade from a fault report.",
+    "technicianRequests": "A technician instruction is sufficient to prepare an internal draft. Arik reviews scope; Oren approves sending."
+  },
+  "primaryRequestTypes": [
+    "switch-replacement",
+    "switch-upgrade",
+    "scene-programming",
+    "glass-sockets"
+  ],
+  "proposalPresentation": {
+    "required": [
+      "concise product description",
+      "exact model/SKU when verified",
+      "selected finish/configuration",
+      "product photo with caption and source link",
+      "itemized equipment/labor/programming/visit",
+      "scope and exclusions",
+      "price source and validity",
+      "missing information and approvals"
+    ],
+    "imagePolicy": "Use only verified company or manufacturer product images. Match exact model and finish. Reference images must be labeled illustrative; no invented product image or unrelated model. For scene-only service show the existing switch or a labeled reference and state hardware is not included. Missing model/image is a release blocker, not a reason to substitute."
+  },
+  "productReferences": [
+    {
+      "id": "gp9",
+      "name": "Touchwand GP9",
+      "sourceUrl": "https://i-feel.co.il/gp9/",
+      "imageUrl": "https://i-feel.co.il/gp9/assets/gp9-retouched-05.jpg",
+      "caption": "GP9 — צילום התקנה מהקטלוג; יש להתאים צבע ותצורה להזמנה",
+      "summary": "מפסק זכוכית עם לחצני מגע לתאורה, תריסים ותרחישים. יש לאמת את התצורה והמק״ט הסופי.",
+      "useFor": [
+        "switch-replacement",
+        "switch-upgrade",
+        "scene-programming"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "inwand",
+      "name": "Touchwand InWand",
+      "sourceUrl": "https://i-feel.co.il/articles/touchwand-inwand-zwave-switch-module/",
+      "imageUrl": "https://i-feel.co.il/assets/articles/touchwand-inwand-double-module.jpg",
+      "caption": "מודול InWand כפול — תמונת ייחוס בלבד עד בחירת הדגם",
+      "summary": "אפשרות לשדרוג מאחורי מפסק קיים, בכפוף לבדיקת דגם, עומס, הזנה וקופסה. אינו תחליף אוטומטי לכל מפסק.",
+      "useFor": [
+        "switch-upgrade"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "glass-white",
+      "name": "שקע לבן במסגרת זכוכית",
+      "sourceUrl": "https://i-feel.co.il/glass-socket-products/white-socket/",
+      "imageUrl": "https://i-feel.co.il/assets/glass-sockets/white-glass-power-socket.jpg",
+      "caption": "שקע ומסגרת זכוכית לבנים — בחירת מנגנון ומידות באישור",
+      "summary": "שקע רגיל עם מסגרת זכוכית; זכוכית מתארת גימור ואינה מעידה על שליטה חכמה. יש להתאים מנגנון ומסגרת לקופסה.",
+      "useFor": [
+        "glass-sockets"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "glass-black",
+      "name": "שקע שחור במסגרת זכוכית",
+      "sourceUrl": "https://i-feel.co.il/glass-socket-products/black-socket/",
+      "imageUrl": "https://i-feel.co.il/assets/glass-sockets/black-glass-power-socket.jpg",
+      "caption": "שקע ומסגרת זכוכית שחורים — בחירת מנגנון ומידות באישור",
+      "summary": "חלופת גימור שחורה לשקע רגיל במסגרת זכוכית; התאמה ומק״ט יאומתו לפני הצעה סופית.",
+      "useFor": [
+        "glass-sockets"
+      ],
+      "exactCustomerMatchVerified": false
+    }
+  ]
 }
