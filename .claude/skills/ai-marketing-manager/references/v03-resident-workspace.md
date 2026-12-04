@@ -171,14 +171,14 @@ product photographs and integrated specifications. The two-button photograph is
 photograph also exists at `glass-1b.jpg`, but its general service price is not yet
 approved. Do not omit the known two-button photograph or use the GP9 image for it.
 
-Oren explicitly authorized **Arik as well as Oren** to approve and send from this
-portal. Authorized authenticated identities are `oren@i-feel.co.il`,
-`support@i-feel.co.il` and `arik@i-feel.co.il`. Technicians prepare drafts only.
-Each human send applies to the displayed immutable quote and verified resident,
-with copies to Arik. This is not autonomous-send authority for the V03 worker;
-the worker remains draft-only. See `docs/staff-upgrade-quotes.md` for portal
-deployment status requirements and the separate worker-pilot boundary. Never
-claim the route is live until its approved merge/deployment has been verified.
+Technicians record unpriced internal requests under their personal account. Only
+Arik’s named authenticated account may price and send a single branded PDF
+directly to the verified resident. Oren is neither an approver nor recipient.
+The resident's approval is recorded separately from Arik's payment confirmation;
+without confirmed payment, do not proceed with work or accrue technician
+commission. The V03 worker remains draft-only; this is human portal authority
+only. See `docs/staff-upgrade-quotes.md`. Never claim the route is live until its
+approved merge/deployment has been verified.
 
 Owner-approved commercial rates may be installed privately at
 `<runtimeRoot>/config/v03-owner-pricebook.json`. The V03 collector supplies this as

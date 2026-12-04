@@ -15,7 +15,7 @@ function portal_upgrade_catalog(): array
     ];
 }
 
-function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified): array
+function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0): array
 {
     if (!preg_match('/^[0-9]{1,2}$/D', $hours) || (int) $hours > 16) {
         throw new InvalidArgumentException('יש לבחור 0 עד 16 שעות שלמות. חלקי שעה דורשים תמחור נפרד מאושר.');
@@ -23,14 +23,27 @@ function portal_upgrade_calculate(array $quantities, string $hours, string $mode
     if (!in_array($mode, ['standard', 'contract_scenes'], true) || ($mode === 'contract_scenes' && !$contractVerified)) {
         throw new InvalidArgumentException('תעריף הסכם דורש אימות הסכם שירות תקף.');
     }
-    $catalog = portal_upgrade_catalog(); $lines = []; $net = 0;
+    if (!preg_match('/^[0-9]{1,2}$/D', $frameQuantity) || (int) $frameQuantity > 30 || isset($quantities['frame'])
+        || (((int) $frameQuantity > 0) !== ($frameUnit > 0))) {
+        throw new InvalidArgumentException('מסגרת זכוכית נפרדת מחייבת כמות ומחיר יחידה מפורש של אריק.');
+    }
+    if ($discount < 0 || $discount > 100) { throw new InvalidArgumentException('הנחה חייבת להיות בין 0 ל־100 אחוז.'); }
+    $catalog = portal_upgrade_catalog(); $lines = []; $net = 0; $list = 0;
+    if ((int) $frameQuantity > 0) {
+        $catalog['frame'] = ['name' => 'מסגרת זכוכית נפרדת', 'model' => 'דגם וגימור לפי מפרט ההצעה', 'cents' => $frameUnit,
+            'image' => '/assets/glass-sockets/glass-frame-display.jpg', 'description' => 'מסגרת זכוכית המתומחרת בנפרד, ולא מסגרת שכבר כלולה בשקע.',
+            'spec' => 'התאמה לפי תשתית, מנגנון ומספר מודולים.', 'source' => '/glass-socket-products/white-socket/'];
+        $quantities['frame'] = $frameQuantity;
+    }
     foreach ($quantities as $id => $quantity) {
         if (!isset($catalog[$id]) || !is_scalar($quantity) || !preg_match('/^[0-9]{1,2}$/D', (string) $quantity) || (int) $quantity > 30) {
             throw new InvalidArgumentException('פריט או כמות אינם תקינים.');
         }
         if ((int) $quantity === 0) { continue; }
         $item = $catalog[$id]; $item['id'] = $id; $item['quantity'] = (int) $quantity;
-        $item['total_cents'] = $item['cents'] * $item['quantity'];
+        $item['unit_net_cents'] = (int) round($item['cents'] * (100 - $discount) / 100);
+        $item['total_cents'] = $item['unit_net_cents'] * $item['quantity'];
+        $list += $item['cents'] * $item['quantity'];
         $net += $item['total_cents']; $lines[] = $item;
     }
     $h = (int) $hours;
@@ -39,6 +52,7 @@ function portal_upgrade_calculate(array $quantities, string $hours, string $mode
     }
     if ($lines === [] && $h === 0) { throw new InvalidArgumentException('יש לבחור ציוד או שעות עבודה.'); }
     $labor = $h === 0 ? 0 : ($mode === 'contract_scenes' ? $h * 25000 : 59800 + ($h - 1) * 39800);
-    $net += $labor; $vat = (int) round($net * 18 / 100);
-    return ['lines' => $lines, 'hours' => $h, 'mode' => $mode, 'labor_cents' => $labor, 'net_cents' => $net, 'vat_cents' => $vat, 'total_cents' => $net + $vat, 'vat_percent' => 18, 'discount_percent' => 0, 'pricebook_version' => 'oren-2026-12-04'];
+    $laborList = $labor; $labor = (int) round($laborList * (100 - $discount) / 100);
+    $list += $laborList; $net += $labor; $vat = (int) round($net * 18 / 100);
+    return ['lines' => $lines, 'hours' => $h, 'mode' => $mode, 'labor_cents' => $labor, 'net_cents' => $net, 'vat_cents' => $vat, 'total_cents' => $net + $vat, 'vat_percent' => 18, 'labor_list_cents' => $laborList, 'list_cents' => $list, 'discount_percent' => $discount, 'pricebook_version' => 'oren-2026-12-04'];
 }
