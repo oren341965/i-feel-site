@@ -94,6 +94,14 @@ rejects_quote(static function () use ($q, $arik) { portal_upgrade_manage($q['id'
 putenv('IFEEL_UPGRADE_COMMISSION_APPROVED_EFFECTIVE_MONTH=' . portal_upgrade_local_month());
 $paid = portal_upgrade_manage($q['id'], $arik, 'upgrade_payment_confirmed', ['reference' => 'DUMMY-PAID']);
 expect_quote($paid['status'] === 'payment_confirmed' && $paid['commission']['cents'] === 20950, 'Only confirmed paid accrues the product commission; other labor excluded');
+expect_quote($paid['commission']['phase'] === 'pilot' && $paid['commission']['pilot_tracking_only'] === true, 'First effective confirmed month is tracking only');
+expect_quote(portal_upgrade_ledger([$paid], $tech, $paid['payment_month'])['pilot_cents'] === 20950, 'Technician sees pilot-only amount');
+expect_quote(portal_upgrade_ledger([$paid], $arik, $paid['payment_month'], true)['pilot_count'] === 1, 'Named Arik sees pilot aggregate');
+expect_quote(portal_upgrade_ledger([$paid], ['email' => 'other@i-feel.co.il'], $paid['payment_month'], true)['pilot_count'] === 0, 'Other users cannot request team aggregation');
+expect_quote(portal_upgrade_local_month(strtotime('2026-12-31T21:59:59+00:00')) === '2026-12', 'Jerusalem December through 21:59 UTC');
+expect_quote(portal_upgrade_local_month(strtotime('2026-12-31T22:00:00+00:00')) === '2027-01', 'Jerusalem January begins at 22:00 UTC');
+expect_quote(portal_upgrade_month_phase('2026-12', '2027-01') === 'prelaunch', 'Prelaunch does not accrue');
+expect_quote(portal_upgrade_month_phase('2027-01', '2027-01') === 'pilot' && portal_upgrade_month_phase('2027-02', '2027-01') === 'standard', 'Only first configured month is pilot');
 expect_quote($paid === portal_upgrade_manage($q['id'], $arik, 'upgrade_payment_confirmed', ['reference' => 'DUMMY-SECOND']), 'Repeat confirm does not edit or add a commission');
 expect_quote(portal_upgrade_ledger([$approved], $tech, $paid['payment_month'])['cents'] === 0, 'Approval never displayed as earned');
 expect_quote(portal_upgrade_ledger([$paid], $tech, $paid['payment_month'])['items'] === [$q['id'] => 20950], 'Personal monthly ledger includes only earned own item');
@@ -119,6 +127,9 @@ expect_quote($commission['details'][0]['basis_cents'] === 4000 && $commission['d
 expect_quote($commission['details'][1]['basis_cents'] === 16000 && $commission['details'][1]['cents'] === 4000, 'Discounted whole switch: 160 ILS net x 25% = 40 ILS');
 expect_quote($commission['cents'] === 5000, 'Two distinct paid scene lines accrue 50 ILS');
 expect_quote(portal_upgrade_commission($example, '2000-01') === null, 'No commission before configured effective month');
+putenv('IFEEL_UPGRADE_COMMISSION_APPROVED_EFFECTIVE_MONTH=2000-01');
+expect_quote(portal_upgrade_commission($example, $paid['payment_month'])['phase'] === 'standard', 'Later month commission is not marked pilot');
+expect_quote($paid === portal_upgrade_manage($q['id'], $arik, 'upgrade_payment_confirmed', ['reference' => 'DUMMY-RECLASSIFY']), 'Pilot snapshot cannot become regular commission by changing config or re-clicking');
 putenv('IFEEL_UPGRADE_COMMISSION_APPROVED_EFFECTIVE_MONTH');
 expect_quote(portal_upgrade_commission($example, $paid['payment_month']) === null, 'Missing effective month fails closed');
 $discount = portal_upgrade_calculate(['socket1' => 1], '0', 'standard', false, '0', 0, 20);

@@ -46,8 +46,10 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         if ($status !== 'payment_confirmed') {
             echo '<p><strong>אין לבצע את השדרוג לפני שאריק מאשר שהתשלום התקבל.</strong></p>';
         } else {
-            if (!$arik) {
-                echo '<p>העמלה שלי מהשדרוג: ' . (is_array($q['commission'] ?? null)
+            $isPilot = ($q['commission']['pilot_tracking_only'] ?? false) === true;
+            if ($isPilot) { echo '<p><strong>פיילוט · למדידה בלבד, ללא תשלום עמלה.</strong></p>'; }
+            if (!$arik || $isPilot) {
+                echo '<p>' . ($isPilot ? 'עמלה מחושבת למעקב: ' : 'העמלה שלי מהשדרוג: ') . (is_array($q['commission'] ?? null)
                     ? portal_h(portal_upgrade_money($q['commission']['cents'])) : 'לא חושבה (תאריך תחולה טרם הוגדר או הבקשה אינה זכאית)') . '</p>';
             }
         }
@@ -99,18 +101,23 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         $q = portal_json_read($path); if (portal_upgrade_can_view($q, $user)) { $recent[] = $q; }
     }
     usort($recent, static function ($a, $b) { return strcmp($b['created_at'], $a['created_at']); });
-    if (!$arik) {
-        $month = is_string($_GET['month'] ?? null) && preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/D', $_GET['month']) ? $_GET['month'] : portal_upgrade_local_month();
-        $ledger = portal_upgrade_ledger($recent, $user, $month);
-        echo '<h2>העמלות שלי</h2><form method="get"><input type="hidden" name="tab" value="quotes"><label>חודש לדוח<input type="month" name="month" value="' . portal_h($month) . '" required></label><button type="submit" class="button">הצג חודש</button></form>';
-        echo '<p><strong>סכום מאושר לחודש ' . portal_h($month) . ': ' . portal_h(portal_upgrade_money($ledger['cents'])) . '</strong></p>';
-        echo '<p>מוצג מיד אחרי אישור התשלום של אריק. הסכום מופיע בסיכום סוף החודש; הפורטל לא מבצע העברה.</p>';
-        if ($ledger['unconfigured'] > 0) { echo '<p>יש שדרוגים ששולמו אך אינם מחושבים בגלל מועד התחולה. הם אינם כלולים בסכום.</p>'; }
-        if ($ledger['items'] !== []) {
-            echo '<ul>'; foreach ($ledger['items'] as $id => $cents) {
-                echo '<li><a href="' . portal_h(portal_url(['tab' => 'quotes', 'quote' => $id])) . '">שדרוג ' . portal_h(strtoupper(substr($id, 0, 8))) . '</a> · ' . portal_h(portal_upgrade_money($cents)) . '</li>';
-            } echo '</ul>';
-        }
+    $month = is_string($_GET['month'] ?? null) && preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/D', $_GET['month']) ? $_GET['month'] : portal_upgrade_local_month();
+    $phase = portal_upgrade_month_phase($month, portal_upgrade_effective_month());
+    $ledger = portal_upgrade_ledger($recent, $user, $month, $arik);
+    echo '<h2>' . ($arik ? 'סיכום עמלות טכנאים — אריק' : 'העמלות שלי') . '</h2><form method="get"><input type="hidden" name="tab" value="quotes"><label>חודש לדוח<input type="month" name="month" value="' . portal_h($month) . '" required></label><button type="submit" class="button">הצג חודש</button></form>';
+    if ($phase === 'pilot' || $ledger['pilot_count'] > 0) {
+        echo '<p><strong>פיילוט — מדידה בלבד, ללא תשלום עמלה.</strong></p><p>חודש ' . portal_h($month) . ' · ' . (int) $ledger['pilot_count'] . ' שדרוגים ששולמו ונכללו בפיילוט: ' . portal_h(portal_upgrade_money($ledger['pilot_cents'])) . ' למעקב בלבד.</p>';
+    }
+    if ($phase === 'standard' || $ledger['cents'] !== $ledger['pilot_cents']) {
+        echo '<p><strong>סכום מאושר לחודש ' . portal_h($month) . ': ' . portal_h(portal_upgrade_money($ledger['cents'] - $ledger['pilot_cents'])) . '</strong></p>';
+    }
+    echo '<p>הסכום מופיע מיד לאחר אישור התשלום של אריק. הפורטל לא מבצע העברות.</p>';
+    if ($phase === 'unconfigured') { echo '<p>חודש התחולה טרם הוגדר.</p>'; }
+    if ($phase === 'prelaunch' || $ledger['unconfigured'] > 0) { echo '<p>שדרוגים ששולמו לפני תחולת התוכנית או כשלא הוגדר מועד אינם כלולים. אין חישוב למפרע.</p>'; }
+    if (!$arik && $ledger['items'] !== []) {
+        echo '<ul>'; foreach ($ledger['items'] as $id => $cents) {
+            echo '<li><a href="' . portal_h(portal_url(['tab' => 'quotes', 'quote' => $id])) . '">שדרוג ' . portal_h(strtoupper(substr($id, 0, 8))) . '</a> · ' . portal_h(portal_upgrade_money($cents)) . '</li>';
+        } echo '</ul>';
     }
     echo '<h2>' . ($arik ? 'תור שדרוגים לטיפול אריק' : 'הבקשות שלי') . '</h2><ul>';
     foreach (array_slice($recent, 0, 100) as $q) {
