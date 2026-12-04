@@ -64,21 +64,26 @@ const jsonLd = JSON.stringify({
           <p class="text-lg text-brand-700 leading-relaxed mb-5">
             Siemens N 567/22 הוא בקר מיתוג KNX המיועד לניהול מרוכז של עד 16 מעגלי תאורה, שקעים ועומסים מתאימים. כל יציאה ניתנת לתכנות בנפרד וכוללת לחצן הפעלה וחיווי מצב בחזית הבקר, נתון שמקל על ההתקנה, הבדיקות והשירות.
           </p>
-          <a href={dataSheetUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-3 font-bold text-white transition hover:bg-accent-700">
-            פתיחת ה-Datasheet הרשמי של Siemens
-          </a>
+          <a href="#technical-details" class="font-bold underline text-accent-700">למפרט הטכני ולהנחיות ההתקנה</a>
+          
         </div>
       </section>
 
-      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-14" aria-label="נתונים מרכזיים">
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">16</div><div class="mt-2 text-sm font-semibold">יציאות מיתוג</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">10A</div><div class="mt-2 text-sm font-semibold">לעומס התנגדותי</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">8</div><div class="mt-2 text-sm font-semibold">מודולים בלוח</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">8</div><div class="mt-2 text-sm font-semibold">סצנות לכל יציאה</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">230V</div><div class="mt-2 text-sm font-semibold">הזנה לאלקטרוניקה</div></div>
-      </section>
+      
 
       <div class="prose-he max-w-none">
+        <section>
+          <h2>מה היתרון עבור הלקוח?</h2>
+          <div class="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">ריכוז של 16 מעגלים</h3><p class="m-0 text-brand-700">בקר אחד מרכז מספר גדול של מעגלי מיתוג ומפשט את מבנה הלוח.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">בדיקה מהירה מהלוח</h3><p class="m-0 text-brand-700">לחצן וחיווי לכל יציאה מקצרים את זמן ההתקנה ואיתור התקלה.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">תכנות נפרד לכל ערוץ</h3><p class="m-0 text-brand-700">ניתן להתאים זמני פעולה, לוגיקה, משוב וסצנות לכל מעגל.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">פעולה ישירה ללא תקשורת KNX</h3><p class="m-0 text-brand-700">כאשר מתח הרשת קיים, ניתן לבדוק ולהפעיל ערוצים גם ללא תקשורת באוטובוס.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">התנהגות מוגדרת לאחר הפסקת חשמל</h3><p class="m-0 text-brand-700">ניתן לקבוע לכל ערוץ אם יחזור למצב קודם, יפעל או יישאר כבוי.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">פתרון Siemens מקצועי</h3><p class="m-0 text-brand-700">מוצר KNX פעיל ממשפחת GAMMA, המיועד להתקנה בלוחות חשמל מקצועיים.</p></div>
+          </div>
+        </section>
+
         <section>
           <h2>16 יציאות למיתוג תאורה ועומסים</h2>
           <p>
@@ -115,44 +120,11 @@ const jsonLd = JSON.stringify({
           </ul>
         </section>
 
-        <aside class="my-8 rounded-xl border-r-4 border-accent-600 bg-accent-50 p-5 not-prose">
-          <h2 class="text-xl font-extrabold text-brand-900 mb-2">חשוב לדעת: זהו בקר מיתוג</h2>
-          <p class="m-0 text-brand-700 leading-relaxed">
-            Siemens N 567/22 מיועד להפעלה וכיבוי של עומסים. הוא אינו כולל דימר מובנה ואינו מיועד להפעלה ישירה של מנועי תריס. עבור דימור או שליטה בתריסים יש לבחור בקר ייעודי או בקר רב תכליתי מתאים.
-          </p>
-        </aside>
+        
 
-        <section>
-          <h2>נתונים טכניים מרכזיים</h2>
-          <div class="not-prose overflow-hidden rounded-xl border border-brand-100 my-6">
-            <table class="w-full text-right">
-              <tbody class="divide-y divide-brand-100">
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900 w-2/5">דגם</th><td class="p-4">Siemens N 567/22</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מק״ט</th><td class="p-4">5WG1567-1AB22</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מספר יציאות</th><td class="p-4">16 יציאות ממסר</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מתח מיתוג נקוב</th><td class="p-4">AC 230V, 50/60Hz</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">זרם נקוב</th><td class="p-4">עד 10A לעומס התנגדותי</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">הזנת אלקטרוניקה</th><td class="p-4">ספק כוח פנימי AC 230V</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">צריכת זרם מה-KNX</th><td class="p-4">כ-5mA</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">רוחב בלוח</th><td class="p-4">8 מודולים, 144 מ״מ</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">דרגת אטימות</th><td class="p-4">IP20</td></tr>
-                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">טמפרטורת עבודה</th><td class="p-4">מינוס 5 עד פלוס 45 מעלות צלזיוס</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        
 
-        <section>
-          <h2>מה היתרון עבור הלקוח?</h2>
-          <div class="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">ריכוז של 16 מעגלים</h3><p class="m-0 text-brand-700">בקר אחד מרכז מספר גדול של מעגלי מיתוג ומפשט את מבנה הלוח.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">בדיקה מהירה מהלוח</h3><p class="m-0 text-brand-700">לחצן וחיווי לכל יציאה מקצרים את זמן ההתקנה ואיתור התקלה.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">תכנות נפרד לכל ערוץ</h3><p class="m-0 text-brand-700">ניתן להתאים זמני פעולה, לוגיקה, משוב וסצנות לכל מעגל.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">פעולה ישירה ללא תקשורת KNX</h3><p class="m-0 text-brand-700">כאשר מתח הרשת קיים, ניתן לבדוק ולהפעיל ערוצים גם ללא תקשורת באוטובוס.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">התנהגות מוגדרת לאחר הפסקת חשמל</h3><p class="m-0 text-brand-700">ניתן לקבוע לכל ערוץ אם יחזור למצב קודם, יפעל או יישאר כבוי.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">פתרון Siemens מקצועי</h3><p class="m-0 text-brand-700">מוצר KNX פעיל ממשפחת GAMMA, המיועד להתקנה בלוחות חשמל מקצועיים.</p></div>
-          </div>
-        </section>
+        
 
         <section>
           <h2>מתי לבחור בבקר 16 יציאות ומתי בבקר 24 יציאות?</h2>
@@ -173,6 +145,45 @@ const jsonLd = JSON.stringify({
           <a href="/contactus/" class="inline-flex items-center justify-center rounded-lg border border-white/40 px-5 py-3 font-bold text-white hover:bg-white/10">יצירת קשר</a>
         </div>
       </section>
+      <div id="technical-details" class="prose-he max-w-none mt-12 border-t border-brand-100 pt-8">
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-14" aria-label="נתונים מרכזיים">
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">16</div><div class="mt-2 text-sm font-semibold">יציאות מיתוג</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">10A</div><div class="mt-2 text-sm font-semibold">לעומס התנגדותי</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">8</div><div class="mt-2 text-sm font-semibold">מודולים בלוח</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">8</div><div class="mt-2 text-sm font-semibold">סצנות לכל יציאה</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">230V</div><div class="mt-2 text-sm font-semibold">הזנה לאלקטרוניקה</div></div>
+      </section>
+      <section>
+          <h2>נתונים טכניים מרכזיים</h2>
+          <div class="not-prose overflow-hidden rounded-xl border border-brand-100 my-6">
+            <table class="w-full text-right">
+              <tbody class="divide-y divide-brand-100">
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900 w-2/5">דגם</th><td class="p-4">Siemens N 567/22</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מק״ט</th><td class="p-4">5WG1567-1AB22</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מספר יציאות</th><td class="p-4">16 יציאות ממסר</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">מתח מיתוג נקוב</th><td class="p-4">AC 230V, 50/60Hz</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">זרם נקוב</th><td class="p-4">עד 10A לעומס התנגדותי</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">הזנת אלקטרוניקה</th><td class="p-4">ספק כוח פנימי AC 230V</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">צריכת זרם מה-KNX</th><td class="p-4">כ-5mA</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">רוחב בלוח</th><td class="p-4">8 מודולים, 144 מ״מ</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">דרגת אטימות</th><td class="p-4">IP20</td></tr>
+                <tr><th class="bg-brand-50 p-4 font-bold text-brand-900">טמפרטורת עבודה</th><td class="p-4">מינוס 5 עד פלוס 45 מעלות צלזיוס</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      
+      <aside class="my-8 rounded-xl border-r-4 border-accent-600 bg-accent-50 p-5 not-prose">
+          <h2 class="text-xl font-extrabold text-brand-900 mb-2">חשוב לדעת: זהו בקר מיתוג</h2>
+          <p class="m-0 text-brand-700 leading-relaxed">
+            Siemens N 567/22 מיועד להפעלה וכיבוי של עומסים. הוא אינו כולל דימר מובנה ואינו מיועד להפעלה ישירה של מנועי תריס. עבור דימור או שליטה בתריסים יש לבחור בקר ייעודי או בקר רב תכליתי מתאים.
+          </p>
+        </aside>
+      <section class="mt-8 border-t border-brand-100 pt-5"><h3 class="font-bold text-lg mb-3">מסמכי יצרן להרחבה</h3><div class="flex flex-wrap gap-3"><a href={dataSheetUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-3 font-bold text-white transition hover:bg-accent-700">
+            פתיחת ה-Datasheet הרשמי של Siemens
+          </a></div></section>
+      </div>
+
 
       <p class="mt-8 text-sm text-brand-500 leading-relaxed">
         המידע מבוסס על מסמך Siemens לדגם N 567/22, מק״ט 5WG1567-1AB22. נתוני החיבור, העומס וההגנות בפועל נקבעים לפי סוג העומס, זרמי ההתנעה, תכנון המערכת, התקנים החלים והוראות היצרן.

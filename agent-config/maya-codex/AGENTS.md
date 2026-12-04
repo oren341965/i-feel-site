@@ -1,5 +1,18 @@
 # I Feel Maya Codex role
 
+## Shared communication policy — 2026-12-04
+
+Apply [Maya shared communication authority](../../.claude/skills/maya-email-maintenance/references/shared-communication-authority.md) before routing or sending.
+Maya is the shared email/WhatsApp worker for verified agent requests through the
+existing manager route. Every first marketing contact requires Oren's exact
+recipient/channel/content approval; older first-contact exemptions below are
+superseded. Autonomous first contact needs a separate later owner approval.
+Customer follow-up retains its existing bounded authority. Payment reminders
+require verified facts and exact owner approval pending a separately approved
+payment-template scope. This policy does not activate paused channels or schedulers,
+expand technical access, or make unsupported transport routes executable.
+
+
 This workstation is the Maya front-office worker for I Feel Management System. Codex is the local execution surface; the central system remains the manager and source of operational authority.
 
 ## Owned work

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = 'Touchwand InWand: מודול Z-Wave מאחורי מפסק רגיל';
+const description = 'איך מודול Touchwand InWand מוסיף שליטת Z-Wave למפסק רגיל, ומה חשמלאי צריך לבדוק לגבי סוג המפסק, העומס, הקופסה והתאמה לסביבת חדר רחצה.';
+const canonical = 'https://i-feel.co.il/articles/touchwand-inwand-zwave-switch-module/';
+const photo = '/assets/articles/touchwand-inwand-double-module.jpg';
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: canonical,
+  image: new URL(photo, canonical).href,
+  datePublished: '2026-12-03',
+  dateModified: '2026-12-03',
+  inLanguage: 'he-IL',
+  author: { '@type': 'Organization', name: 'I FEEL', url: 'https://i-feel.co.il/' },
+  publisher: { '@type': 'Organization', name: 'I FEEL', url: 'https://i-feel.co.il/' },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-4xl px-4 py-12 text-brand-900 md:px-6" dir="rtl">
+    <nav aria-label="מיקום באתר" class="mb-6 text-sm"><a class="underline" href="/articles/">מאמרים ומדריכים</a> / בית חכם</nav>
+    <h1 class="mb-5 text-3xl font-extrabold md:text-5xl">{title}</h1>
+    <p class="mb-8 text-lg leading-relaxed">במקום להחליף את חזית המפסק, מודול InWand מתאים יכול לקבל ממנו פקודה ולהפעיל את העומס דרך ממסר פנימי. בקר Z-Wave תואם יכול לשלוח פקודה נוספת. כך אפשר לשמור על מראה המפסק ועל ההפעלה המקומית, לאחר בדיקת התאמה של חשמלאי מוסמך.</p>
+
+    <div class="my-8 grid gap-6 sm:grid-cols-2">
+      <figure class="rounded-xl border border-brand-200 p-4">
+        <img src={photo} width="436" height="399" alt="מודול Touchwand InWand כפול בתצלום מתוך דף הנתונים של היצרן" class="mx-auto h-48 w-full object-contain" />
+        <figcaption class="mt-3 text-sm">תמונת המודול הכפול מתוך דף הנתונים של Touchwand.</figcaption>
+      </figure>
+      <figure class="rounded-xl bg-brand-50 p-4">
+        <div class="flex min-h-48 items-center justify-center gap-3" role="img" aria-label="המחשה עקרונית. חזית מפסק רגיל בצד החדר ומודול בתוך הקופסה מאחוריו, ללא חיווט.">
+          <div aria-hidden="true" class="text-center">
+            <div class="mx-auto grid h-20 w-20 place-items-center rounded-xl border-2 border-brand-300 bg-white"><div class="h-12 w-9 rounded-md border-2 border-brand-300 bg-brand-100"></div></div>
+            <span class="mt-2 block text-sm font-bold">חזית מפסק</span>
+          </div>
+          <div aria-hidden="true" class="border-r-2 border-dashed border-brand-400 h-24"></div>
+          <div aria-hidden="true" class="text-center">
+            <div class="mx-auto grid h-20 w-20 place-items-center rounded-xl border-2 border-dashed border-brand-400"><div class="grid h-10 w-12 place-items-center rounded bg-brand-900 text-xs text-white">Z-Wave</div></div>
+            <span class="mt-2 block text-sm font-bold">מודול בקופסה</span>
+          </div>
+        </div>
+        <figcaption class="mt-3 text-sm">המחשה עקרונית בלבד, ללא חיווט וללא קביעה של מיקום התקנה.</figcaption>
+      </figure>
+    </div>
+
+    <h2 class="mb-3 mt-8 text-2xl font-bold">מה בודקים לפני בחירת המודול?</h2>
+    <ul class="list-disc space-y-3 pr-5 leading-relaxed">
+      <li><strong>סוג מפסק.</strong> החשמלאי בודק אם המפסק הוא לחצן רגעי או מפסק בעל מצב קבוע, ואם כניסת הדגם וההגדרות שלו תומכות בסוג זה. בודקים גם תאימות לבקר Z-Wave ולתדר המקומי.</li>
+      <li><strong>סוג העומס.</strong> דף הנתונים של המודול הכפול מציין 5 אמפר לערוץ לעומס התנגדותי. בתאורת LED או בעומס עם מנוע יש לבדוק בנפרד את התאמת הדגם ואת זרם ההתנעה. נתון לעומס התנגדותי לבדו אינו מספיק לבחירה.</li>
+      <li><strong>מקום ותנאי סביבה.</strong> מידות הדגם הכפול הן 42.7 × 42 × 17.2 מ״מ. החשמלאי בודק את המקום הפנוי בפועל, עומק הקופסה, מקום למוליכים ותנאי הסביבה לפי הוראות היצרן.</li>
+    </ul>
+
+    <section class="my-8 rounded-lg border border-brand-200 bg-brand-50 p-5" aria-labelledby="bathroom-placement">
+      <h2 id="bathroom-placement" class="mb-3 text-xl font-bold">האם מפסק מוגן מים מגן גם על המודול?</h2>
+      <p class="leading-relaxed">ההגנה של חזית המפסק אינה קובעת את ההגנה של המודול שמאחוריה. בדף הנתונים שנבדק לא מופיע דירוג IP למודול, ומדריך Touchwand מורה שלא למקם אותו במקום לח. חשמלאי מוסמך צריך לבדוק את המיקום ואת מכלול ההתקנה לפי הוראות היצרן, התקן והדין החלים. אם המיקום אינו מתאים או שהתאמתו אינה מאומתת, אפשר לבחון הצבת המודול במקום יבש ומותר, בתנאי שהתשתית והדגם מתאימים.</p>
+    </section>
+    <p class="leading-relaxed">מקורות: <a class="underline" href="/assets/catalogs/zwave-micro-module.pdf">דף הנתונים של Touchwand</a> · <a class="underline" href="/assets/catalogs/zwave-catalog-2025.pdf#page=19">קטלוג Z-Wave, פרק InWand</a> · <a class="underline" href="https://www.manualslib.com/manual/1911313/Touchwand-Inwand-Tw303100-Series.html?page=4">הוראות הבטיחות של Touchwand</a> · <a class="underline" href="https://www.gov.il/he/pages/regulated_professions">רישוי עבודות חשמל</a>.</p>
+    <p class="mt-4"><a class="font-bold underline" href="/articles/siemens-knx-push-button-interface/">לפתרון המקביל במערכת Siemens KNX</a></p>
+  </article>
+</BaseLayout>
