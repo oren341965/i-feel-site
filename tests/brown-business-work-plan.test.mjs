@@ -50,7 +50,7 @@ test('fresh generated plans do not mutate canonical profile questions or borrow 
 
 test('V03 carries resident offers into assignments without leaking prices across tasks', () => {
   const plan = buildBusinessWorkPlan({ route: 'V03', assignedAt, dueAt });
-  assert.equal(plan.residentOffers.packages.length, 8);
+  assert.equal(plan.residentOffers.packages.length, 11);
   assert.equal(plan.residentOffers.operationalOwner, 'Arik, Service Manager');
   assert.equal(plan.residentOffers.pricingOwner, 'Kharish');
   assert.match(plan.firstAction, /Exclude all KNX products/);
