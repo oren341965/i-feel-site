@@ -52,7 +52,7 @@ Use the current business calendar in Asia/Jerusalem and the existing Brown work 
 | H05 AI visibility | Run the existing GEO sample and choose a verified answer or citation gap to address. Track real AI referrals and match inquiries to CRM from verified referrer, tracking or customer-reported evidence. |
 | V01 Villas | Find a live villa project with a documented smart-home need and route it to the existing private-sales owner for qualification. |
 | V02 New apartments | Find a live apartment project or tenant-changes opportunity and verify the system scope and contact. |
-| V03 Resident upgrades | Developer residents and occupied homes: product-led wireless upgrades and paid scene programming; KNX only by verified exception. Use [resident offer workspace](v03-resident-workspace.md). Existing-customer upgrades are revenue opportunities, not new acquisition. |
+| V03 Resident upgrades | Developer residents and occupied homes: product-led wireless upgrades and paid scene programming; KNX and products requiring new infrastructure are excluded; reuse verified existing infrastructure only. Use [resident offer workspace](v03-resident-workspace.md). Existing-customer upgrades are revenue opportunities, not new acquisition. |
 | V04 Penthouses | Find a specific project and confirm a relevant owner or professional contact and planning stage. |
 | V05 Home cinema and AV | Confirm a new project, room or use case and assign technical discovery through the existing sales route. |
 | V06 Developers and contractors | Verify an active development and identify the relevant commercial or electrical project contact. |
