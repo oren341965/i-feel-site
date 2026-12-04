@@ -2,6 +2,7 @@ import {readFile, stat, mkdir, open, readdir, writeFile} from 'node:fs/promises'
 import {isAbsolute, join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {validateServiceIntake} from './service-upgrade-intake.mjs';
+import {reservePilotSlot,reportPilot} from './v03-pilot.mjs';
 
 const BOARD='3011387201';
 const OWNER='35965333';
@@ -101,15 +102,18 @@ export async function claimServiceRequests(packet,{config,assignmentId}) {
   if(!/^[A-Za-z0-9._-]{4,128}$/.test(assignmentId))fail('ASSIGNMENT_ID_INVALID');
   const directory=join(config.runtimeRoot,'state','v03-service-claims');await mkdir(directory,{recursive:true});
   if(JSON.stringify(packet).length>16000)fail('EVIDENCE_OVER_LIMIT');
-  const requests=[];const duplicates=[];let deferred=0;
+  const requests=[];const duplicates=[];const pilotHeld=[];let deferred=0;
   for(const row of packet.requests){
     if(requests.length>=3){deferred++;continue;}
     const path=join(directory,row.requestKey+'.json');let handle;
+    try{await stat(path);duplicates.push(row.requestKey);continue;}catch(e){if(e.code!=='ENOENT')throw e;}
+    const pilot=await reservePilotSlot({config,row,packet,assignmentId});
+    if(!pilot.allowed){pilotHeld.push({itemId:row.itemId,updateId:row.updateId,reason:pilot.reason});continue;}
     try{handle=await open(path,'wx');}catch(e){if(e.code!=='EEXIST')throw e;duplicates.push(row.requestKey);continue;}
     try{await handle.writeFile(JSON.stringify({requestKey:row.requestKey,itemId:row.itemId,updateId:row.updateId,assignmentId,status:'claimed',claimedAt:new Date().toISOString(),customerSendAuthorized:false}));await handle.sync();}finally{await handle.close();}
     requests.push(row);
   }
-  return {...packet,requests,duplicates,deferred,status:requests.length?'LIVE_REQUESTS_CLAIMED':'NO_UNCLAIMED_SERVICE_INSTRUCTIONS'};
+  return {...packet,requests,duplicates,deferred,pilotHeld,pilot:await reportPilot(config),status:requests.length?'LIVE_REQUESTS_CLAIMED':'NO_UNCLAIMED_SERVICE_INSTRUCTIONS'};
 }
 export async function finalizeServiceClaims({config,assignmentId,receipt}) {
   if(receipt.status!=='succeeded'||!receipt.deliverable?.path)return;
@@ -123,4 +127,5 @@ export async function finalizeServiceClaims({config,assignmentId,receipt}) {
     const bound=artifact.result?.draftMarkdown?.includes(source);
     await writeFile(path,JSON.stringify({...claim,status:bound?'draft_prepared_pending_review':'result_requires_review',deliverable:receipt.deliverable,runId:receipt.result?.runId,customerSendAuthorized:false}));
   }
+  await reportPilot(config);
 }
