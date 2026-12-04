@@ -1,3 +1,4 @@
+import { readServiceIntake } from './service-upgrade-intake.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -36,6 +37,9 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
    while(JSON.stringify(bounded).length>17500&&bounded.searchTerms?.length)bounded.searchTerms.pop();
    if(JSON.stringify(bounded).length>17500)throw new Error('BROWN_ADS_SUMMARY_OVER_LIMIT');
    rows.push(evidence('google-ads-live',bounded,now));
+ }
+ if(assignment.route==='V03'&&!assignment.evidence?.some(row=>row.id==='service-upgrade-intake')) {
+   rows.push(evidence('service-upgrade-intake',await readServiceIntake({config,now}),now,'verified_existing_artifact'));
  }
  const snapshot=config.connections?.monday?.snapshotFile;
  if(snapshot){

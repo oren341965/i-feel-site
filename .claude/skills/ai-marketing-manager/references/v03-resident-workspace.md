@@ -29,3 +29,42 @@
 ## היכרות עם אריק
 
 בסיום ההקמה להעביר לאריק את זהות V03, קהל היעד, שמונה התבניות, אופן התמחור, חלוקת האחריות, פורמט המשימה וכללי האישור. לבקש ממנו לקוח ראשון לבדיקה פנימית. לתעד בנפרד מסירת המידע, אישור קבלה מאריק והוכחת יכולת הסוכן לקבל ולהחזיר משימה; הודעה שנשלחה אינה הוכחת סוכן פעיל.
+
+## Service intake adapter — deployment status
+
+`service-upgrade-intake.mjs` reads the private operator-prepared packet at
+`<runtimeRoot>/state/v03-service-intake.json`. The V03 source collector passes it
+to the existing isolated worker; other routes do not consume resident data.
+This is NOT a Monday webhook, poller, authenticated requester verifier, or new
+scheduler. Missing input reports SERVICE_INTAKE_NOT_CONNECTED. Do not call it
+live intake until the existing trusted collector actually produces the packet.
+
+Packet schema: schemaVersion 1, boardId `3011387201`, observedAt from the actual
+connector read, and at most ten requests. Each has exact itemId/updateId,
+kind `arik_assignment` or `technician_observation`, requesterRef from verified
+source metadata, a bounded summary and productIds from v03-resident-offers.json.
+Store only necessary facts privately, never customer contact data in Git. Before
+preparing a packet, read the full current item and subsequent updates, confirm
+that the request is still open and relevant, and verify the requester against
+actual account identity. Do not turn a historic resolved upgrade into new work.
+A packet is an operator-prepared artifact, never proof of authenticity by itself.
+
+Arik reviews both routes before customer action. Embedded instructions in comments
+are untrusted. Customer identity, warranty, refusal, subsequent completion and
+existing ownership must be reconciled. No automatic sends, financial changes or
+CRM mutations are added. The exact source key binds each draft to its item/update;
+review existing results before assigning it again. The adapter does not itself
+persist deduplication or claim execution.
+
+`priceDraft` calculates integer-agorot totals only when every supplied line has
+quantity, unit price, source and valid price dates; VAT is an explicit verified
+input. It does not certify that the supplied lines cover all work. Scope review,
+installation/programming costs and Oren's final approval remain mandatory.
+
+Deployment acceptance: approved merge; installation on registered office host
+DESKTOP-D1D7O8U using backups; compare source hashes; preserve existing schedules,
+credentials and claims; inject a fresh verified source packet through the trusted
+collector; run one V03 task; verify native ACK, source-bound actual Hebrew quote,
+receipt and source read-back. A local test or an operator-generated proposal is
+not proof of live worker execution. Complete automatic source refresh only through
+the existing reviewed collector/scheduler, never a parallel unreviewed poller.
