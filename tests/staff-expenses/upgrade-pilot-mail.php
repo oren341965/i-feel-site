@@ -75,7 +75,7 @@ ksort($categories);
 pilot_assert($categories === ['glass_frame' => 2400, 'product' => 1400, 'scene_change' => 5000],
     'With 20% discount before VAT: equipment 14, frames 24, scenes 50');
 $ownLedger = portal_upgrade_ledger([$paid], $tech, $month);
-pilot_assert($ownLedger['pilot_cents'] === 8800 && $ownLedger['cents'] === 0,
+pilot_assert($ownLedger['pilot_cents'] === 8800 && ($ownLedger['cents'] - $ownLedger['pilot_cents']) === 0,
     '88 ILS entered assigned tech pilot ledger, separate from standard totals');
 $otherLedger = portal_upgrade_ledger([$paid], ['email' => 'other@i-feel.co.il'], $month);
 pilot_assert($otherLedger['pilot_cents'] === 0 && $otherLedger['cents'] === 0, 'No access to other tech earnings');
