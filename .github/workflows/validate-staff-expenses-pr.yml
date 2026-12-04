@@ -44,7 +44,8 @@ jobs:
 
       - name: Render equipment and scenes PDFs with a private local engine
         run: |
-          runtime="$(mktemp -d)"
+          runtime="$RUNNER_TEMP/ifeel-tech-pdf-runtime"
+          mkdir -p "$runtime"
           output="$RUNNER_TEMP/ifeel-tech-pdf-fixtures"
           mkdir -p "$output"
           composer --working-dir="$runtime" require mpdf/mpdf:8.3.2 --no-plugins --no-scripts --no-interaction --prefer-dist
@@ -55,5 +56,18 @@ jobs:
         with:
           name: v03-synthetic-proposal-pdfs
           path: ${{ runner.temp }}/ifeel-tech-pdf-fixtures/*.pdf
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Preserve the audited private-server PDF runtime
+        run: |
+          cd "$RUNNER_TEMP/ifeel-tech-pdf-runtime"
+          composer check-platform-reqs --no-dev
+          tar -czf "$RUNNER_TEMP/ifeel-tech-pdf-private-runtime.tar.gz" composer.json composer.lock vendor
+      - name: Upload private runtime package for authorized installation
+        uses: actions/upload-artifact@v4
+        with:
+          name: v03-reviewed-private-pdf-runtime
+          path: ${{ runner.temp }}/ifeel-tech-pdf-private-runtime.tar.gz
           if-no-files-found: error
           retention-days: 3

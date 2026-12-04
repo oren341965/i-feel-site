@@ -38,6 +38,9 @@ foreach (['disabled', 'guest', 'tech', 'someone'] as $name) {
 }
 expect_quote(!portal_upgrade_can_send($tech, static function () { throw new RuntimeException('scope missing'); }), 'Teams API outage fails closed');
 $q = ['id' => bin2hex(random_bytes(16)), 'number' => 'V03-TEST', 'created_by' => $tech['email'], 'created_at' => gmdate('c'), 'pricing' => $p, 'scope' => '<script>bad</script>', 'resident' => ['project_id' => 'group', 'item_id' => '123', 'name' => '<Test>', 'email' => 'test@example.invalid', 'apartment' => '1', 'project_title' => 'Test project']];
+portal_upgrade_assert_review($q['resident'], $p, $q['resident']['email'], '317774');
+rejects_quote(static function () use ($q, $p) { portal_upgrade_assert_review($q['resident'], $p, $q['resident']['email'], '317700'); });
+rejects_quote(static function () use ($q, $p) { portal_upgrade_assert_review($q['resident'], $p, 'wrong@example.invalid', '317774'); });
 portal_json_write(portal_upgrade_file($q['id']), $q);
 expect_quote(portal_upgrade_can_view($q, $arik) && portal_upgrade_can_view($q, $tech), 'Manager and author can view');
 expect_quote(!portal_upgrade_can_view($q, ['email' => 'someone@i-feel.co.il']), 'Other employee cannot view');
@@ -78,6 +81,10 @@ expect_quote($result['approved_by'] === $tech['email'], 'Recorded human sender, 
 rejects_quote(static function () use ($q, $tech, $mailer, $loader, $fakePdf, $team) { portal_upgrade_send($q['id'], $tech, $mailer, $loader, $fakePdf, $team); });
 expect_quote(count($sent) === 3 && $rendererCalls === 1, 'Duplicate send blocked after partial failure');
 rejects_quote(static function () use ($tech) { portal_upgrade_recipients('oren@i-feel.co.il', $tech['email']); });
+expect_quote(portal_upgrade_work_type('scene_only', portal_upgrade_calculate([], '1', 'standard', false)) === 'scene_only', 'Scene selector accepts labor only');
+rejects_quote(static function () use ($p) { portal_upgrade_work_type('scene_only', $p); });
+rejects_quote(static function () { portal_upgrade_work_type('ac_ir', portal_upgrade_calculate([], '1', 'standard', false)); });
+rejects_quote(static function () { portal_upgrade_work_type('glass_socket', portal_upgrade_calculate(['sensibo' => 1], '1', 'standard', false)); });
 $local = portal_upgrade_pdf_html($q);
 expect_quote(strpos($local, $root . '/public/shviro-ganei-tikva/assets/sku/glass-2b.jpg') !== false, 'Local exact product photo is part of the PDF HTML');
 expect_quote(strpos($local, 'src="https:') === false, 'PDF renderer does not fetch remote images');
@@ -89,7 +96,11 @@ if ($vendor !== '') {
     $scene = $q;
     $scene['pricing'] = portal_upgrade_calculate([], '2', 'contract_scenes', true);
     $scene['scope'] = 'שינוי תרחישי יציאה ולילה';
-    foreach (['equipment' => $q, 'scenes' => $scene] as $name => $sample) {
+    $equipment = $q;
+    $equipment['scope'] = 'התקנה והגדרת תרחישים בהתאם לבקשת הדייר';
+    foreach (['equipment' => $equipment, 'scenes' => $scene] as $name => $sample) {
+        $sample['resident']['name'] = 'דייר לדוגמה';
+        $sample['resident']['project_title'] = 'פרויקט לדוגמה';
         $actual = portal_upgrade_render_pdf($sample);
         expect_quote(substr($actual, 0, 5) === '%PDF-' && strlen($actual) > 10000, 'Real local PDF ' . $name);
         $output = (string) getenv('IFEEL_UPGRADE_TEST_OUTPUT');
