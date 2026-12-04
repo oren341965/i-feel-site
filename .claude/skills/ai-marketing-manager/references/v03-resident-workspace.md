@@ -162,6 +162,17 @@ execution. Recheck the current source and obtain Oren's exact approval before se
 
 ### Commissioning
 
+Owner-approved commercial rates may be installed privately at
+`<runtimeRoot>/config/v03-owner-pricebook.json`. The V03 collector supplies this as
+`v03-owner-pricebook` evidence before public sources. Required metadata includes
+schemaVersion 1, approvedBy Oren, approvedAt, currency ILS, vatIncluded false,
+customerSendsAllowed false and an items array. Keep actual commercial rates and
+customer material out of the repository. Retain approval dates and provenance;
+never refresh price validity merely by reading the file. Missing/invalid files
+produce PRICEBOOK_UNAVAILABLE. These rates override generic unpriced templates,
+but never authorize a send or substitute for quantities, technical compatibility,
+service-contract eligibility or a technician's labor estimate.
+
 Run the live discovery as a read-only probe before changing enabled. Verify the
 configuration and installed file hashes; use the existing schedule only. Validate
 the full process on the next genuine new instruction. If no genuine task exists,
