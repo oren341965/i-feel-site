@@ -95,8 +95,7 @@ const residentTopics: [string, string, string, [string, string, string, string][
       ]
     ],
     [
-      "https://www.youtube.com/watch?v=I28b9j8MZyg",
-      "/projects/jerusalem-penthouse/"
+      "https://www.youtube.com/watch?v=I28b9j8MZyg"
     ]
   ],
   [
