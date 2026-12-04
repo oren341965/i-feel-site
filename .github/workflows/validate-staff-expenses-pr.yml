@@ -8,6 +8,7 @@ on:
       - 'tests/staff-expenses/**'
       - 'tests/external-installer-portal.test.mjs'
       - '.github/workflows/validate-staff-expenses-pr.yml'
+      - 'tools/staff-upgrade-pdf/**'
 
 permissions:
   contents: read
@@ -48,7 +49,8 @@ jobs:
           mkdir -p "$runtime"
           output="$RUNNER_TEMP/ifeel-tech-pdf-fixtures"
           mkdir -p "$output"
-          composer --working-dir="$runtime" require mpdf/mpdf:8.3.2 --no-plugins --no-scripts --no-interaction --prefer-dist
+          cp tools/staff-upgrade-pdf/composer.json tools/staff-upgrade-pdf/composer.lock "$runtime/"
+          composer --working-dir="$runtime" install --no-dev --no-plugins --no-scripts --no-interaction --prefer-dist
           composer --working-dir="$runtime" audit --no-interaction
           IFEEL_UPGRADE_TEST_VENDOR="$runtime/vendor" IFEEL_UPGRADE_TEST_OUTPUT="$output" php tests/staff-expenses/upgrade-quotes-unit.php
       - name: Preserve synthetic PDF samples for RTL and image review
