@@ -1,0 +1,51 @@
+<?php
+declare(strict_types=1);
+$root = dirname(__DIR__, 2);
+define('EXPENSE_PORTAL_STORAGE_PATH', sys_get_temp_dir() . '/ifeel-upgrade-test-' . bin2hex(random_bytes(8)));
+$_SERVER['HTTP_HOST'] = 'localhost'; $_SERVER['DOCUMENT_ROOT'] = $root . '/public';
+$_SERVER['SCRIPT_NAME'] = '/staff-expenses/index.php';
+require $root . '/public/staff-expenses/_bootstrap.php';
+require $root . '/public/staff-expenses/_email_auth.php';
+require $root . '/public/staff-expenses/_upgrade_quotes.php';
+function expect_quote(bool $value, string $message): void { if (!$value) { throw new RuntimeException($message); } }
+function rejects_quote(callable $fn): void { $thrown = false; try { $fn(); } catch (Throwable $e) { $thrown = true; } expect_quote($thrown, 'Expected rejection'); }
+$oren = ['email' => 'oren@i-feel.co.il']; $arik = ['email' => 'support@i-feel.co.il'];
+$tech = ['email' => 'technician@i-feel.co.il', 'role' => 'admin'];
+$quantities = ['gp9' => 1, 'glass2' => 1, 'socket1' => 1, 'sensibo' => 1];
+$p = portal_upgrade_calculate($quantities, '1', 'standard', false);
+expect_quote($p['total_cents'] === 317774, 'One-hour owner-approved total');
+expect_quote(portal_upgrade_calculate($quantities, '2', 'standard', false)['total_cents'] === 364738, 'Two-hour total');
+expect_quote(portal_upgrade_calculate([], '2', 'contract_scenes', true)['net_cents'] === 50000, 'Contract scene rate');
+rejects_quote(static function () { portal_upgrade_calculate([], '1', 'contract_scenes', false); });
+rejects_quote(static function () use ($quantities) { portal_upgrade_calculate($quantities, '1', 'contract_scenes', true); });
+rejects_quote(static function () { portal_upgrade_calculate(['fake' => 1], '1', 'standard', false); });
+rejects_quote(static function () { portal_upgrade_calculate(['gp9' => -1], '1', 'standard', false); });
+rejects_quote(static function () { portal_upgrade_calculate([], '1.5', 'standard', false); });
+expect_quote(portal_upgrade_can_send($oren) && portal_upgrade_can_send($arik) && portal_upgrade_can_send(['email' => 'arik@i-feel.co.il']), 'Owner and both verified Arik identities');
+expect_quote(!portal_upgrade_can_send($tech) && !portal_upgrade_can_send(['role' => 'admin']), 'No authority from role alone');
+$q = ['id' => bin2hex(random_bytes(16)), 'number' => 'V03-TEST', 'created_by' => $tech['email'], 'created_at' => gmdate('c'), 'pricing' => $p, 'scope' => '<script>bad</script>', 'resident' => ['project_id' => 'group', 'item_id' => '123', 'name' => '<Test>', 'email' => 'test@example.invalid', 'apartment' => '1', 'project_title' => 'Test project']];
+portal_json_write(portal_upgrade_file($q['id']), $q);
+expect_quote(portal_upgrade_can_view($q, $arik) && portal_upgrade_can_view($q, $tech), 'Manager and author can view');
+expect_quote(!portal_upgrade_can_view($q, ['email' => 'someone@i-feel.co.il']), 'Other employee cannot view');
+rejects_quote(static function () use ($q) { portal_upgrade_load($q['id'], ['email' => 'someone@i-feel.co.il']); });
+$html = portal_upgrade_document($q, true);
+expect_quote(strpos($html, 'glass-2b.jpg') !== false && strpos($html, 'https://i-feel.co.il/gp9/') !== false, 'Actual two-button image and absolute email assets');
+expect_quote(strpos($html, '<script>bad') === false && strpos($html, '&lt;script&gt;') !== false, 'Escape customer-facing scope');
+foreach (portal_upgrade_catalog() as $item) { expect_quote(is_file($root . '/public' . $item['image']), 'Image exists'); }
+$sent = [];
+$mailer = static function ($email, $subject, $text, $attachments, $html) use (&$sent): bool { $sent[] = $email; return $email !== 'arik@i-feel.co.il'; };
+$loader = static function ($r) { return $r; };
+rejects_quote(static function () use ($q, $tech, $mailer, $loader) { portal_upgrade_send($q['id'], $tech, $mailer, $loader); });
+expect_quote($sent === [], 'Forbidden sender must never reach mail transport');
+rejects_quote(static function () use ($q, $oren, $mailer) { portal_upgrade_send($q['id'], $oren, $mailer, static function ($r) { $r['email'] = 'changed@example.invalid'; return $r; }); });
+expect_quote($sent === [], 'Changed resident blocks all sends');
+$result = portal_upgrade_send($q['id'], $arik, $mailer, $loader);
+expect_quote($sent === ['test@example.invalid', 'support@i-feel.co.il', 'arik@i-feel.co.il'], 'Exactly client and both Arik recipients');
+expect_quote($result['status'] === 'delivery_review_required' && $result['deliveries']['arik@i-feel.co.il'] === 'failed', 'Per-recipient partial failure visible');
+expect_quote($result['approved_by'] === $arik['email'], 'Recorded human approver');
+rejects_quote(static function () use ($q, $oren, $mailer, $loader) { portal_upgrade_send($q['id'], $oren, $mailer, $loader); });
+expect_quote(count($sent) === 3, 'Duplicate send blocked after partial failure');
+rejects_quote(static function () { portal_upgrade_file('../other'); });
+$_SESSION['portal_csrf'] = 'test-known-token'; $_POST['csrf'] = 'wrong';
+rejects_quote(static function () use ($arik) { portal_upgrade_handle_post($arik); });
+echo "Upgrade quote pricing, images, access, approval, revalidation, duplicate and partial-send checks passed.\n";
