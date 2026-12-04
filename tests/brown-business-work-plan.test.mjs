@@ -53,7 +53,9 @@ test('V03 carries resident offers into assignments without leaking prices across
   assert.equal(plan.residentOffers.packages.length, 8);
   assert.equal(plan.residentOffers.operationalOwner, 'Arik, Service Manager');
   assert.equal(plan.residentOffers.pricingOwner, 'Kharish');
-  assert.match(plan.firstAction, /KNX redesign by default/);
+  assert.match(plan.firstAction, /Exclude all KNX products/);
+  assert.equal(plan.residentOffers.infrastructurePolicy.newInfrastructureAllowed, false);
+  assert.equal(plan.residentOffers.assignmentPolicy.requiredForEveryCustomerQuote, true);
   assert.match(plan.firstAction, /Oren confirmed GP9/);
   const tv = plan.residentOffers.packages.find(p => p.id === 'smart-tv');
   assert.ok(tv.lines.length >= 5);
