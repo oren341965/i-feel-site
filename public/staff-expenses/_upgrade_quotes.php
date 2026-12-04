@@ -176,12 +176,15 @@ function portal_upgrade_handle_post(array $user): void
             $quantities = $_POST['quantity'] ?? [];
             if (!is_array($quantities) || isset($quantities['frame'])) { throw new RuntimeException('בחירת ציוד אינה תקינה.'); }
             if ((int) portal_post('frame_quantity', 2) > 0 && portal_post('frame_confirm', 10) !== 'yes') { throw new RuntimeException('יש לאשר שהמסגרת הנפרדת אינה כלולה בשקע שכבר תומחר.'); }
+            if ((int) ($quantities['alarm_basic'] ?? 0) > 0 && portal_post('alarm_confirm', 10) !== 'yes') {
+                throw new RuntimeException('יש לאשר שתיאור ההצעה מפרט את דגם הרכזת, הרכיבים וההחרגות של האזעקה.');
+            }
             $discount = portal_post('discount', 3);
             if (!preg_match('/^[0-9]{1,3}$/D', $discount)) { throw new RuntimeException('הנחה אינה תקינה.'); }
             $scope = portal_post('scope', 2000);
             if ($scope === '' || portal_post('compatible', 10) !== 'yes') { throw new RuntimeException('נדרשים תיאור להצעה ואימות התאמה.'); }
             portal_upgrade_manage($id, $user, $action, [
-                'pricing' => portal_upgrade_calculate($quantities, portal_post('hours', 2), 'standard', false, portal_post('frame_quantity', 2), portal_upgrade_enter_amount(portal_post('frame_unit', 12)), (int) $discount, portal_post('scene_buttons', 2000), portal_post('scene_switches', 2000)),
+                'pricing' => portal_upgrade_calculate($quantities, portal_post('hours', 2), 'standard', false, portal_post('frame_quantity', 2), portal_upgrade_enter_amount(portal_post('frame_unit', 12)), (int) $discount, portal_post('scene_buttons', 2000), portal_post('scene_switches', 2000), (portal_post('controller_hours', 2) ?: '0'), portal_post('controller_contract_verified', 10) === 'yes'),
                 'scope' => $scope,
                 'baseline' => portal_post('baseline', 400),
             ]);
@@ -234,7 +237,7 @@ function portal_upgrade_document(array $q, bool $email = false): string
       <h2>העבודה המבוקשת והתמחור</h2><p><?= nl2br(portal_h($q['scope'])) ?></p>
       <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr><th>פריט / דגם</th><th>כמות</th><th>מחירון ליחידה</th><th>הנחה</th><th>מחיר יחידה לאחר הנחה</th><th>סכום שורה</th></tr></thead><tbody>
       <?php foreach ($p['lines'] as $line): ?><tr><td><?= portal_h($line['name'] . ' / ' . $line['model']) ?></td><td><?= $line['quantity'] ?></td><td><?= portal_upgrade_money($line['cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents'] ?? $line['cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
-      <?php foreach (($p['scene_lines'] ?? []) as $line): ?><tr><td><?= portal_h(($line['basis'] === 'button' ? 'תכנות לחצן: ' : 'תכנות מפסק שלם: ') . $line['location']) ?></td><td><?= (int) $line['quantity'] ?></td><td><?= portal_upgrade_money($line['unit_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
+      <?php foreach (($p['scene_lines'] ?? []) as $line): ?><tr><td><?= portal_h($line['basis'] === 'controller_hour' ? 'שעת תכנות תרחיש בקונטרולר' . (!empty($line['contract_verified']) ? ' — הסכם שירות' : '') : (($line['basis'] === 'button' ? 'תכנות לחצן: ' : 'תכנות מפסק שלם: ') . $line['location'])) ?></td><td><?= (int) $line['quantity'] ?></td><td><?= portal_upgrade_money($line['unit_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
       <?php if ($p['hours'] > 0 && $p['discount_percent'] > 0): ?><tr><td>עבודה לפי הפירוט (<?= (int) $p['hours'] ?> שעות)</td><td>1</td><td><?= portal_upgrade_money($p['labor_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($p['labor_cents']) ?></td><td><?= portal_upgrade_money($p['labor_cents']) ?></td></tr>
       <?php elseif ($p['hours'] > 0 && $p['mode'] === 'standard'): ?><tr><td>שעת עבודה ראשונה — התקנה ותכנות</td><td>1</td><td>598.00 ₪</td><td>0%</td><td>598.00 ₪</td><td>598.00 ₪</td></tr>
         <?php if ($p['hours'] > 1): ?><tr><td>שעות עבודה נוספות</td><td><?= $p['hours'] - 1 ?></td><td>398.00 ₪</td><td>0%</td><td>398.00 ₪</td><td><?= portal_upgrade_money(($p['hours'] - 1) * 39800) ?></td></tr><?php endif; ?>

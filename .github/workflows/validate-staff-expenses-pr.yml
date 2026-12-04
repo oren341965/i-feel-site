@@ -53,6 +53,44 @@ jobs:
           composer --working-dir="$runtime" install --no-dev --no-plugins --no-scripts --no-interaction --prefer-dist
           composer --working-dir="$runtime" audit --no-interaction
           IFEEL_UPGRADE_TEST_VENDOR="$runtime/vendor" IFEEL_UPGRADE_TEST_OUTPUT="$output" php tests/staff-expenses/upgrade-quotes-unit.php
+      - name: Verify real PDF email reaches an isolated test mailbox
+        run: |
+          set -eu
+          export IFEEL_UPGRADE_TEST_VENDOR="$RUNNER_TEMP/ifeel-tech-pdf-runtime/vendor"
+          IFEEL_UPGRADE_MAIL_FIXTURE="$(mktemp -d "$RUNNER_TEMP/ifeel-mail-pilot.XXXXXX")"
+          export IFEEL_UPGRADE_MAIL_FIXTURE
+          trap 'rm -rf "$IFEEL_UPGRADE_MAIL_FIXTURE"' EXIT
+          cat > "$IFEEL_UPGRADE_MAIL_FIXTURE/capture-sendmail" <<'SH'
+          #!/bin/sh
+          set -euC
+          if [ -f "$IFEEL_UPGRADE_MAIL_FIXTURE/received.eml" ]; then
+            cat > "$IFEEL_UPGRADE_MAIL_FIXTURE/arik-copy.eml"
+          else
+            cat > "$IFEEL_UPGRADE_MAIL_FIXTURE/received.eml"
+          fi
+          SH
+          chmod 700 "$IFEEL_UPGRADE_MAIL_FIXTURE/capture-sendmail"
+          php -d "sendmail_path=$IFEEL_UPGRADE_MAIL_FIXTURE/capture-sendmail" tests/staff-expenses/upgrade-pilot-mail.php
+          python3 - "$IFEEL_UPGRADE_MAIL_FIXTURE" <<'PY'
+          import email, email.policy, hashlib, sys
+          from pathlib import Path
+          box = Path(sys.argv[1])
+          for filename, recipient in [('received.eml', 'resident-pilot@example.invalid'), ('arik-copy.eml', 'arik@i-feel.co.il')]:
+              msg = email.message_from_bytes((box / filename).read_bytes(), policy=email.policy.default)
+              assert msg['to'].addresses[0].addr_spec == recipient
+              assert len(msg['to'].addresses) == 1 and not msg['cc'] and not msg['bcc']
+              assert 'V03-PILOT-FIXTURE' in str(msg['subject'])
+              assert 'V03-PILOT-FIXTURE' in msg.get_body(preferencelist=('plain',)).get_content()
+              attachments = list(msg.iter_attachments())
+              assert len(attachments) == 1
+              part = attachments[0]
+              pdf = part.get_payload(decode=True)
+              assert part.get_content_type() == 'application/pdf' and pdf.startswith(b'%PDF-')
+              assert hashlib.sha256(pdf).hexdigest() == (box / 'expected-sha.txt').read_text().strip()
+          print('Resident and Arik copy each contain the same verified real PDF.')
+          PY
+
+
       - name: Preserve synthetic PDF samples for RTL and image review
         uses: actions/upload-artifact@v4
         with:

@@ -11,6 +11,30 @@ function portal_upgrade_local_month(?int $time = null): string
     return (new DateTimeImmutable('@' . ($time ?? time())))->setTimezone(new DateTimeZone('Asia/Jerusalem'))->format('Y-m');
 }
 
+function portal_upgrade_effective_month(): ?string
+{
+    $setting = (string) getenv('IFEEL_UPGRADE_COMMISSION_APPROVED_EFFECTIVE_MONTH');
+    if ($setting === '') { $setting = (string) (portal_json_read(portal_storage_root() . '/upgrade-pdf/activation.json')['effective_month'] ?? ''); }
+    return preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/D', $setting) ? $setting : null;
+}
+
+function portal_upgrade_month_phase(string $month, ?string $effective): string
+{
+    if ($effective === null || !preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/D', $month)) { return 'unconfigured'; }
+    if ($month < $effective) { return 'prelaunch'; }
+    return $month === $effective ? 'pilot' : 'standard';
+}
+
+function portal_upgrade_commission_rates(): array
+{
+    return ['scene_change' => 25, 'controller_scene' => 20, 'gp9' => 15, 'product' => 10, 'glass_frame' => 15, 'noncommissionable' => 0];
+}
+
+function portal_upgrade_product_category(string $id): string
+{
+    return $id === 'frame' ? 'glass_frame' : ($id === 'gp9' ? 'gp9' : 'product');
+}
+
 function portal_upgrade_commission(array $q, string $month): ?array
 {
     $basis = 'after_discount_ex_vat'; // Owner approved per line after discount, before VAT.
@@ -22,10 +46,9 @@ function portal_upgrade_commission(array $q, string $month): ?array
         $effective = (string) ($activation['effective_month'] ?? '');
     }
     if (($q['created_by'] ?? '') === IFEEL_UPGRADE_ARIK) { return null; }
-    if (!preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/D', $effective) || $month < $effective) {
-        return null;
-    }
-    $rates = ['scene_change' => 25, 'product' => 10, 'glass_frame' => 15, 'noncommissionable' => 0];
+    $phase = portal_upgrade_month_phase($month, $effective);
+    if (!in_array($phase, ['pilot', 'standard'], true)) { return null; }
+    $rates = portal_upgrade_commission_rates();
     $cents = 0; $details = [];
     foreach ($q['commission_lines'] as $row) {
         $category = $row['category']; $amount = $row['cents'];
@@ -33,22 +56,24 @@ function portal_upgrade_commission(array $q, string $month): ?array
         $details[] = ['category' => $category, 'basis_cents' => $amount, 'rate' => $rates[$category], 'cents' => $earned];
         $cents += $earned;
     }
-    return ['basis' => $basis, 'effective_month' => $effective, 'month' => $month, 'cents' => $cents, 'details' => $details];
+    return ['basis' => $basis, 'effective_month' => $effective, 'month' => $month, 'phase' => $phase, 'pilot_tracking_only' => $phase === 'pilot', 'cents' => $cents, 'details' => $details];
 }
 
-function portal_upgrade_ledger(array $quotes, array $user, string $month): array
+function portal_upgrade_ledger(array $quotes, array $user, string $month, bool $includeTeam = false): array
 {
     $email = portal_upgrade_email($user);
-    $total = 0; $items = []; $pending = 0;
+    $teamAllowed = $includeTeam && portal_upgrade_is_arik($user);
+    $total = 0; $pilotTotal = 0; $pilotCount = 0; $items = []; $pending = 0;
     foreach ($quotes as $q) {
-        if ($email === '' || ($q['created_by'] ?? '') !== $email || ($q['status'] ?? '') !== 'payment_confirmed'
+        if ($email === '' || (!$teamAllowed && ($q['created_by'] ?? '') !== $email) || ($q['status'] ?? '') !== 'payment_confirmed'
             || ($q['payment_month'] ?? '') !== $month) { continue; }
         if (!is_array($q['commission'] ?? null)) { $pending++; continue; }
         $amount = (int) $q['commission']['cents'];
         $items[$q['id']] = $amount;
         $total += $amount;
+        if (($q['commission']['pilot_tracking_only'] ?? false) === true) { $pilotTotal += $amount; $pilotCount++; }
     }
-    return ['cents' => $total, 'items' => $items, 'unconfigured' => $pending];
+    return ['cents' => $total, 'items' => $items, 'unconfigured' => $pending, 'pilot_cents' => $pilotTotal, 'pilot_count' => $pilotCount];
 }
 
 function portal_upgrade_reference(string $reference): string
@@ -78,9 +103,9 @@ function portal_upgrade_manage(string $id, array $user, string $action, array $d
             $baseline = $scenes !== [] ? portal_upgrade_reference($data['baseline']) : '';
             $rows = [];
             foreach ($p['lines'] as $line) {
-                $rows[] = ['category' => $line['id'] === 'frame' ? 'glass_frame' : 'product', 'cents' => $line['total_cents']];
+                $rows[] = ['category' => portal_upgrade_product_category($line['id']), 'cents' => $line['total_cents']];
             }
-            foreach ($scenes as $line) { $rows[] = ['category' => 'scene_change', 'cents' => $line['total_cents']]; }
+            foreach ($scenes as $line) { $rows[] = ['category' => $line['basis'] === 'controller_hour' ? 'controller_scene' : 'scene_change', 'cents' => $line['total_cents']]; }
             if ($p['labor_cents'] > 0) { $rows[] = ['category' => 'noncommissionable', 'cents' => $p['labor_cents']]; }
             $q['pricing'] = $p;
             $q['scope'] = $data['scope'];
