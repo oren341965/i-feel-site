@@ -142,6 +142,31 @@ function portal_upgrade_send(string $id, array $user, ?callable $mailer = null, 
     } finally { flock($lock, LOCK_UN); fclose($lock); }
 }
 
+function portal_upgrade_assert_review(array $resident, array $pricing, string $shownEmail, string $shownTotal): void
+{
+    if ($shownEmail !== ($resident['email'] ?? '') || $shownTotal !== (string) ($pricing['total_cents'] ?? '')) {
+        throw new RuntimeException('הנמען או המחיר השתנו. יש להציג תחילה את הפרטים המעודכנים.');
+    }
+}
+
+function portal_upgrade_work_type(string $kind, array $pricing): string
+{
+    if (!in_array($kind, ['general', 'scene_only', 'ac_ir', 'glass_socket'], true)) {
+        throw new InvalidArgumentException('יש לבחור סוג שדרוג תקין.');
+    }
+    $ids = array_column($pricing['lines'], 'id');
+    if ($kind === 'scene_only' && ($ids !== [] || $pricing['hours'] < 1)) {
+        throw new InvalidArgumentException('שינוי תרחישים דורש שעות עבודה ואינו כולל ציוד.');
+    }
+    if ($kind === 'ac_ir' && !in_array('sensibo', $ids, true)) {
+        throw new InvalidArgumentException('נדרש לבחור כמות ליחידת שליטה במזגן.');
+    }
+    if ($kind === 'glass_socket' && array_intersect($ids, ['socket1', 'socket2', 'usb']) === []) {
+        throw new InvalidArgumentException('נדרש לבחור דגם שקע וכמות.');
+    }
+    return $kind;
+}
+
 function portal_upgrade_handle_post(array $user): void
 {
     portal_verify_csrf();
@@ -163,17 +188,15 @@ function portal_upgrade_handle_post(array $user): void
     $quantities = $_POST['quantity'] ?? [];
     if (!is_array($quantities)) { throw new InvalidArgumentException('בחירת הציוד אינה תקינה.'); }
     $pricing = portal_upgrade_calculate($quantities, portal_post('hours', 2), portal_post('labor_mode', 30), portal_post('contract_verified', 10) === 'yes');
+    $workType = portal_upgrade_work_type(portal_post('work_type', 20), $pricing);
     $scope = portal_post('scope', 2000);
     if ($scope === '') { throw new InvalidArgumentException('יש לציין את הנחיית אריק או הטכנאי והעבודה המבוקשת.'); }
     $id = bin2hex(random_bytes(16));
-    $q = ['id' => $id, 'number' => 'V03-' . date('Ymd') . '-' . strtoupper(substr($id, 0, 8)), 'created_at' => gmdate('c'), 'created_by' => portal_upgrade_email($user), 'resident' => $resident, 'pricing' => $pricing, 'scope' => $scope, 'status' => 'awaiting_manager_approval', 'compatible_confirmed' => true];
+    $q = ['id' => $id, 'number' => 'V03-' . date('Ymd') . '-' . strtoupper(substr($id, 0, 8)), 'created_at' => gmdate('c'), 'created_by' => portal_upgrade_email($user), 'resident' => $resident, 'pricing' => $pricing, 'work_type' => $workType, 'scope' => $scope, 'status' => 'awaiting_manager_approval', 'compatible_confirmed' => true];
     $sendNow = portal_post('intent', 20) === 'send';
     if ($sendNow) {
         if (!portal_upgrade_can_send($user)) { throw new RuntimeException('אין הרשאת שליחה פעילה.'); }
-        if (portal_post('reviewed_email', 254) !== $resident['email']
-            || portal_post('reviewed_total', 24) !== (string) $pricing['total_cents']) {
-            throw new RuntimeException('הנמען או המחיר השתנו. יש להציג תחילה את הפרטים המעודכנים.');
-        }
+        portal_upgrade_assert_review($resident, $pricing, portal_post('reviewed_email', 254), portal_post('reviewed_total', 24));
     }
     portal_json_write(portal_upgrade_file($id), $q); unset($_SESSION['upgrade_submission']);
     portal_audit('upgrade_quote_created', ['quote_id' => $id]);
@@ -201,7 +224,7 @@ function portal_upgrade_document(array $q, bool $email = false): string
       <p>מחירון <?= portal_upgrade_money($p['net_cents']) ?> לפני מע״מ · הנחה 0% · חיסכון 0.00 ₪</p>
       <h2>תוכן העניינים</h2><ol><li>אודות I FEEL</li><li>הציוד הנבחר ותיאור המוצרים</li><li>העבודה המבוקשת והתמחור</li><li>סיכום מסחרי ותנאים</li><li>מפרטי המוצרים</li></ol>
       <h2>אודות I FEEL</h2><p>I FEEL מתמחה בתכנון, התקנה ותחזוקה של מערכות בית חכם ובקרת מבנה. הצעה זו מיועדת לדיירי יזמים ולבתים קיימים, לשיפור השליטה בתאורה, במיזוג ובתרחישי הבית באמצעות תשתית מתאימה קיימת.</p>
-      <h2>הציוד הנבחר</h2>
+      <?php if ($p['lines'] !== []): ?><h2>הציוד הנבחר</h2><?php endif; ?>
       <?php foreach ($p['lines'] as $line): ?>
         <section><h3><?= portal_h($line['name']) ?></h3><img src="<?= portal_h($asset($line['image'])) ?>" alt="<?= portal_h($line['name']) ?>" width="220" style="max-width:100%;height:auto"><p><?= portal_h($line['description']) ?></p><p><?= portal_h($line['model']) ?> · כמות <?= $line['quantity'] ?> · לאחר הנחה: <?= portal_upgrade_money($line['total_cents']) ?> לפני מע״מ</p></section>
       <?php endforeach; ?>
@@ -217,7 +240,7 @@ function portal_upgrade_document(array $q, bool $email = false): string
       <p>אחריות: שנה. אספקה ועבודה בתיאום ובכפוף לאישור הזמנה. ההצעה כוללת רק את הציוד ואת שעות העבודה המפורטים; כל תוספת דורשת אישור נפרד. דגמים וגימורים סופיים ייקבעו בהזמנה לפי ההתאמה הטכנית. עבודות חשמל יבוצעו בידי בעל רישיון מתאים.</p>
       <p>השדרוג מבוסס על תשתית קיימת מתאימה; אינו כולל KNX, חציבה, השחלות, שינוי לוח או תשתית חדשה. תמונות המוצרים להמחשה של הדגמים או הגימורים המתוארים.</p>
       <p><a href="https://i-feel.co.il/general-terms/">תנאים כלליים — מסלול Z-Wave</a></p>
-      <h2>מפרטי המוצרים</h2><?php foreach ($p['lines'] as $line): ?><h3><?= portal_h($line['name']) ?></h3><p><?= portal_h($line['spec']) ?> <a href="<?= portal_h(substr($line['source'], 0, 1) === '/' ? 'https://i-feel.co.il' . $line['source'] : $line['source']) ?>">מידע נוסף</a></p><?php endforeach; ?>
+      <?php if ($p['lines'] !== []): ?><h2>מפרטי המוצרים</h2><?php endif; ?><?php foreach ($p['lines'] as $line): ?><h3><?= portal_h($line['name']) ?></h3><p><?= portal_h($line['spec']) ?> <a href="<?= portal_h(substr($line['source'], 0, 1) === '/' ? 'https://i-feel.co.il' . $line['source'] : $line['source']) ?>">מידע נוסף</a></p><?php endforeach; ?>
       <p><strong>לאישור:</strong> שלחו אישור ל־<a href="mailto:arik@i-feel.co.il">arik@i-feel.co.il</a> וציינו את מספר ההצעה <?= portal_h($q['number']) ?>. אין לבצע עבודה או חיוב על סמך שליחת ההצעה בלבד.</p>
       <p>I FEEL · 03-508-9553 · i-feel.co.il</p>
     </article>
@@ -272,7 +295,9 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
       <h2>2. בחירת ציוד</h2><p>מחירי ציוד לפני מע״מ. התקנה ותכנות בשורות עבודה נפרדות.</p><div class="upgrade-grid">
       <?php foreach (portal_upgrade_catalog() as $id => $item): ?><label class="upgrade-card"><img src="<?= portal_h($item['image']) ?>" alt="<?= portal_h($item['name']) ?>" width="150" height="150"><strong><?= portal_h($item['name']) ?></strong><span><?= portal_upgrade_money($item['cents']) ?> לפני מע״מ</span><span><?= portal_h($item['description']) ?></span><span>כמות</span><input type="number" data-unit-cents="<?= (int) $item['cents'] ?>" name="quantity[<?= portal_h($id) ?>]" min="0" max="30" step="1" value="0" required></label><?php endforeach; ?></div>
       <p>מפסק בודד, החלפת קונטרולר, מסלול שירות חודשי ומוצרים נוספים יתווספו לבחירה לאחר אישור דגם ומחיר. אין שימוש במחירוני פרויקטים אחרים.</p>
-      <h2>3. הנחיות ושעות עבודה</h2><label>העבודה המבוקשת ללקוח<textarea name="scope" maxlength="2000" required placeholder="למשל: החלפת מפסק GP9 בסלון והגדרת תרחישי יציאה ולילה לפי הנחיית אריק"></textarea></label>
+      <h2>3. הנחיות ושעות עבודה</h2>
+      <label>סוג השדרוג<select name="work_type" required><option value="">בחרו שדרוג</option><option value="scene_only">שינוי תרחישים</option><option value="ac_ir">שליטה במזגן</option><option value="glass_socket">שקע זכוכית</option><option value="general">אחר / כמה שדרוגים</option></select></label>
+      <label>העבודה המבוקשת ללקוח<textarea name="scope" maxlength="2000" required placeholder="למשל: החלפת מפסק GP9 בסלון והגדרת תרחישי יציאה ולילה לפי הנחיית אריק"></textarea></label>
       <label>שעות עבודה<input type="number" name="hours" min="0" max="16" step="1" value="1" required></label>
       <label>תעריף<select name="labor_mode"><option value="standard">598 ₪ לשעה ראשונה, 398 ₪ לכל שעה נוספת</option><option value="contract_scenes">תרחישים בלבד בהסכם שירות — 250 ₪ לשעה</option></select></label>
       <label><input type="checkbox" name="contract_verified" value="yes"> בדקתי שקיים הסכם שירות תקף (נדרש לתעריף הסכם)</label>
