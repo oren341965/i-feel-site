@@ -67,18 +67,16 @@ function portal_upgrade_manage(string $id, array $user, string $action, array $d
         if ($action === 'upgrade_price') {
             if (!in_array($status, ['internal_request', 'priced_for_review'], true)) { throw new RuntimeException('לא ניתן לשנות הצעה לאחר ניסיון שליחה.'); }
             $p = $data['pricing'];
-            $scene = $data['scene_cents'];
-            $baseline = $scene > 0 ? portal_upgrade_reference($data['baseline']) : '';
-            if ($scene < 0 || $scene > $p['labor_cents']) { throw new RuntimeException('סכום שינוי התרחיש חייב להיות חלק משורות העבודה, ולא תוספת כפולה.'); }
+            $scenes = $p['scene_lines'] ?? [];
+            $baseline = $scenes !== [] ? portal_upgrade_reference($data['baseline']) : '';
             $rows = [];
             foreach ($p['lines'] as $line) {
                 $rows[] = ['category' => $line['id'] === 'frame' ? 'glass_frame' : 'product', 'cents' => $line['total_cents']];
             }
-            if ($scene > 0) { $rows[] = ['category' => 'scene_change', 'cents' => $scene]; }
-            if ($p['labor_cents'] > $scene) { $rows[] = ['category' => 'noncommissionable', 'cents' => $p['labor_cents'] - $scene]; }
+            foreach ($scenes as $line) { $rows[] = ['category' => 'scene_change', 'cents' => $line['total_cents']]; }
+            if ($p['labor_cents'] > 0) { $rows[] = ['category' => 'noncommissionable', 'cents' => $p['labor_cents']]; }
             $q['pricing'] = $p;
             $q['scope'] = $data['scope'];
-            $q['scene_cents'] = $scene;
             $q['baseline_reference'] = $baseline;
             $q['commission_lines'] = $rows;
             $q['pricing_by'] = $address;
