@@ -1,4 +1,5 @@
 import { readServiceIntake } from './service-upgrade-intake.mjs';
+import {collectMondayServiceIntake,claimServiceRequests} from './monday-service-intake.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -26,6 +27,12 @@ export async function readPublicPage(path,{fetchImpl=fetch}={}) {
 export async function collectRouteEvidence({assignment,configPath,now=new Date(),fetchImpl=fetch,adsCollector=collectGoogleAdsReadOnly}) {
  const role=roleFor(assignment.route);const rows=[];
  const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/u,''));
+ if(assignment.route==='V03'&&!assignment.evidence?.some(row=>row.id==='service-upgrade-intake')) {
+   if(config.v03ServiceIntake?.enabled===true){
+     const live=await collectMondayServiceIntake({config,now,fetchImpl});
+     rows.push(evidence('service-upgrade-intake',await claimServiceRequests(live,{config,assignmentId:assignment.id}),now));
+   }else rows.push(evidence('service-upgrade-intake',await readServiceIntake({config,now}),now,'verified_existing_artifact'));
+ }
  for(let i=0;i<role.paths.length;i++){
    try {rows.push(evidence('public-source-'+(i+1),await readPublicPage(role.paths[i],{fetchImpl}),now));}
    catch {rows.push(evidence('public-source-'+(i+1),{url:'https://i-feel.co.il'+role.paths[i],status:'READ_FAILED',content:null},now));}
@@ -38,9 +45,7 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
    if(JSON.stringify(bounded).length>17500)throw new Error('BROWN_ADS_SUMMARY_OVER_LIMIT');
    rows.push(evidence('google-ads-live',bounded,now));
  }
- if(assignment.route==='V03'&&!assignment.evidence?.some(row=>row.id==='service-upgrade-intake')) {
-   rows.push(evidence('service-upgrade-intake',await readServiceIntake({config,now}),now,'verified_existing_artifact'));
- }
+
  const snapshot=config.connections?.monday?.snapshotFile;
  if(snapshot){
    try{
