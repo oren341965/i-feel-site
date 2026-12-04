@@ -47,3 +47,18 @@ test('fresh generated plans do not mutate canonical profile questions or borrow 
   assert.match(assignmentBusinessContract(tomorrow), /2026-12-03T15:00:00.000Z/);
   assert.doesNotMatch(assignmentBusinessContract(tomorrow), /2026-12-02/);
 });
+
+test('V03 carries resident offers into assignments without leaking prices across tasks', () => {
+  const plan = buildBusinessWorkPlan({ route: 'V03', assignedAt, dueAt });
+  assert.equal(plan.residentOffers.packages.length, 8);
+  assert.equal(plan.residentOffers.operationalOwner, 'Arik, Service Manager');
+  assert.equal(plan.residentOffers.pricingOwner, 'Kharish');
+  assert.match(plan.firstAction, /KNX redesign by default/);
+  assert.match(plan.firstAction, /Oren confirmed GP9/);
+  const tv = plan.residentOffers.packages.find(p => p.id === 'smart-tv');
+  assert.ok(tv.lines.length >= 5);
+  assert.ok(tv.lines.every(l => l.saleUnitPrice === null));
+  tv.lines[0].saleUnitPrice = 1234;
+  assert.equal(buildBusinessWorkPlan({ route: 'V03', assignedAt, dueAt }).residentOffers.packages.find(p => p.id === 'smart-tv').lines[0].saleUnitPrice, null);
+  assert.equal(buildBusinessWorkPlan({ route: 'V01', assignedAt, dueAt }).residentOffers, undefined);
+});

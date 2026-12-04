@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+
+const residentOffers = JSON.parse(readFileSync(new URL('../references/v03-resident-offers.json', import.meta.url), 'utf8'));
+
 import { roleFor } from './worker-roster.mjs';
 
 // Instructions for the existing workers, not a second dispatcher or lead store.
@@ -44,10 +48,11 @@ const PROFILES = {
     buyerQuestions: ['Which project and apartment stage are evidenced?', 'What is the tenant-change/electrical freeze date?', 'Which choices belong to the buyer, developer and electrical contractor?'],
   },
   V03: {
-    channel: 'Existing-home retrofit consultation through the existing retrofit page',
-    action: 'Prepare a retrofit suitability offer with the minimum non-destructive inspection information needed before recommending equipment.',
-    deliverable: 'Exact offer and CTA, electrical-box/wiring suitability questions and a clear fit/no-fit handoff checklist; keep the intercom pilot separate.',
-    buyerQuestions: ['Is this a new prospect or an existing customer/service request?', 'What wiring, neutral conductors, box depth and network constraints are evidenced?', 'Which current household need and installation limitations were actually stated?'],
+    channel: 'Developer residents and occupied-home product upgrades; wireless-first, KNX by exception only',
+    action: 'Build a Hebrew product-led offer pack from residentOffers: paid scene reprogramming, Z-Wave additions, ordinary and smart glass sockets, wireless alarm, smart TVs, wireless speakers and Wi-Fi equipment. Oren confirmed GP9; verify its installed variant. Use existing infrastructure and catalog products; no KNX redesign by default.',
+    deliverable: 'Eight itemized quote drafts with exact SKU/quantity, compatibility, equipment, installation, programming, visit/delivery, recurring fees, warranty and validity. Separate supplier cost from sale price. Unknown prices remain null and PRICE_APPROVAL_REQUIRED, never zero or fabricated. Source-approved prices and commercial approval are required before a quote is ready to send. Preserve the separate intercom pilot.',
+    buyerQuestions: ['Which developer/project, handover stage, base specification and warranty apply?', 'Is this an existing-customer paid upgrade, service/warranty issue or genuinely new prospect?', 'What exact switch/controller models, scenes, electrical boxes and network are installed?', 'Which product, quantity, room, budget and installation constraint does the resident request?'],
+    approvalOwner: 'Arik directs daily resident/service assignments; Brown owns marketing; Kharish verifies commercial scope; technical owner verifies fit; Oren approves prices and first contact through Maya',
   },
   V04: {
     channel: 'Penthouse consultation using the verified Jerusalem case',
@@ -120,6 +125,7 @@ export function buildBusinessWorkPlan({ route, assignedAt, dueAt }) {
     firstAction: profile.action,
     deliverable: profile.deliverable,
     buyerQuestions: [...profile.buyerQuestions],
+    ...(role.route === 'V03' ? { residentOffers: structuredClone(residentOffers) } : {}),
     approvalOwner: profile.approvalOwner ?? 'Brown prepares; the existing CRM owner retains the customer; Oren approves protected external actions',
     evidencePolicy: 'Use only supplied evidence IDs. I Feel product/case pages prove capabilities, not a new prospect, contact, active project or interest. Public prospect signals, if supplied, remain RESEARCH_CANDIDATE until verified. Missing individual evidence means no verified candidate, not an invented example.',
     acceptance: [
