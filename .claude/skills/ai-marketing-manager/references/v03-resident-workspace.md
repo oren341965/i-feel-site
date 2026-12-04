@@ -35,9 +35,9 @@
 `service-upgrade-intake.mjs` reads the private operator-prepared packet at
 `<runtimeRoot>/state/v03-service-intake.json`. The V03 source collector passes it
 to the existing isolated worker; other routes do not consume resident data.
-This is NOT a Monday webhook, poller, authenticated requester verifier, or new
-scheduler. Missing input reports SERVICE_INTAKE_NOT_CONNECTED. Do not call it
-live intake until the existing trusted collector actually produces the packet.
+This is the fallback for operator-prepared evidence. The optional live collector
+below replaces this fallback when enabled. Missing input reports
+SERVICE_INTAKE_NOT_CONNECTED. Never claim live intake from this file alone.
 
 Packet schema: schemaVersion 1, boardId `3011387201`, observedAt from the actual
 connector read, and at most ten requests. Each has exact itemId/updateId,
@@ -87,3 +87,83 @@ the existing reviewed collector/scheduler, never a parallel unreviewed poller.
 שליטת IR כגון Sensibo מתומחרת בנפרד כפריט, התקנה, תכנות ואינטגרציה, וקונטרולר נוסף רק אם הוכח שנדרש. אין לחייב פעמיים על בקר שכלול בפריט. בהחלפת קונטרולר מפרידים חומרה, גיבוי, העברת הגדרות ותכנות, מסירה, רישוי ומנוי. כל פתרון חייב לעבוד בתשתית קיימת וללא KNX.
 
 במנוי I Feel מפרטים ענן, תמיכה וקריאות שירות, מחיר חודשי, מכסות, שעות וזמני מענה, ביקורים כלולים, השתתפות עצמית, חלפים, התחייבות וביטול. חיוב חד פעמי, חיוב חודשי ותשלום מותנה לקריאה מוצגים בנפרד. אין להסיק מהיות לקוחות אחרים מנויים תנאים או מחיר ללקוח הנוכחי. יש לבדוק הסכם קיים. מנוי יצרן כגון Sensibo נפרד ממנוי I Feel. אין הפעלת מנוי, רישום אמצעי תשלום או חיוב במסגרת הכנת הצעה.
+
+## Automatic Monday intake through the existing office cycle
+
+`monday-service-intake.mjs` is an opt-in, read-only collector called by V03's
+existing source collection, ahead of public product evidence. It adds no scheduler,
+webhook, send tool or Monday mutation. The existing morning cycle and its workday
+gates determine frequency; this is not instant processing. The office session,
+existing Codex login and the registered worker must be available.
+
+Activation configuration (private runtime config, never a secret in Git):
+
+```json
+{
+  "v03ServiceIntake": {
+    "enabled": false,
+    "boardId": "3011387201",
+    "ownerUserId": "35965333",
+    "mode": "draft_only",
+    "customerSendsAllowed": false,
+    "since": "<activation time in ISO UTC>"
+  }
+}
+```
+
+Reuse only the existing reviewed read-only Monday bridge credential path and API
+version. The application must authorize `updates:read` in addition to existing
+board/item reads. If Monday denies a field, stop and fix the application's scope
+through its authorized owner; do not extract another token or switch credentials.
+A missing scope must never be reported as an empty queue. Keep this feature disabled
+until a live read verifies discovery and detail queries. Credential changes and
+merge require Oren's explicit authorization; no key is requested in chat.
+
+### Instruction format for Arik and technicians
+
+Create a NEW top-level update on the open service item, for example:
+
+> V03: להכין הצעה להחלפת שני מפסקים בחדרים, על בסיס התשתית הקיימת. דגם/צבע: ... תכנות נדרש: ... תמונות: ...
+
+Other supported topics include GP9 scenes, glass sockets, IR/Sensibo, controller
+replacement and monthly service. Arik uses the verified support account. A
+technician must post from their I Feel Monday account and be individually assigned
+in the item's technician people column. Dropdown names, automated mail copies and
+technician notes alone do not authenticate a new instruction. The notes are read
+only as bounded technical context for an authenticated instruction. No new customer
+contact details are collected for draft preparation.
+
+Instructions must start with `V03:`. A normal fault note is not an instruction.
+Replies are not new tasks. For correction, clarification or reissue, create a new
+V03 top-level instruction; editing an already claimed update does not resubmit it.
+`V03: עצור ...` cancels preparation. Any newer human update or reply holds the older
+instruction for review. Closed, cancelled, completed-but-unpaid, PDF and unknown
+statuses do not become fresh proposals automatically. KNX/infrastructure requests
+are held. Out-of-scope, ambiguous and oversized requests remain explicit blockers.
+
+Discovery reads paged board updates since activation. Every candidate is re-read
+with current item status, assigned technicians and subsequent updates/replies.
+Incomplete pagination, source drift, unknown requester and API failures fail closed.
+At most three unclaimed requests enter one worker execution. More than ten eligible
+requests or excessive discovery volume requires queue review rather than truncation.
+No previously approved price or service entitlement is inferred from a request.
+
+### Duplicate prevention and receipts
+
+Exclusive per-source claim files in `<runtimeRoot>/state/v03-service-claims/` bind
+item/update IDs to the worker assignment before inference. The same source is not
+prepared again on the next day. Failures retain their claim for reconciliation;
+never delete claims to force another attempt. Each actual draft must include its
+exact Monday source URL. A successful authenticated worker receipt plus the matching
+artifact digest updates the claim to draft_prepared_pending_review; a missing source
+link is result_requires_review. Both remain customerSendAuthorized=false. Local
+claims do not prove a later scheduler wake, and manual acceptance is not unattended
+execution. Recheck the current source and obtain Oren's exact approval before send.
+
+### Commissioning
+
+Run the live discovery as a read-only probe before changing enabled. Verify the
+configuration and installed file hashes; use the existing schedule only. Validate
+the full process on the next genuine new instruction. If no genuine task exists,
+report live read health and synthetic test results separately; do not insert fake
+requests into a customer's record or reopen a resolved case merely for acceptance.
