@@ -35,8 +35,16 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
     portal_render_flash($flash);
     if (!portal_upgrade_actor_allowed($user)) { throw new RuntimeException('נדרשת כניסה של טכנאי מצוות המתקינים או של אריק.'); }
     $arik = portal_upgrade_is_arik($user);
+    if ($arik && getenv('IFEEL_UPGRADE_PDF_SEND_ENABLED') !== '0') {
+        try { portal_upgrade_install_runtime(); }
+        catch (Throwable $error) { echo '<p role="alert">מנוע ההצעות אינו מוכן. השליחה חסומה עד להשלמת התקנתו.</p>'; }
+    }
     $quoteId = is_string($_GET['quote'] ?? null) ? $_GET['quote'] : '';
     echo '<h1>שדרוגים בבית הלקוח</h1>';
+    if ($arik && $quoteId === '' && portal_upgrade_can_send($user)) {
+        echo '<form method="post">'; portal_upgrade_form_fields('upgrade_self_test');
+        echo '<button class="button" type="submit">שלח הצעת בדיקה לעצמי בלבד</button></form>';
+    }
     if ($quoteId !== '') {
         $q = portal_upgrade_load($quoteId, $user);
         echo '<p><a href="' . portal_h(portal_url(['tab' => 'quotes'])) . '">חזרה לבקשות</a></p>';
@@ -57,11 +65,12 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         if (!$arik) { return; }
         echo '<p>טכנאי: ' . portal_h($q['created_by']) . ' · דוא״ל הדייר ממאנדיי: ' . portal_h($q['resident']['email'] ?: 'חסר') . '</p>';
         if (isset($q['pricing'])) { echo portal_upgrade_document($q); }
-        if ($status === 'priced_for_review' && portal_upgrade_can_send($user)) { portal_upgrade_manager_form('upgrade_send', $q, 'שלח PDF אחד לדייר לאישור'); }
+        if ($status === 'priced_for_review' && portal_upgrade_can_send($user)) { portal_upgrade_manager_form('upgrade_send', $q, 'שלח הצעה לדייר ועותק לאריק'); }
         if ($status === 'priced_for_review' && !portal_upgrade_can_send($user)) { echo '<p>שליחה חיצונית עדיין כבויה.</p>'; }
         if (isset($q['send_started_at'])) {
             $labels = ['pending' => 'ממתין', 'attempting' => 'ניסיון שליחה — דורש בירור', 'accepted_by_transport' => 'הועבר למערכת הדואר (לא אישור מסירה)', 'failed' => 'נכשל', 'unknown' => 'תוצאה אינה ידועה — דורש בירור'];
             echo '<p>שליחה: ' . portal_h($labels[$q['deliveries'][$q['resident']['email']] ?? ''] ?? 'לא נקבע') . '</p>';
+            echo '<p>עותק לאריק: ' . portal_h($labels[$q['deliveries'][IFEEL_UPGRADE_ARIK] ?? ''] ?? 'לא נקבע') . '</p>';
         }
         if (in_array($status, ['submitted_to_mail', 'delivery_review_required'], true) && ($q['deliveries'][$q['resident']['email']] ?? '') === 'accepted_by_transport') {
             portal_upgrade_manager_form('upgrade_customer_approved', $q, 'תעד אישור דייר להצעה');
@@ -78,7 +87,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         <form method="post" class="upgrade-builder">
           <?php portal_upgrade_form_fields('upgrade_price'); ?><input type="hidden" name="quote_id" value="<?= portal_h($q['id']) ?>">
           <h2>תמחור פנימי — אריק בלבד</h2>
-          <?php foreach (portal_upgrade_catalog() as $id => $item): ?><label><?= portal_h($item['name']) ?> · <?= portal_upgrade_money($item['cents']) ?> לפני מע״מ <input type="number" name="quantity[<?= portal_h($id) ?>]" min="0" max="30" step="1" value="<?= (int) ($selected[$id]['quantity'] ?? 0) ?>" required></label><?php endforeach; ?>
+          <div class="upgrade-grid"><?php foreach (portal_upgrade_catalog() as $id => $item): ?><label class="upgrade-card"><img src="<?= portal_h($item['image']) ?>" alt="<?= portal_h($item['name']) ?>" width="150" height="150"><?= portal_h($item['name']) ?> · <?= portal_upgrade_money($item['cents']) ?> לפני מע״מ <input type="number" name="quantity[<?= portal_h($id) ?>]" min="0" max="30" step="1" value="<?= (int) ($selected[$id]['quantity'] ?? 0) ?>" required></label><?php endforeach; ?></div>
           <label>מסגרות נפרדות בלבד<input type="number" name="frame_quantity" min="0" max="30" step="1" value="<?= (int) ($selected['frame']['quantity'] ?? 0) ?>" required></label>
           <label>מחיר למסגרת נפרדת בש״ח, לפני מע״מ<input name="frame_unit" inputmode="decimal" value="<?= isset($selected['frame']) ? portal_h(number_format($selected['frame']['cents'] / 100, 2, '.', '')) : '' ?>"></label>
           <label><input type="checkbox" name="frame_confirm" value="yes"> אם צוינה מסגרת נפרדת, בדקתי שהיא אינה כלולה במחיר שקע ואינה מחויבת פעמיים.</label>
@@ -117,11 +126,10 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         echo '<li><a href="' . portal_h(portal_url(['tab' => 'quotes', 'quote' => $q['id']])) . '">' . portal_h($q['number'] . ' — ' . $q['resident']['name']) . '</a>: ' . portal_h(portal_upgrade_status($q)) . '</li>';
     }
     echo '</ul>';
-    if ($arik) { return; }
     $projects = portal_handover_projects();
     $projectId = is_string($_GET['project'] ?? null) ? $_GET['project'] : '';
     ?>
-    <h2>פתח בקשת שדרוג</h2><p>לא מתמחרים ולא סוגרים מול הדייר, בעל פה או בכתב. אריק מטפל בהצעה ובתשלום.</p>
+    <h2><?= $arik ? 'הצעה חדשה — בחירת לקוח' : 'פתח בקשת שדרוג' ?></h2><p><?= $arik ? 'בחר לקוח ותאר את הצורך, ואז בחר ציוד וכמויות להכנת ההצעה.' : 'לא מתמחרים ולא סוגרים מול הדייר, בעל פה או בכתב. אריק מטפל בהצעה ובתשלום.' ?></p>
     <form method="get"><input type="hidden" name="tab" value="quotes"><label>פרויקט<select name="project" required><option value="">בחר פרויקט</option><?php foreach ($projects as $id => $p): ?><option value="<?= portal_h($id) ?>" <?= $id === $projectId ? 'selected' : '' ?>><?= portal_h($p['title']) ?></option><?php endforeach; ?></select></label><button class="button" type="submit">הצג לקוחות</button></form>
     <?php if ($projectId === '') { return; }
     $residents = portal_handover_residents($projectId);
@@ -132,7 +140,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
       <label>דייר<select name="resident" required><option value="">בחר דייר</option><?php foreach ($residents as $r): ?><option value="<?= portal_h($r['item_id']) ?>"><?= portal_h($r['name'] . ' — דירה ' . $r['apartment']) ?></option><?php endforeach; ?></select></label>
       <fieldset><legend>מה הלקוח ביקש?</legend><?php foreach (portal_upgrade_request_kinds() as $id => $label): ?><label><input type="checkbox" name="requested[]" value="<?= portal_h($id) ?>"> <?= portal_h($label) ?></label><?php endforeach; ?></fieldset>
       <label>תיאור הבקשה והתשתית הקיימת<textarea name="scope" maxlength="2000" required></textarea></label>
-      <button type="submit" class="button button--primary">העבר לאריק</button>
+      <button type="submit" class="button button--primary"><?= $arik ? 'המשך לבחירת ציוד ותמחור' : 'העבר לאריק' ?></button>
     </form>
     <?php
 }

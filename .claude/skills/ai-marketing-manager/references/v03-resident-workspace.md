@@ -173,7 +173,9 @@ approved. Do not omit the known two-button photograph or use the GP9 image for i
 
 Technicians record unpriced internal requests under their personal account. Only
 Arik’s named authenticated account may price and send a single branded PDF
-directly to the verified resident. Oren is neither an approver nor recipient.
+directly to the verified resident, with an identical copy to Arik. Arik can also
+open a new request and choose resident/equipment directly; his own requests do
+not accrue technician commission. Oren is neither an approver nor recipient.
 The resident's approval is recorded separately from Arik's payment confirmation;
 without confirmed payment, do not proceed with work or accrue technician
 commission. The V03 worker remains draft-only; this is human portal authority

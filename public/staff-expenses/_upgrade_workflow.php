@@ -15,6 +15,13 @@ function portal_upgrade_commission(array $q, string $month): ?array
 {
     $basis = 'after_discount_ex_vat'; // Owner approved per line after discount, before VAT.
     $effective = (string) getenv('IFEEL_UPGRADE_COMMISSION_APPROVED_EFFECTIVE_MONTH');
+    if ($effective === '') {
+        $activation = portal_json_read(portal_storage_root() . '/upgrade-pdf/activation.json');
+        // New activity only; never apply the new policy to earlier requests or Arik's own requests.
+        if (empty($activation['activated_at']) || empty($q['created_at']) || $q['created_at'] < $activation['activated_at']) { return null; }
+        $effective = (string) ($activation['effective_month'] ?? '');
+    }
+    if (($q['created_by'] ?? '') === IFEEL_UPGRADE_ARIK) { return null; }
     if (!preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/D', $effective) || $month < $effective) {
         return null;
     }

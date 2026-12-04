@@ -47,8 +47,10 @@ function portal_upgrade_actor_allowed(array $user, ?callable $teamLoader = null)
 
 function portal_upgrade_can_send(array $user, ?callable $teamLoader = null): bool
 {
-    // A deployment without a configured private PDF runtime is initially read-only.
-    return getenv('IFEEL_UPGRADE_PDF_SEND_ENABLED') === '1' && portal_upgrade_is_arik($user);
+    if (!portal_upgrade_is_arik($user)) { return false; }
+    $override = getenv('IFEEL_UPGRADE_PDF_SEND_ENABLED');
+    if ($override !== false && $override !== '') { return $override === '1'; }
+    return portal_upgrade_runtime_ready();
 }
 
 function portal_upgrade_recipients(string $resident, string $sender): array
@@ -57,7 +59,7 @@ function portal_upgrade_recipients(string $resident, string $sender): array
     if (!filter_var($resident, FILTER_VALIDATE_EMAIL) || substr($resident, -strlen('@i-feel.co.il')) === '@i-feel.co.il') {
         throw new RuntimeException('נדרשת כתובת דוא״ל חיצונית תקינה של הדייר כפי שרשומה במאנדיי.');
     }
-    return [$resident];
+    return [$resident, IFEEL_UPGRADE_ARIK];
 }
 
 function portal_upgrade_can_view(array $quote, array $user): bool
@@ -149,6 +151,21 @@ function portal_upgrade_handle_post(array $user): void
     portal_verify_csrf();
     if (!portal_upgrade_actor_allowed($user)) { throw new RuntimeException('נדרשת כניסה של טכנאי מצוות המתקינים או של אריק.'); }
     $action = portal_post('action', 60);
+    if ($action === 'upgrade_self_test') {
+        if (!portal_upgrade_can_send($user)) { throw new RuntimeException('בדיקת הדואר זמינה לאריק בלבד כשהמנוע פעיל.'); }
+        if (time() - (int) ($_SESSION['upgrade_last_self_test'] ?? 0) < 300) { throw new RuntimeException('בדיקה נשלחה לאחרונה. המתן חמש דקות.'); }
+        $q = ['id' => bin2hex(random_bytes(16)), 'number' => 'TEST-' . gmdate('Ymd-His'), 'created_at' => gmdate('c'),
+            'resident' => ['name' => 'לקוח לדוגמה — בדיקה פנימית בלבד', 'project_title' => 'דירת דוגמה', 'apartment' => '1'],
+            'scope' => 'בדיקת הפקת הצעה משולבת: ציוד, תמונות ומחירים. אין לקוח אמיתי ואין הזמנה.',
+            'pricing' => portal_upgrade_calculate(['gp9' => 1, 'glass2' => 1, 'socket1' => 1, 'sensibo' => 1], '1', 'standard', false)];
+        $attachment = portal_upgrade_create_pdf($q);
+        $_SESSION['upgrade_last_self_test'] = time();
+        $accepted = portal_send_mail_with_attachments(IFEEL_UPGRADE_ARIK, 'I FEEL — בדיקת הצעה פנימית ' . $q['number'],
+            'מצורפת הצעת בדיקה ללא לקוח אמיתי. בפורטל: בחר לקוח, בחר ציוד ותמחור, בדוק את ההצעה ושלח; עותק זהה יגיע גם אליך.', [$attachment]);
+        portal_audit('upgrade_self_test', ['pdf_sha256' => $attachment['sha256'], 'transport_accepted' => $accepted]);
+        portal_flash_set($accepted ? 'success' : 'error', $accepted ? 'הצעת בדיקה הועברה לדואר של אריק. יש לוודא שהתקבלה בתיבה.' : 'מערכת הדואר לא אישרה את שליחת הבדיקה.');
+        portal_redirect(['tab' => 'quotes']);
+    }
     if ($action !== 'upgrade_create') {
         if (!portal_upgrade_is_arik($user)) { throw new RuntimeException('רק אריק מוסמך לפעולה זו.'); }
         $id = portal_post('quote_id', 32);
@@ -173,7 +190,6 @@ function portal_upgrade_handle_post(array $user): void
         }
         portal_redirect(['tab' => 'quotes', 'quote' => $id]);
     }
-    if (portal_upgrade_is_arik($user)) { throw new RuntimeException('רק טכנאי מחשבון אישי יכול לשייך לעצמו בקשת שדרוג.'); }
     $token = portal_post('submission_token', 64);
     if (!isset($_SESSION['upgrade_submission']) || !hash_equals($_SESSION['upgrade_submission'], $token)) {
         throw new RuntimeException('הטופס כבר נשמר או פג תוקפו. יש לרענן.');

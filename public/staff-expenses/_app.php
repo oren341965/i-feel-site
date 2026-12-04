@@ -148,7 +148,7 @@ try {
     }
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-        if (in_array(portal_post('action', 60), ['upgrade_create', 'upgrade_price', 'upgrade_send', 'upgrade_customer_approved', 'upgrade_payment_confirmed'], true)) {
+        if (in_array(portal_post('action', 60), ['upgrade_create', 'upgrade_price', 'upgrade_send', 'upgrade_self_test', 'upgrade_customer_approved', 'upgrade_payment_confirmed'], true)) {
             portal_upgrade_handle_post($user);
         }
         if (portal_post('action', 60) === 'submit_report' && $verifiedEmail !== null) {

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/_upgrade_runtime.php';
 
 function portal_upgrade_pdf_html(array $quote): string
 {
@@ -29,7 +30,7 @@ function portal_upgrade_pdf_html(array $quote): string
 function portal_upgrade_render_pdf(array $quote): string
 {
     $runtime = portal_storage_root() . DIRECTORY_SEPARATOR . 'upgrade-pdf';
-    $autoload = $runtime . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+    $autoload = portal_upgrade_runtime_autoload();
     // Never load an autoloader selected by a request or from the public web directory.
     if (!is_readable($autoload) || !extension_loaded('mbstring') || !extension_loaded('gd')) {
         throw new RuntimeException('מנוע PDF מקומי לא הוגדר. ההצעה לא נשלחה.');

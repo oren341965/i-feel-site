@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $root = dirname(__DIR__, 2);
-define('EXPENSE_PORTAL_STORAGE_PATH', sys_get_temp_dir() . '/ifeel-upgrade-test-' . bin2hex(random_bytes(8)));
+define('EXPENSE_PORTAL_STORAGE_PATH', (getenv('IFEEL_UPGRADE_TEST_STORAGE') ?: sys_get_temp_dir()) . '/ifeel-upgrade-test-' . bin2hex(random_bytes(8)));
 $_SERVER['HTTP_HOST'] = 'localhost'; $_SERVER['DOCUMENT_ROOT'] = $root . '/public';
 $_SERVER['SCRIPT_NAME'] = '/staff-expenses/index.php';
 require $root . '/public/staff-expenses/_bootstrap.php';
@@ -79,11 +79,12 @@ rejects_quote(static function () use ($q, $arik, $mailer, $loader, $team, $revis
 });
 expect_quote($sent === [] && empty(portal_upgrade_load($q['id'], $tech)['send_started_at']), 'Render failure does not reserve or send');
 $result = portal_upgrade_send($q['id'], $arik, $mailer, $loader, $fakePdf, $team, $revision);
-expect_quote($sent === ['test@example.invalid'], 'Exactly one customer mail, no commercial PDF to technician or founder');
+expect_quote($sent === ['test@example.invalid', 'arik@i-feel.co.il'], 'Customer and Arik receive the same PDF; no technician or founder copy');
+expect_quote($pdfHashes[0] === $pdfHashes[1], 'Customer and Arik attachments match');
 expect_quote($rendererCalls === 1 && $result['pdf_sha256'] === $pdfHashes[0], 'Render once and send exact bytes');
 expect_quote($result['status'] === 'submitted_to_mail' && $result['sent_by'] === $arik['email'], 'Arik sent, approval still pending');
 rejects_quote(static function () use ($q, $arik, $mailer, $loader, $fakePdf, $team, $revision) { portal_upgrade_send($q['id'], $arik, $mailer, $loader, $fakePdf, $team, $revision); });
-expect_quote(count($sent) === 1 && $rendererCalls === 1, 'Duplicate send blocked');
+expect_quote(count($sent) === 2 && $rendererCalls === 1, 'Duplicate send blocked');
 rejects_quote(static function () use ($tech) { portal_upgrade_recipients('oren@i-feel.co.il', $tech['email']); });
 rejects_quote(static function () use ($q, $arik) { portal_upgrade_manage($q['id'], $arik, 'upgrade_payment_confirmed', ['reference' => 'DUMMY-PAID']); });
 rejects_quote(static function () use ($q, $tech) { portal_upgrade_manage($q['id'], $tech, 'upgrade_customer_approved', ['reference' => 'DUMMY-APPROVAL']); });
@@ -127,13 +128,20 @@ $split = portal_upgrade_calculate(['socket1' => 1], '1', 'standard', false, '1',
 expect_quote($split['lines'][0]['id'] === 'socket1' && $split['lines'][1]['id'] === 'frame', 'Bundled socket and explicitly separate frame are distinct rows');
 rejects_quote(static function () { portal_upgrade_calculate(['frame' => 1], '1', 'standard', false); });
 $local = portal_upgrade_pdf_html($q);
-expect_quote(strpos($local, $root . '/public/shviro-ganei-tikva/assets/sku/glass-2b.jpg') !== false, 'Local exact product photo is part of the PDF HTML');
+expect_quote(strpos(str_replace('\\', '/', $local), str_replace('\\', '/', $root) . '/public/shviro-ganei-tikva/assets/sku/glass-2b.jpg') !== false, 'Local exact product photo is part of the PDF HTML');
 expect_quote(strpos($local, 'src="https:') === false, 'PDF renderer does not fetch remote images');
 $vendor = (string) getenv('IFEEL_UPGRADE_TEST_VENDOR');
 if ($vendor !== '') {
     $runtime = portal_storage_root() . '/upgrade-pdf';
     portal_ensure_directory($runtime);
-    expect_quote(symlink($vendor, $runtime . '/vendor'), 'Install synthetic private runtime');
+    if (DIRECTORY_SEPARATOR === '\\') {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($vendor, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (!$file->isFile()) { continue; }
+            $target = $runtime . '/vendor/' . substr($file->getPathname(), strlen($vendor) + 1);
+            portal_ensure_directory(dirname($target));
+            expect_quote(copy($file->getPathname(), $target), 'Copy private Windows test dependency');
+        }
+    } else { expect_quote(symlink($vendor, $runtime . '/vendor'), 'Install synthetic private runtime'); }
     $scene = $q;
     $scene['pricing'] = portal_upgrade_calculate([], '0', 'standard', false, '0', 0, 0, 'כניסה | 1', 'סלון');
     expect_quote(strpos(portal_upgrade_document($scene), 'תכנות מפסק שלם') !== false, 'Billed scene lines are in customer PDF');
