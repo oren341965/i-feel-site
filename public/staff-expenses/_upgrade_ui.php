@@ -69,6 +69,11 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         if ($status === 'customer_approved') { portal_upgrade_manager_form('upgrade_payment_confirmed', $q, 'אריק: אשר שהתשלום התקבל'); }
         if (!in_array($status, ['internal_request', 'priced_for_review'], true)) { return; }
         $prior = $q['pricing'] ?? []; $selected = array_column($prior['lines'] ?? [], null, 'id');
+        $sceneButtons = []; $sceneSwitches = [];
+        foreach (($prior['scene_lines'] ?? []) as $line) {
+            if ($line['basis'] === 'button') { $sceneButtons[] = $line['location'] . ' | ' . $line['quantity']; }
+            else { $sceneSwitches[] = $line['location']; }
+        }
         ?>
         <form method="post" class="upgrade-builder">
           <?php portal_upgrade_form_fields('upgrade_price'); ?><input type="hidden" name="quote_id" value="<?= portal_h($q['id']) ?>">
@@ -77,11 +82,11 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
           <label>מסגרות נפרדות בלבד<input type="number" name="frame_quantity" min="0" max="30" step="1" value="<?= (int) ($selected['frame']['quantity'] ?? 0) ?>" required></label>
           <label>מחיר למסגרת נפרדת בש״ח, לפני מע״מ<input name="frame_unit" inputmode="decimal" value="<?= isset($selected['frame']) ? portal_h(number_format($selected['frame']['cents'] / 100, 2, '.', '')) : '' ?>"></label>
           <label><input type="checkbox" name="frame_confirm" value="yes"> אם צוינה מסגרת נפרדת, בדקתי שהיא אינה כלולה במחיר שקע ואינה מחויבת פעמיים.</label>
-          <label>שעות עבודה<input type="number" name="hours" min="0" max="16" step="1" value="<?= (int) ($prior['hours'] ?? 1) ?>" required></label>
-          <label>תעריף<select name="labor_mode"><option value="standard">598 ₪ לשעה ראשונה, 398 ₪ לכל שעה נוספת</option><option value="contract_scenes" <?= ($prior['mode'] ?? '') === 'contract_scenes' ? 'selected' : '' ?>>תרחישים בלבד בהסכם שירות — 250 ₪ לשעה</option></select></label>
-          <label><input type="checkbox" name="contract_verified" value="yes"> קיים הסכם שירות תקף</label>
+          <label>שעות עבודה רגילות (לא בהצעה עם תרחישים)<input type="number" name="hours" min="0" max="16" step="1" value="<?= (int) ($prior['hours'] ?? 0) ?>" required></label>
+          <p>שינוי תרחיש מעבר להגדרת הקבלן: 50 ₪ לכל לחצן או 200 ₪ למפסק שלם, לפני מע״מ. המערכת מחשבת את המחיר. יש לבחור שיטה אחת לכל מפסק.</p>
+          <label>לחצנים — שורה לכל מפסק בפורמט מזהה | כמות<textarea name="scene_buttons" rows="3" maxlength="2000" placeholder="סלון צפון | 2"><?= portal_h(implode("\n", $sceneButtons)) ?></textarea></label>
+          <label>מפסקים שלמים — מזהה פיזי אחד בכל שורה<textarea name="scene_switches" rows="3" maxlength="2000" placeholder="כניסה ראשית"><?= portal_h(implode("\n", $sceneSwitches)) ?></textarea></label>
           <label>הנחה להצעה באחוזים<input name="discount" type="number" min="0" max="100" step="1" value="<?= (int) ($prior['discount_percent'] ?? 0) ?>" required></label>
-          <label>סכום העבודה המיוחס לשינוי תרחישים מעבר להגדרת הקבלן, בש״ח לאחר הנחה ולפני מע״מ<input name="scene_amount" inputmode="decimal" value="<?= isset($q['scene_cents']) ? portal_h(number_format($q['scene_cents'] / 100, 2, '.', '')) : '' ?>"></label>
           <label>אסמכתה להגדרת הקבלן (פנימי)<input name="baseline" maxlength="200" value="<?= portal_h($q['baseline_reference'] ?? '') ?>"></label>
           <label>תיאור מאושר שיופיע בהצעה<textarea name="scope" maxlength="2000" required><?= portal_h($q['scope'] ?? '') ?></textarea></label>
           <label><input type="checkbox" name="compatible" value="yes" required> בדקתי התאמה לתשתית הקיימת</label>

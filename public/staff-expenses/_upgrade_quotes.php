@@ -164,8 +164,8 @@ function portal_upgrade_handle_post(array $user): void
             $scope = portal_post('scope', 2000);
             if ($scope === '' || portal_post('compatible', 10) !== 'yes') { throw new RuntimeException('נדרשים תיאור להצעה ואימות התאמה.'); }
             portal_upgrade_manage($id, $user, $action, [
-                'pricing' => portal_upgrade_calculate($quantities, portal_post('hours', 2), portal_post('labor_mode', 30), portal_post('contract_verified', 10) === 'yes', portal_post('frame_quantity', 2), portal_upgrade_enter_amount(portal_post('frame_unit', 12)), (int) $discount),
-                'scope' => $scope, 'scene_cents' => portal_upgrade_enter_amount(portal_post('scene_amount', 12)),
+                'pricing' => portal_upgrade_calculate($quantities, portal_post('hours', 2), 'standard', false, portal_post('frame_quantity', 2), portal_upgrade_enter_amount(portal_post('frame_unit', 12)), (int) $discount, portal_post('scene_buttons', 2000), portal_post('scene_switches', 2000)),
+                'scope' => $scope,
                 'baseline' => portal_post('baseline', 400),
             ]);
         } else {
@@ -218,14 +218,13 @@ function portal_upgrade_document(array $q, bool $email = false): string
       <h2>העבודה המבוקשת והתמחור</h2><p><?= nl2br(portal_h($q['scope'])) ?></p>
       <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr><th>פריט / דגם</th><th>כמות</th><th>מחירון ליחידה</th><th>הנחה</th><th>מחיר יחידה לאחר הנחה</th><th>סכום שורה</th></tr></thead><tbody>
       <?php foreach ($p['lines'] as $line): ?><tr><td><?= portal_h($line['name'] . ' / ' . $line['model']) ?></td><td><?= $line['quantity'] ?></td><td><?= portal_upgrade_money($line['cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents'] ?? $line['cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
-      <?php if (($q['scene_cents'] ?? 0) > 0): ?><tr><td>שינוי תרחישים מעבר להגדרת הקבלן</td><td>1</td><td>—</td><td>כלולה</td><td><?= portal_upgrade_money($q['scene_cents']) ?></td><td><?= portal_upgrade_money($q['scene_cents']) ?></td></tr>
-      <?php if ($p['labor_cents'] > $q['scene_cents']): ?><tr><td>עבודה נוספת לפי הפירוט</td><td>1</td><td>—</td><td>כלולה</td><td><?= portal_upgrade_money($p['labor_cents'] - $q['scene_cents']) ?></td><td><?= portal_upgrade_money($p['labor_cents'] - $q['scene_cents']) ?></td></tr><?php endif; ?>
-      <?php elseif ($p['hours'] > 0 && $p['discount_percent'] > 0): ?><tr><td>עבודה לפי הפירוט (<?= (int) $p['hours'] ?> שעות)</td><td>1</td><td><?= portal_upgrade_money($p['labor_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($p['labor_cents']) ?></td><td><?= portal_upgrade_money($p['labor_cents']) ?></td></tr>
+      <?php foreach (($p['scene_lines'] ?? []) as $line): ?><tr><td><?= portal_h(($line['basis'] === 'button' ? 'תכנות לחצן: ' : 'תכנות מפסק שלם: ') . $line['location']) ?></td><td><?= (int) $line['quantity'] ?></td><td><?= portal_upgrade_money($line['unit_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
+      <?php if ($p['hours'] > 0 && $p['discount_percent'] > 0): ?><tr><td>עבודה לפי הפירוט (<?= (int) $p['hours'] ?> שעות)</td><td>1</td><td><?= portal_upgrade_money($p['labor_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($p['labor_cents']) ?></td><td><?= portal_upgrade_money($p['labor_cents']) ?></td></tr>
       <?php elseif ($p['hours'] > 0 && $p['mode'] === 'standard'): ?><tr><td>שעת עבודה ראשונה — התקנה ותכנות</td><td>1</td><td>598.00 ₪</td><td>0%</td><td>598.00 ₪</td><td>598.00 ₪</td></tr>
         <?php if ($p['hours'] > 1): ?><tr><td>שעות עבודה נוספות</td><td><?= $p['hours'] - 1 ?></td><td>398.00 ₪</td><td>0%</td><td>398.00 ₪</td><td><?= portal_upgrade_money(($p['hours'] - 1) * 39800) ?></td></tr><?php endif; ?>
       <?php elseif ($p['hours'] > 0): ?><tr><td>תכנות תרחישים בהסכם שירות תקף</td><td><?= $p['hours'] ?></td><td>250.00 ₪</td><td>0%</td><td>250.00 ₪</td><td><?= portal_upgrade_money($p['labor_cents']) ?></td></tr><?php endif; ?>
       </tbody></table>
-      <?php if ($p['hours'] === 0): ?><p>הצעה לאספקת הציוד בלבד. התקנה ותכנות אינם כלולים.</p><?php endif; ?>
+      <?php if ($p['hours'] === 0 && empty($p['scene_lines'])): ?><p>הצעה לאספקת הציוד בלבד. התקנה ותכנות אינם כלולים.</p><?php endif; ?>
       <h2>סיכום מסחרי ותנאים</h2><p>סך מחירון: <?= portal_upgrade_money($p['list_cents'] ?? $p['net_cents']) ?><br>הנחה: <?= portal_upgrade_money(($p['list_cents'] ?? $p['net_cents']) - $p['net_cents']) ?><br>לאחר הנחה ולפני מע״מ: <?= portal_upgrade_money($p['net_cents']) ?><br>מע״מ <?= $p['vat_percent'] ?>%: <?= portal_upgrade_money($p['vat_cents']) ?><br><strong>לתשלום: <?= portal_upgrade_money($p['total_cents']) ?></strong></p>
       <p>אחריות: שנה. אספקה ועבודה בתיאום לאחר אישור ההצעה ותיעוד אישור התשלום על ידי אריק. ההצעה כוללת רק את הציוד ואת שעות העבודה המפורטים; כל תוספת דורשת אישור נפרד. דגמים וגימורים סופיים ייקבעו בהזמנה לפי ההתאמה הטכנית. עבודות חשמל יבוצעו בידי בעל רישיון מתאים.</p>
       <p>השדרוג מבוסס על תשתית קיימת מתאימה; אינו כולל KNX, חציבה, השחלות, שינוי לוח או תשתית חדשה. תמונות המוצרים להמחשה של הדגמים או הגימורים המתוארים.</p>
