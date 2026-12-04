@@ -1,7 +1,7 @@
 {
   "policyDate": "2026-12-04",
   "audience": "דיירי יזמים ובעלי דירות ובתים קיימים; שדרוג נקודתי על בסיס המוצרים והתשתיות הקיימים",
-  "knxPolicy": "חריג בלבד: מערכת KNX קיימת מאומתת או דרישה מפורשת, עם העברה לאיש טכני. אין KNX כברירת מחדל.",
+  "knxPolicy": "KNX מחוץ לתחום V03 ללא חריגים. אין להציע או לתמחר מוצרי KNX; צורך כזה מועבר לאריק לניתוב נפרד.",
   "priceStatus": "PRICE_APPROVAL_REQUIRED",
   "currency": "ILS",
   "packages": [
@@ -46,8 +46,8 @@
     },
     {
       "id": "zwave-switch",
-      "title": "הוספת מפסק Z-Wave",
-      "checks": "תאימות בקר, אזור תדר, עומס, אפס ועומק קופסה לפי הדגם. להבחין בין לחצן סוללה למפסק רשת.",
+      "title": "החלפה, שדרוג או הוספת מפסק — לפי הנחיה",
+      "checks": "תאימות בקר, אזור תדר, עומס, אפס ועומק קופסה לפי הדגם. להבחין בין לחצן סוללה למפסק רשת. בהחלפה יש לתעד דגם קיים, סיבת ההחלפה ואחריות; לא להציע שדרוג בתשלום במקום טיפול אחריות. בשדרוג יש לפרט מה משתנה ומה נשאר.",
       "lines": [
         {
           "description": "מפסק בדגם מאומת לפי יחידה",
@@ -82,13 +82,18 @@
           "validUntil": null
         },
         {
-          "description": "בקר רק אם חסר ונדרש",
+          "description": "בקר אלחוטי בהתחברות לתשתית קיימת בלבד, אם נדרש ומאושר",
           "quantity": null,
           "supplierCost": null,
           "saleUnitPrice": null,
           "priceSource": null,
           "validUntil": null
         }
+      ],
+      "variants": [
+        "החלפה לדגם תואם",
+        "שדרוג לדגם או תפקוד מאושר",
+        "הוספת מפסק לפי בקשה"
       ]
     },
     {
@@ -254,7 +259,7 @@
           "validUntil": null
         },
         {
-          "description": "כבלים לפי צורך",
+          "description": "כבלי חיבור חיצוניים קצרים לשקעים קיימים בלבד; ללא כבילה תשתיתית",
           "quantity": null,
           "supplierCost": null,
           "saleUnitPrice": null,
@@ -340,8 +345,359 @@
           "validUntil": null
         }
       ]
+    },
+    {
+      "id": "ir-ac-control",
+      "title": "שליטה במזגן באמצעות IR — לדוגמה Sensibo",
+      "checks": "אימות דגם המזגן והשלט, תאימות IR, קשר עין, Wi-Fi והזנה קיימים. אין להבטיח אינטגרציה או צורך בבקר נוסף ללא בדיקה. דגם Sensibo הסופי ותמונתו יאומתו לפני שחרור.",
+      "lines": [
+        {
+          "description": "יחידת IR בדגם מאושר לפי מזגן",
+          "chargeCategory": "equipment",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "התקנה ושיוך למזגן ולאפליקציה",
+          "chargeCategory": "installation",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "תכנות תרחישים ואינטגרציה שאושרה",
+          "chargeCategory": "programming",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "קונטרולר נפרד רק אם נדרש ואינו כלול בפריט",
+          "chargeCategory": "controller",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "ביקור והדרכה",
+          "chargeCategory": "visit",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "שירות יצרן בתשלום רק אם נבחר; נפרד ממנוי I Feel",
+          "chargeCategory": "vendor_subscription",
+          "billingCycle": "monthly",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "controller-replacement",
+      "title": "החלפת קונטרולר ישן לחדש",
+      "checks": "אימות דגם ישן וחדש, פרוטוקולים שאינם KNX, תאימות ציוד קיים, גיבוי בר שחזור, רישיונות ובעלות חשבון. תשתית קיימת בלבד. יש לתעד זמן השבתה ותוכנית חזרה; אין איפוס או מחיקה במסגרת הכנת הצעה.",
+      "lines": [
+        {
+          "description": "קונטרולר חדש — דגם ומק״ט מאושרים",
+          "chargeCategory": "controller",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "גיבוי ומיפוי המערכת הקיימת",
+          "chargeCategory": "programming",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "החלפה וחיבור לתשתית קיימת",
+          "chargeCategory": "installation",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "העברת תצורה, שיוך ציוד ותכנות תרחישים",
+          "chargeCategory": "programming",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "בדיקות, מסירה והדרכה",
+          "chargeCategory": "commissioning",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "רישיון חד פעמי אם נדרש",
+          "chargeCategory": "license",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "ענן ותמיכה — לפי מנוי נפרד מאושר",
+          "chargeCategory": "ifeel_subscription",
+          "billingCycle": "monthly",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
+    },
+    {
+      "id": "monthly-service",
+      "title": "מנוי חודשי — ענן, תמיכה וקריאות שירות",
+      "checks": "לאמת הסכם ומנוי קיימים למניעת כפל חיוב. אין להבטיח שירות ללא הגבלה. דרושים מחיר חודשי, תנאי תחילה וסיום, שעות וזמני מענה, מכסת תמיכה וקריאות, הגעה לאתר, השתתפות עצמית, חלפים והחרגות. הכנת הצעה בלבד ללא הפעלת מנוי או חיוב.",
+      "terms": {
+        "cloudScope": null,
+        "supportHours": null,
+        "responseTarget": null,
+        "remoteSupportAllowance": null,
+        "includedSiteVisits": null,
+        "visitCopay": null,
+        "partsCoverage": null,
+        "minimumTerm": null,
+        "cancellationTerms": null,
+        "startDate": null,
+        "vatRate": null
+      },
+      "lines": [
+        {
+          "description": "שירות ענן — תכולה מאושרת",
+          "chargeCategory": "ifeel_cloud",
+          "billingCycle": "monthly",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "תמיכה מרחוק — שעות ומכסה מאושרות",
+          "chargeCategory": "ifeel_support",
+          "billingCycle": "monthly",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "מסלול קריאות שירות — מכסה ותנאים",
+          "chargeCategory": "ifeel_service_calls",
+          "billingCycle": "monthly",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "דמי הקמה חד פעמיים אם נדרשים",
+          "chargeCategory": "setup",
+          "billingCycle": "one_time",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "ביקור מעבר למכסה — מחיר לקריאה; לא בחיוב חודשי",
+          "chargeCategory": "extra_visit",
+          "billingCycle": "per_call",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        },
+        {
+          "description": "חלפים ועבודה שאינם כלולים — לפי אישור נפרד",
+          "chargeCategory": "excluded_work",
+          "billingCycle": "per_call",
+          "quantity": null,
+          "supplierCost": null,
+          "saleUnitPrice": null,
+          "priceSource": null,
+          "validUntil": null
+        }
+      ]
     }
   ],
   "operationalOwner": "Arik, Service Manager",
-  "pricingOwner": "Kharish"
+  "pricingOwner": "Kharish",
+  "assignmentPolicy": {
+    "requiredForEveryCustomerQuote": true,
+    "acceptedRequesters": [
+      "Arik via verified support@i-feel.co.il account",
+      "Identified technician on the service case"
+    ],
+    "requiredFields": [
+      "source item/update",
+      "requester identity",
+      "customer/project/apartment",
+      "replacement or upgrade or scenes or glass sockets",
+      "existing model/photo",
+      "requested model/finish/quantity",
+      "installation and warranty scope"
+    ],
+    "withoutInstruction": "Prepare reusable templates only; do not create a customer proposal or infer an upgrade from a fault report.",
+    "technicianRequests": "A technician instruction is sufficient to prepare an internal draft. Arik reviews scope; Oren approves sending."
+  },
+  "primaryRequestTypes": [
+    "switch-replacement",
+    "switch-upgrade",
+    "scene-programming",
+    "glass-sockets"
+  ],
+  "proposalPresentation": {
+    "required": [
+      "concise product description",
+      "exact model/SKU when verified",
+      "selected finish/configuration",
+      "product photo with caption and source link",
+      "itemized equipment/labor/programming/visit",
+      "scope and exclusions",
+      "price source and validity",
+      "missing information and approvals"
+    ],
+    "imagePolicy": "Use only verified company or manufacturer product images. Match exact model and finish. Reference images must be labeled illustrative; no invented product image or unrelated model. For scene-only service show the existing switch or a labeled reference and state hardware is not included. Missing model/image is a release blocker, not a reason to substitute."
+  },
+  "productReferences": [
+    {
+      "id": "gp9",
+      "name": "Touchwand GP9",
+      "sourceUrl": "https://i-feel.co.il/gp9/",
+      "imageUrl": "https://i-feel.co.il/gp9/assets/gp9-retouched-05.jpg",
+      "caption": "GP9 — צילום התקנה מהקטלוג; יש להתאים צבע ותצורה להזמנה",
+      "summary": "מפסק זכוכית עם לחצני מגע לתאורה, תריסים ותרחישים. יש לאמת את התצורה והמק״ט הסופי.",
+      "useFor": [
+        "switch-replacement",
+        "switch-upgrade",
+        "scene-programming"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "inwand",
+      "name": "Touchwand InWand",
+      "sourceUrl": "https://i-feel.co.il/articles/touchwand-inwand-zwave-switch-module/",
+      "imageUrl": "https://i-feel.co.il/assets/articles/touchwand-inwand-double-module.jpg",
+      "caption": "מודול InWand כפול — תמונת ייחוס בלבד עד בחירת הדגם",
+      "summary": "אפשרות לשדרוג מאחורי מפסק קיים, בכפוף לבדיקת דגם, עומס, הזנה וקופסה. אינו תחליף אוטומטי לכל מפסק.",
+      "useFor": [
+        "switch-upgrade"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "glass-white",
+      "name": "שקע לבן במסגרת זכוכית",
+      "sourceUrl": "https://i-feel.co.il/glass-socket-products/white-socket/",
+      "imageUrl": "https://i-feel.co.il/assets/glass-sockets/white-glass-power-socket.jpg",
+      "caption": "שקע ומסגרת זכוכית לבנים — בחירת מנגנון ומידות באישור",
+      "summary": "שקע רגיל עם מסגרת זכוכית; זכוכית מתארת גימור ואינה מעידה על שליטה חכמה. יש להתאים מנגנון ומסגרת לקופסה.",
+      "useFor": [
+        "glass-sockets"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "glass-black",
+      "name": "שקע שחור במסגרת זכוכית",
+      "sourceUrl": "https://i-feel.co.il/glass-socket-products/black-socket/",
+      "imageUrl": "https://i-feel.co.il/assets/glass-sockets/black-glass-power-socket.jpg",
+      "caption": "שקע ומסגרת זכוכית שחורים — בחירת מנגנון ומידות באישור",
+      "summary": "חלופת גימור שחורה לשקע רגיל במסגרת זכוכית; התאמה ומק״ט יאומתו לפני הצעה סופית.",
+      "useFor": [
+        "glass-sockets"
+      ],
+      "exactCustomerMatchVerified": false
+    },
+    {
+      "id": "sensibo",
+      "name": "Sensibo — דגם לבחירה לאחר בדיקת התאמה",
+      "sourceUrl": "https://sensibo.com/products/sensibo-sky",
+      "installationSource": "https://support.sensibo.com/products/sky/installation-guide/",
+      "compatibilitySource": "https://support.sensibo.com/getting-started/ac-compatibility/",
+      "imageUrl": null,
+      "caption": "יש לצרף תמונת יצרן של הדגם שנבחר לפני שחרור ההצעה",
+      "summary": "בקר למזגן עם שלט IR תואם, המחובר לחשמל ול-Wi-Fi קיימים; יש לבדוק התאמה ומיקום.",
+      "useFor": [
+        "ir-ac-control"
+      ],
+      "exactCustomerMatchVerified": false
+    }
+  ],
+  "infrastructurePolicy": {
+    "newInfrastructureAllowed": false,
+    "excluded": [
+      "KNX products",
+      "new concealed wiring or cable pulling",
+      "wall chasing or new electrical boxes",
+      "new electrical circuits or panel changes",
+      "new wired network infrastructure",
+      "passive speakers or equipment requiring new installed cabling"
+    ],
+    "allowed": "Replacement or upgrade on verified existing compatible wiring, boxes, power and network only. Plug-in devices may use existing sockets and short external connection leads. If fit requires infrastructure work, stop this proposal and refer to Arik; do not add infrastructure lines.",
+    "verificationRequired": "Technician confirms existing infrastructure compatibility before final quotation."
+  },
+  "pricingSeparation": {
+    "separateSections": [
+      "equipment",
+      "controller",
+      "installation_and_programming",
+      "one_time_total",
+      "monthly_total",
+      "conditional_per_call_charges"
+    ],
+    "rule": "Never merge recurring and one-time totals. Price equipment, controller and programming separately. Never charge a controller twice when the IR product already is the required controller. Separate manufacturer subscriptions from I Feel service. Unknown optional lines require an explicit applicability decision; no null-to-zero conversion."
+  }
 }

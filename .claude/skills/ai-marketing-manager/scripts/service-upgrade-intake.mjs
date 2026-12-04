@@ -16,8 +16,8 @@ export function validateServiceIntake(packet, now = new Date()) {
         !['arik_assignment', 'technician_observation'].includes(row?.kind) ||
         typeof row.summary !== 'string' || row.summary.length < 10 || row.summary.length > 1500 ||
         typeof row.requesterRef !== 'string' || row.requesterRef.length < 1 || row.requesterRef.length > 120 ||
-        !Array.isArray(row.productIds) || row.productIds.length < 1 || row.productIds.length > 8 ||
-        row.productIds.some(id => !['scene-programming','zwave-switch','glass-standard','glass-smart','wireless-alarm','smart-tv','wireless-audio','wireless-network'].includes(id)))
+        !Array.isArray(row.productIds) || row.productIds.length < 1 || row.productIds.length > 11 ||
+        row.productIds.some(id => !['scene-programming','zwave-switch','glass-standard','glass-smart','wireless-alarm','smart-tv','wireless-audio','wireless-network','ir-ac-control','controller-replacement','monthly-service'].includes(id)))
       throw new Error('V03_REQUEST_INVALID');
     const key = row.itemId + ':' + row.updateId;
     if (seen.has(key)) throw new Error('V03_DUPLICATE_REQUEST');

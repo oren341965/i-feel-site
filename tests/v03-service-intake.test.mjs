@@ -25,3 +25,10 @@ test('unknown labor, missing source, expiry and overflow cannot produce a total'
  assert.equal(priceDraft([{quantity:1,unitAgorot:100,sourceRef:'price'}],{...terms,validUntil:'2026-12-01'}).totalAgorot,null);
  assert.throws(()=>priceDraft([{quantity:2,unitAgorot:Number.MAX_SAFE_INTEGER,sourceRef:'test'}],terms));
 });
+
+test('new service categories remain source-bound and cannot authorize sending',()=>{
+ const p=packet();p.requests[0].productIds=['ir-ac-control','controller-replacement','monthly-service'];
+ const r=validateServiceIntake(p,now).requests[0];
+ assert.deepEqual(r.productIds,p.requests[0].productIds);assert.equal(r.customerSendAuthorized,false);
+ p.requests[0].productIds=['knx'];assert.throws(()=>validateServiceIntake(p,now));
+});

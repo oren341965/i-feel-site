@@ -67,4 +67,4 @@ For separate read-only office worker processes, existing morning-runtime integra
 
 ## V03 resident upgrade workspace
 
-For developer residents and existing-home product upgrades, apply [V03 workspace](references/v03-resident-workspace.md). Arik directs daily service/resident assignments; Kharish owns pricing, Brown marketing, and Maya handles approved communication. Use the eight structured offers in the business work plan. KNX is an exception, not the default.
+For developer residents and existing-home product upgrades, apply [V03 workspace](references/v03-resident-workspace.md). Arik directs daily service/resident assignments; Kharish owns pricing, Brown marketing, and Maya handles approved communication. Use the eleven structured offers in the business work plan. KNX and products requiring new infrastructure are excluded from V03. Every customer proposal requires an explicit Arik or technician instruction; prioritize replacement/upgrade switches, scenes and glass sockets, with matched product information and photos.
