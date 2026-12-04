@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function portal_upgrade_request_kinds(): array
 {
-    return ['scene' => 'שינוי תרחיש מעבר להגדרת הקבלן', 'ac' => 'שליטה במזגן (למשל Sensibo)', 'socket' => 'הוספת שקע זכוכית', 'frame' => 'הוספת מסגרת זכוכית נפרדת', 'other' => 'שדרוג אחר'];
+    return ['scene' => 'שינוי תרחיש מעבר להגדרת הקבלן', 'controller' => 'שינוי תרחיש בקונטרולר', 'alarm' => 'מערכת אזעקה אלחוטית בסיסית', 'ac' => 'שליטה במזגן (למשל Sensibo)', 'socket' => 'הוספת שקע זכוכית', 'frame' => 'הוספת מסגרת זכוכית נפרדת', 'other' => 'שדרוג אחר'];
 }
 
 function portal_upgrade_status(array $q): string
@@ -71,9 +71,10 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
         if ($status === 'customer_approved') { portal_upgrade_manager_form('upgrade_payment_confirmed', $q, 'אריק: אשר שהתשלום התקבל'); }
         if (!in_array($status, ['internal_request', 'priced_for_review'], true)) { return; }
         $prior = $q['pricing'] ?? []; $selected = array_column($prior['lines'] ?? [], null, 'id');
-        $sceneButtons = []; $sceneSwitches = [];
+        $sceneButtons = []; $sceneSwitches = []; $controllerHours = 0;
         foreach (($prior['scene_lines'] ?? []) as $line) {
             if ($line['basis'] === 'button') { $sceneButtons[] = $line['location'] . ' | ' . $line['quantity']; }
+            elseif ($line['basis'] === 'controller_hour') { $controllerHours = (int) $line['quantity']; }
             else { $sceneSwitches[] = $line['location']; }
         }
         ?>
@@ -81,6 +82,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
           <?php portal_upgrade_form_fields('upgrade_price'); ?><input type="hidden" name="quote_id" value="<?= portal_h($q['id']) ?>">
           <h2>תמחור פנימי — אריק בלבד</h2>
           <?php foreach (portal_upgrade_catalog() as $id => $item): ?><label><?= portal_h($item['name']) ?> · <?= portal_upgrade_money($item['cents']) ?> לפני מע״מ <input type="number" name="quantity[<?= portal_h($id) ?>]" min="0" max="30" step="1" value="<?= (int) ($selected[$id]['quantity'] ?? 0) ?>" required></label><?php endforeach; ?>
+          <label><input type="checkbox" name="alarm_confirm" value="yes"> אם נבחרה אזעקה בסיסית, פירטתי בתיאור ללקוח את הרכזת, הרכיבים וההחרגות.</label>
           <label>מסגרות נפרדות בלבד<input type="number" name="frame_quantity" min="0" max="30" step="1" value="<?= (int) ($selected['frame']['quantity'] ?? 0) ?>" required></label>
           <label>מחיר למסגרת נפרדת בש״ח, לפני מע״מ<input name="frame_unit" inputmode="decimal" value="<?= isset($selected['frame']) ? portal_h(number_format($selected['frame']['cents'] / 100, 2, '.', '')) : '' ?>"></label>
           <label><input type="checkbox" name="frame_confirm" value="yes"> אם צוינה מסגרת נפרדת, בדקתי שהיא אינה כלולה במחיר שקע ואינה מחויבת פעמיים.</label>
@@ -88,6 +90,9 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
           <p>שינוי תרחיש מעבר להגדרת הקבלן: 50 ₪ לכל לחצן או 200 ₪ למפסק שלם, לפני מע״מ. המערכת מחשבת את המחיר. יש לבחור שיטה אחת לכל מפסק.</p>
           <label>לחצנים — שורה לכל מפסק בפורמט מזהה | כמות<textarea name="scene_buttons" rows="3" maxlength="2000" placeholder="סלון צפון | 2"><?= portal_h(implode("\n", $sceneButtons)) ?></textarea></label>
           <label>מפסקים שלמים — מזהה פיזי אחד בכל שורה<textarea name="scene_switches" rows="3" maxlength="2000" placeholder="כניסה ראשית"><?= portal_h(implode("\n", $sceneSwitches)) ?></textarea></label>
+          <?php $controllerRate = portal_upgrade_controller_hour_cents(); ?>
+          <label>שעות תכנות תרחיש בקונטרולר, בנפרד מתכנות לחצנים ומפסקים<input type="number" name="controller_hours" min="0" max="16" step="1" value="<?= $controllerHours ?>" <?= $controllerRate === null ? 'disabled' : '' ?>></label>
+          <p><?= $controllerRate === null ? 'תמחור לשעה עדיין לא אושר. אין להפיק שורה זו עד להגדרת תעריף מאושר.' : 'תעריף מאושר לפני מע״מ: ' . portal_h(portal_upgrade_money($controllerRate)) ?></p>
           <label>הנחה להצעה באחוזים<input name="discount" type="number" min="0" max="100" step="1" value="<?= (int) ($prior['discount_percent'] ?? 0) ?>" required></label>
           <label>אסמכתה להגדרת הקבלן (פנימי)<input name="baseline" maxlength="200" value="<?= portal_h($q['baseline_reference'] ?? '') ?>"></label>
           <label>תיאור מאושר שיופיע בהצעה<textarea name="scope" maxlength="2000" required><?= portal_h($q['scope'] ?? '') ?></textarea></label>
@@ -119,6 +124,7 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
             echo '<li><a href="' . portal_h(portal_url(['tab' => 'quotes', 'quote' => $id])) . '">שדרוג ' . portal_h(strtoupper(substr($id, 0, 8))) . '</a> · ' . portal_h(portal_upgrade_money($cents)) . '</li>';
         } echo '</ul>';
     }
+    portal_upgrade_render_rate_table();
     echo '<h2>' . ($arik ? 'תור שדרוגים לטיפול אריק' : 'הבקשות שלי') . '</h2><ul>';
     foreach (array_slice($recent, 0, 100) as $q) {
         echo '<li><a href="' . portal_h(portal_url(['tab' => 'quotes', 'quote' => $q['id']])) . '">' . portal_h($q['number'] . ' — ' . $q['resident']['name']) . '</a>: ' . portal_h(portal_upgrade_status($q)) . '</li>';
@@ -142,4 +148,31 @@ function portal_upgrade_render_content(array $user, ?array $flash): void
       <button type="submit" class="button button--primary">העבר לאריק</button>
     </form>
     <?php
+}
+
+
+function portal_upgrade_render_rate_table(): void
+{
+    $rates = portal_upgrade_commission_rates();
+    $rows = [
+        ['תכנות לחצן מעבר להגדרת הקבלן', 5000, 'scene_change'],
+        ['תכנות מפסק שלם מעבר להגדרת הקבלן', 20000, 'scene_change'],
+        ['תכנות תרחיש בקונטרולר — לפי שעה', null, 'controller_scene'],
+    ];
+    foreach (portal_upgrade_catalog() as $id => $item) { $rows[] = [$item['name'], $item['cents'], portal_upgrade_product_category($id)]; }
+    $rows[] = ['מסגרת זכוכית נפרדת, לא מסגרת הכלולה בשקע', null, 'glass_frame'];
+    $rows[] = ['שעת התקנה רגילה / שעות עבודה נוספות', null, 'noncommissionable'];
+    echo '<details><summary>טבלת העמלות הפנימית</summary><p>לא מחירון ללקוח. רק אריק מתמחר ושולח הצעה. העמלה מחושבת לכל שורה אחרי הנחה ולפני מע״מ, ורק אחרי שאריק מאשר שהתקבל תשלום. בפיילוט הסכום למעקב ובדיקת סוף החודש, ללא העברה אוטומטית.</p>';
+    echo '<table><thead><tr><th scope="col">שדרוג</th><th scope="col">מחיר בסיס לפני מע״מ</th><th scope="col">עמלה</th><th scope="col">דוגמה ללא הנחה</th></tr></thead><tbody>';
+    foreach ($rows as [$name, $base, $category]) {
+        $rate = $rates[$category];
+        $price = $base === null ? 'לפי הצעת אריק' : portal_upgrade_money($base);
+        if ($category === 'controller_scene') {
+            $base = portal_upgrade_controller_hour_cents();
+            $price = $base === null ? 'תעריף לשעה טרם אושר' : portal_upgrade_money($base);
+        }
+        echo '<tr><th scope="row">' . portal_h($name) . '</th><td>' . portal_h($price) . '</td><td>' . $rate . '%</td><td>' .
+            ($base === null ? '—' : portal_h(portal_upgrade_money(intdiv($base * $rate + 50, 100)))) . '</td></tr>';
+    }
+    echo '</tbody></table></details>';
 }

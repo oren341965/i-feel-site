@@ -24,13 +24,23 @@ function portal_upgrade_month_phase(string $month, ?string $effective): string
     return $month === $effective ? 'pilot' : 'standard';
 }
 
+function portal_upgrade_commission_rates(): array
+{
+    return ['scene_change' => 25, 'controller_scene' => 20, 'gp9' => 15, 'product' => 10, 'glass_frame' => 15, 'noncommissionable' => 0];
+}
+
+function portal_upgrade_product_category(string $id): string
+{
+    return $id === 'frame' ? 'glass_frame' : ($id === 'gp9' ? 'gp9' : 'product');
+}
+
 function portal_upgrade_commission(array $q, string $month): ?array
 {
     $basis = 'after_discount_ex_vat'; // Owner approved per line after discount, before VAT.
     $effective = portal_upgrade_effective_month();
     $phase = portal_upgrade_month_phase($month, $effective);
     if (!in_array($phase, ['pilot', 'standard'], true)) { return null; }
-    $rates = ['scene_change' => 25, 'product' => 10, 'glass_frame' => 15, 'noncommissionable' => 0];
+    $rates = portal_upgrade_commission_rates();
     $cents = 0; $details = [];
     foreach ($q['commission_lines'] as $row) {
         $category = $row['category']; $amount = $row['cents'];
@@ -85,9 +95,9 @@ function portal_upgrade_manage(string $id, array $user, string $action, array $d
             $baseline = $scenes !== [] ? portal_upgrade_reference($data['baseline']) : '';
             $rows = [];
             foreach ($p['lines'] as $line) {
-                $rows[] = ['category' => $line['id'] === 'frame' ? 'glass_frame' : 'product', 'cents' => $line['total_cents']];
+                $rows[] = ['category' => portal_upgrade_product_category($line['id']), 'cents' => $line['total_cents']];
             }
-            foreach ($scenes as $line) { $rows[] = ['category' => 'scene_change', 'cents' => $line['total_cents']]; }
+            foreach ($scenes as $line) { $rows[] = ['category' => $line['basis'] === 'controller_hour' ? 'controller_scene' : 'scene_change', 'cents' => $line['total_cents']]; }
             if ($p['labor_cents'] > 0) { $rows[] = ['category' => 'noncommissionable', 'cents' => $p['labor_cents']]; }
             $q['pricing'] = $p;
             $q['scope'] = $data['scope'];

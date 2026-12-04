@@ -11,11 +11,12 @@ function portal_upgrade_catalog(): array
         'socket1' => ['name' => 'שקע חשמל בודד כולל מסגרת זכוכית', 'model' => 'שקע רגיל בגימור זכוכית', 'cents' => 17500, 'image' => '/assets/glass-sockets/white-glass-power-socket.jpg', 'description' => 'שקע חשמל בודד בגימור זכוכית; מסגרת הזכוכית הבודדת כלולה במחיר.', 'spec' => 'מנגנון וקופסה קיימת תואמים. הגימור אינו מקנה שליטה חכמה.', 'source' => '/glass-socket-products/white-socket/'],
         'socket2' => ['name' => 'שקע חשמל כפול', 'model' => 'שקע כפול בגימור זכוכית', 'cents' => 22500, 'image' => '/assets/glass-sockets/glass-frame-display.jpg', 'description' => 'שתי נקודות חשמל בגימור זכוכית. תמונת סדרת המסגרות להמחשת הגימור.', 'spec' => 'יש לאשר התאמת המנגנון והמסגרת לקופסה הקיימת לפני הזמנה.', 'source' => '/glass-socket-products/white-socket/'],
         'usb' => ['name' => 'שקע USB', 'model' => 'שקע USB בגימור זכוכית', 'cents' => 42500, 'image' => '/assets/glass-sockets/white-glass-usb-socket.jpg', 'description' => 'נקודת טעינה בגימור זכוכית המשתלבת עם שקעי הבית.', 'spec' => 'סוג המחברים והספק הטעינה לפי הדגם שיאושר בהזמנה.', 'source' => '/glass-socket-products/white-socket/'],
+        'alarm_basic' => ['name' => 'מערכת אזעקה אלחוטית בסיסית', 'model' => 'דגם ותכולה לפי מפרט מאושר', 'cents' => 300000, 'image' => '/assets/ifeel-logo.png', 'description' => 'מערכת אזעקה אלחוטית בסיסית. אריק מפרט בהצעה את הרכזת, הרכיבים וההחרגות לפני השליחה.', 'spec' => 'ההרכב והתאימות טעונים אימות לפי האתר. אין להניח שגלאים מסוימים או התקנה כלולים.', 'source' => '/catalogs/'],
         'sensibo' => ['name' => 'יחידת Sensibo IR למזגן', 'model' => 'Sensibo — דגם לפי התאמה', 'cents' => 24500, 'image' => '/shviro-ganei-tikva/assets/sku/sensibo-sky.jpg', 'description' => 'שליטה במזגן תואם באמצעות IR ו-Wi-Fi. בתמונה Sensibo Sky להמחשה.', 'spec' => 'נדרשת התאמת שלט המזגן וקליטת Wi-Fi. המחיר אינו כולל התקנה ותכנות.', 'source' => 'https://sensibo.com/products/sensibo-sky'],
     ];
 }
 
-function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0, string $sceneButtons = '', string $sceneSwitches = ''): array
+function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0, string $sceneButtons = '', string $sceneSwitches = '', string $controllerHours = '0'): array
 {
     if (!preg_match('/^[0-9]{1,2}$/D', $hours) || (int) $hours > 16) {
         throw new InvalidArgumentException('יש לבחור 0 עד 16 שעות שלמות. חלקי שעה דורשים תמחור נפרד מאושר.');
@@ -29,6 +30,17 @@ function portal_upgrade_calculate(array $quantities, string $hours, string $mode
     }
     if ($discount < 0 || $discount > 100) { throw new InvalidArgumentException('הנחה חייבת להיות בין 0 ל־100 אחוז.'); }
     $sceneLines = portal_upgrade_scene_lines($sceneButtons, $sceneSwitches, $discount);
+    if (!preg_match('/^[0-9]{1,2}$/D', $controllerHours) || (int) $controllerHours > 16) {
+        throw new InvalidArgumentException('יש להזין עד 16 שעות שלמות לשינוי תרחיש בקונטרולר.');
+    }
+    if ((int) $controllerHours > 0) {
+        if ($sceneLines !== []) { throw new InvalidArgumentException('שינוי תרחיש בקונטרולר מתומחר בנפרד מתכנות לחצנים ומפסקים.'); }
+        $rate = portal_upgrade_controller_hour_cents();
+        if ($rate === null) { throw new RuntimeException('טרם הוגדר תעריף מאושר לשעת תכנות בקונטרולר. אין להשתמש בתעריף עבודה רגיל או בתעריף הסכם.'); }
+        $unitNet = intdiv($rate * (100 - $discount) + 50, 100);
+        $sceneLines[] = ['basis' => 'controller_hour', 'location' => '', 'quantity' => (int) $controllerHours,
+            'unit_list_cents' => $rate, 'unit_net_cents' => $unitNet, 'total_cents' => $unitNet * (int) $controllerHours];
+    }
     if ($sceneLines !== [] && ((int) $hours !== 0 || $mode !== 'standard')) {
         throw new InvalidArgumentException('אין להוסיף שעות עבודה להצעה עם שורות תכנות תרחישים. עבודה נפרדת דורשת הצעה נפרדת.');
     }
@@ -95,4 +107,11 @@ function portal_upgrade_scene_lines(string $buttons, string $switches, int $disc
         }
     }
     return $lines;
+}
+
+
+function portal_upgrade_controller_hour_cents(): ?int
+{
+    $setting = (string) getenv('IFEEL_UPGRADE_APPROVED_CONTROLLER_SCENE_HOUR_CENTS');
+    return preg_match('/^[1-9][0-9]{0,6}$/D', $setting) ? (int) $setting : null;
 }
