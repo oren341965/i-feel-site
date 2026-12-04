@@ -36,6 +36,7 @@ function portal_page_start(string $title, ?array $user = null): void
     <title><?= portal_h($fullTitle) ?></title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="stylesheet" href="<?= portal_h(portal_base_path()) ?>portal.css?v=<?= portal_h(IFEEL_PORTAL_VERSION) ?>">
+    <link rel="stylesheet" href="<?= portal_h(portal_base_path()) ?>upgrade-quotes.css?v=1">
     <script defer src="<?= portal_h(portal_base_path()) ?>portal.js?v=<?= portal_h(IFEEL_PORTAL_VERSION) ?>"></script>
 </head>
 <body>

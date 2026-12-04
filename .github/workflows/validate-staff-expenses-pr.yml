@@ -8,6 +8,7 @@ on:
       - 'tests/staff-expenses/**'
       - 'tests/external-installer-portal.test.mjs'
       - '.github/workflows/validate-staff-expenses-pr.yml'
+      - 'tools/staff-upgrade-pdf/**'
 
 permissions:
   contents: read
@@ -31,10 +32,82 @@ jobs:
         with:
           php-version: '7.4'
           coverage: none
+          extensions: mbstring, gd
+          tools: composer:v2
 
       - name: Lint and test staff expenses and external installer portals
         run: |
           find public/staff-expenses -maxdepth 1 -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           find public/external-installer -maxdepth 1 -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           php -d upload_max_filesize=12M -d post_max_size=64M -d max_file_uploads=20 tests/staff-expenses/portal-unit.php
+          php tests/staff-expenses/upgrade-quotes-unit.php
           node --test tests/external-installer-portal.test.mjs
+
+      - name: Render equipment and scenes PDFs with a private local engine
+        run: |
+          runtime="$RUNNER_TEMP/ifeel-tech-pdf-runtime"
+          mkdir -p "$runtime"
+          output="$RUNNER_TEMP/ifeel-tech-pdf-fixtures"
+          mkdir -p "$output"
+          cp tools/staff-upgrade-pdf/composer.json tools/staff-upgrade-pdf/composer.lock "$runtime/"
+          composer --working-dir="$runtime" install --no-dev --no-plugins --no-scripts --no-interaction --prefer-dist
+          composer --working-dir="$runtime" audit --no-interaction
+          IFEEL_UPGRADE_TEST_VENDOR="$runtime/vendor" IFEEL_UPGRADE_TEST_OUTPUT="$output" php tests/staff-expenses/upgrade-quotes-unit.php
+      - name: Verify real PDF email reaches an isolated test mailbox
+        run: |
+          set -eu
+          export IFEEL_UPGRADE_TEST_VENDOR="$RUNNER_TEMP/ifeel-tech-pdf-runtime/vendor"
+          IFEEL_UPGRADE_MAIL_FIXTURE="$(mktemp -d "$RUNNER_TEMP/ifeel-mail-pilot.XXXXXX")"
+          export IFEEL_UPGRADE_MAIL_FIXTURE
+          trap 'rm -rf "$IFEEL_UPGRADE_MAIL_FIXTURE"' EXIT
+          cat > "$IFEEL_UPGRADE_MAIL_FIXTURE/capture-sendmail" <<'SH'
+          #!/bin/sh
+          set -euC
+          if [ -f "$IFEEL_UPGRADE_MAIL_FIXTURE/received.eml" ]; then
+            cat > "$IFEEL_UPGRADE_MAIL_FIXTURE/arik-copy.eml"
+          else
+            cat > "$IFEEL_UPGRADE_MAIL_FIXTURE/received.eml"
+          fi
+          SH
+          chmod 700 "$IFEEL_UPGRADE_MAIL_FIXTURE/capture-sendmail"
+          php -d "sendmail_path=$IFEEL_UPGRADE_MAIL_FIXTURE/capture-sendmail" tests/staff-expenses/upgrade-pilot-mail.php
+          python3 - "$IFEEL_UPGRADE_MAIL_FIXTURE" <<'PY'
+          import email, email.policy, hashlib, sys
+          from pathlib import Path
+          box = Path(sys.argv[1])
+          for filename, recipient in [('received.eml', 'resident-pilot@example.invalid'), ('arik-copy.eml', 'arik@i-feel.co.il')]:
+              msg = email.message_from_bytes((box / filename).read_bytes(), policy=email.policy.default)
+              assert msg['to'].addresses[0].addr_spec == recipient
+              assert len(msg['to'].addresses) == 1 and not msg['cc'] and not msg['bcc']
+              assert 'V03-PILOT-FIXTURE' in str(msg['subject'])
+              assert 'V03-PILOT-FIXTURE' in msg.get_body(preferencelist=('plain',)).get_content()
+              attachments = list(msg.iter_attachments())
+              assert len(attachments) == 1
+              part = attachments[0]
+              pdf = part.get_payload(decode=True)
+              assert part.get_content_type() == 'application/pdf' and pdf.startswith(b'%PDF-')
+              assert hashlib.sha256(pdf).hexdigest() == (box / 'expected-sha.txt').read_text().strip()
+          print('Resident and Arik copy each contain the same verified real PDF.')
+          PY
+
+
+      - name: Preserve synthetic PDF samples for RTL and image review
+        uses: actions/upload-artifact@v4
+        with:
+          name: v03-synthetic-proposal-pdfs
+          path: ${{ runner.temp }}/ifeel-tech-pdf-fixtures/*.pdf
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Preserve the audited private-server PDF runtime
+        run: |
+          cd "$RUNNER_TEMP/ifeel-tech-pdf-runtime"
+          composer check-platform-reqs --no-dev
+          tar -czf "$RUNNER_TEMP/ifeel-tech-pdf-private-runtime.tar.gz" composer.json composer.lock vendor
+      - name: Upload private runtime package for authorized installation
+        uses: actions/upload-artifact@v4
+        with:
+          name: v03-reviewed-private-pdf-runtime
+          path: ${{ runner.temp }}/ifeel-tech-pdf-private-runtime.tar.gz
+          if-no-files-found: error
+          retention-days: 3

@@ -162,6 +162,26 @@ execution. Recheck the current source and obtain Oren's exact approval before se
 
 ### Commissioning
 
+#### Employee-portal proposals (owner instruction, 2026-12-04)
+
+The authenticated `/staff-expenses/?tab=quotes` workflow lets employees choose a
+Monday resident, equipment and hours, then review one branded proposal including
+product photographs and integrated specifications. The two-button photograph is
+`/shviro-ganei-tikva/assets/sku/glass-2b.jpg` (Glasswand 2-b w); a single-button
+photograph also exists at `glass-1b.jpg`, but its general service price is not yet
+approved. Do not omit the known two-button photograph or use the GP9 image for it.
+
+Technicians record unpriced internal requests under their personal account. Only
+Arik’s named authenticated account may price and send a single branded PDF
+directly to the verified resident, with an identical copy to Arik. Arik can also
+open a new request and choose resident/equipment directly; his own requests do
+not accrue technician commission. Oren is neither an approver nor recipient.
+The resident's approval is recorded separately from Arik's payment confirmation;
+without confirmed payment, do not proceed with work or accrue technician
+commission. The V03 worker remains draft-only; this is human portal authority
+only. See `docs/staff-upgrade-quotes.md`. Never claim the route is live until its
+approved merge/deployment has been verified.
+
 Owner-approved commercial rates may be installed privately at
 `<runtimeRoot>/config/v03-owner-pricebook.json`. The V03 collector supplies this as
 `v03-owner-pricebook` evidence before public sources. Required metadata includes
