@@ -46,3 +46,11 @@ Install the helper, its existing `agent-knowledge.mjs` dependency and these skil
 references only from reviewed canonical code. Enable each host separately after
 its release and all required files are verified. Existing 14 office worker
 collectors continue to use their existing assignment evidence path.
+
+Maya's canonical commissioning bundle contains only these two modules and two
+references as file dependencies under the sibling directory. It does not install
+the parent marketing manager's `SKILL.md`, runtime or scheduler. Use the existing
+`-UpdateReadOnlyReview` installer path for an already commissioned Maya host,
+with the exact approved merged commit; it preserves config and active schedules.
+The reader remains disabled until the host's existing private config receives
+its separately verified knowledge opt-in. Installation is not activation.
