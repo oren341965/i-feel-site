@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { roleFor } from './worker-roster.mjs';
 import { collectGoogleAdsReadOnly } from '../../google-ads-manager/scripts/google-ads-readonly.mjs';
 import { readSegmentResearch } from './segment-research.mjs';
+import { readAgentKnowledge } from './agent-knowledge.mjs';
 import { SALES_SCHEMA_VERSION } from '../../ai-sales-manager/scripts/analyze-sales.mjs';
 const LIMIT=1024*1024;
 const digest=x=>createHash('sha256').update(x).digest('hex');
@@ -27,6 +28,9 @@ export async function readPublicPage(path,{fetchImpl=fetch}={}) {
 export async function collectRouteEvidence({assignment,configPath,now=new Date(),fetchImpl=fetch,adsCollector=collectGoogleAdsReadOnly}) {
  const role=roleFor(assignment.route);const rows=[];
  const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/u,''));
+ if(config.agentKnowledge?.enabled===true&&!assignment.evidence?.some(row=>row.id==='agent-knowledge')) {
+   rows.push(evidence('agent-knowledge',await readAgentKnowledge({config,route:assignment.route}),now,'verified_existing_artifact'));
+ }
  if(assignment.route==='V03') {
    // Private commercial data stays in the authorized runtime, never in the repository.
    try {

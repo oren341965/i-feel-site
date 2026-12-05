@@ -63,6 +63,10 @@ Code and installable skills come from GitHub; business knowledge comes from the 
 
 ## Office worker commissioning
 
+For optional, hash-pinned role knowledge from the Vault, read
+[role knowledge packets](references/agent-knowledge.md). A synced library alone is
+not worker consumption evidence; preserve the original source dates and limits.
+
 For separate read-only office worker processes, existing morning-runtime integration, receipt integrity and rollout limits, read [office-worker-runtime.md](references/office-worker-runtime.md). This adapter covers 14 office profiles; Maya remains on her own existing V2 runtime. Never equate internal review completion with all 15 autonomous routes or new qualified leads.
 
 ## V03 resident upgrade workspace
