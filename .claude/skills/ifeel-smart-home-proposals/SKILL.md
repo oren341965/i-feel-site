@@ -5,6 +5,16 @@ description: Create, revise, and verify client-facing I FEEL smart-home manageme
 
 # הצעות מחיר I FEEL לבית חכם
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `SMART-HOME-PROPOSALS` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+
+
 ## בחירת מקורות
 
 - פתח את קובץ האקסל המדויק לפי הנתיב ושם הקובץ, ובדוק את כל הלשוניות לפני הסקת מסקנות על היקף המפרט. אם קיימות גרסאות דומות, השווה את תוכנן וזהה איזו גרסה התקבלה למשימה.

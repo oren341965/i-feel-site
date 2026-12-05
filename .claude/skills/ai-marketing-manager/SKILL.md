@@ -5,6 +5,16 @@ description: Lead I Feel marketing and qualified-lead growth across the website,
 
 # I Feel AI Marketing Manager
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](references/role-knowledge-review.md)
+with the fixed role `BROWN` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+
+
 ## Shared communication policy — 2026-12-04
 
 Apply [Maya shared communication authority](../maya-email-maintenance/references/shared-communication-authority.md) before routing or sending.

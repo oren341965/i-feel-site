@@ -5,6 +5,17 @@ description: Maintain Maya's authenticated I Feel Gmail inbox on a recurring thr
 
 # Maya Email Maintenance
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `H03` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+For scheduled review, the active Maya owner must obtain its normal ACK first; preserve the existing lock and deadline.
+
+
 ## Shared communication policy — 2026-12-04
 
 Apply [Maya shared communication authority](references/shared-communication-authority.md) before routing or sending.
