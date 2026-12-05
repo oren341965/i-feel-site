@@ -98,7 +98,7 @@ const jsonLd = JSON.stringify(faqSchema ? [articleSchema, faqSchema] : articleSc
         <section class="mb-12" aria-labelledby="article-video-title">
           <h2 id="article-video-title" class="text-3xl font-bold text-brand-900 mb-4">{video.title}</h2>
           <p class="text-lg leading-8 text-brand-700 mb-5">{video.description}</p>
-          <div class="relative w-full overflow-hidden rounded-2xl bg-brand-100 shadow-sm" style="aspect-ratio: 16 / 9;">
+          <div class="relative w-full overflow-hidden rounded-2xl bg-brand-100 shadow-sm" style={article.slug === "water-leak-sensors-smart-home" ? "aspect-ratio: 9 / 16; max-width: 360px; margin-inline: auto;" : "aspect-ratio: 16 / 9;"}>
             <iframe
               class="absolute inset-0 h-full w-full"
               loading="lazy"

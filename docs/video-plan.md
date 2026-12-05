@@ -110,3 +110,5 @@
 | נושא | קטגוריה | YouTube ID | הטמעה | מצב |
 |---|---|---|---|---|
 | חדר ישיבות עם קירות זכוכית — שליטה בתאורה ובווילונות | חדרי ישיבות ואודיו | `Y8EwY5k84hk` | /video/#glass-meeting-room, /smart-office/#glass-meeting-room-video | ממתין למיזוג ופריסה |
+
+- 2026-12-05: בוצע ביוטיוב, הטמעה מוכנה באתר: איך מגינים על הבית מפני נזקי הצפה? | I FEEL | CydM4x_iy98 | /articles/water-leak-sensors-smart-home/
