@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -444,6 +445,10 @@ test('Maya commissioning export writes parseable BOM-free release pointers under
   const repository = join(root, 'repo');
   const vault = join(root, 'vault');
   const sources = [
+    '.claude/skills/ai-marketing-manager/scripts/read-role-knowledge.mjs',
+    '.claude/skills/ai-marketing-manager/scripts/agent-knowledge.mjs',
+    '.claude/skills/ai-marketing-manager/references/role-knowledge-review.md',
+    '.claude/skills/ai-marketing-manager/references/agent-knowledge.md',
     '.claude/skills/maya-email-maintenance',
     '.claude/skills/maya-instagram-relations',
     '.claude/skills/maya-whatsapp',
@@ -524,7 +529,15 @@ test('Maya commissioning export writes parseable BOM-free release pointers under
       ' -RuntimeRoot '+quote(runtime)+' -UserRoot '+quote(user)+
       ' -UpdateReadOnlyReview -ConfirmMayaWorkstation -ExpectedCommit '+quote(result.commit);
     const receipt = JSON.parse(execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-Command',install],{encoding:'utf8'}));
-    assert.equal(receipt.status,'REVIEW_UPDATE_VERIFIED');assert.equal(receipt.files.length,7);
+    assert.equal(receipt.status,'REVIEW_UPDATE_VERIFIED');assert.equal(receipt.files.length,11);
+    const dependencyRoot = join(user,'.codex','skills','ai-marketing-manager');
+    assert.equal(existsSync(join(dependencyRoot,'SKILL.md')),false);
+    assert.equal(existsSync(join(dependencyRoot,'runtime')),false);
+    for (const relative of ['scripts/read-role-knowledge.mjs','scripts/agent-knowledge.mjs',
+      'references/role-knowledge-review.md','references/agent-knowledge.md']) {
+      assert.equal(readFileSync(join(dependencyRoot,relative),'utf8'),
+        readFileSync(join(REPO,'.claude/skills/ai-marketing-manager',relative),'utf8'));
+    }
     assert.equal(receipt.configUnchanged,true);assert.equal(receipt.schedulersChanged,0);
     assert.equal(readFileSync(configPath,'utf8'),config);
     assert.equal(readFileSync(livePrompt,'utf8'),'synthetic active prompt; preserve exact bytes');

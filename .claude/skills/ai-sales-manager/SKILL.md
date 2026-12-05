@@ -5,6 +5,8 @@ description: "Manage I Feel sales under ai-marketing-manager: audit Monday, coor
 
 # I Feel AI Sales Manager
 
+After existing gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md) for fixed role SHARK using this host's existing private config.
+
 ## Shared communication policy — 2026-12-04
 
 Apply [Maya shared communication authority](../maya-email-maintenance/references/shared-communication-authority.md) before routing or sending.
@@ -63,20 +65,7 @@ expand technical access, or make unsupported transport routes executable.
 
 - `הוקם ע"י השירות` / `הוקם על ידי השירות` means an existing customer missing from CRM, never new acquisition. Apply `references/classification-and-scoring.md` before acquisition reporting.
 
-## Deterministic entrypoints
-
-- Pipeline analysis: `scripts/analyze-sales.mjs`
-- Audit ingestion: `scripts/report-sales-audit.mjs`; only after complete `live_read_only` analysis, using the same telemetry run key and no lead details.
-- Marketing ingestion: `scripts/report-marketing-audit.mjs`; requires separately verified sources, PII-free counters and the same run key.
-- Full-system dry run: `scripts/orchestrate-sales-system.mjs`
-- Bounded daily Google Ads decision: `../google-ads-manager/scripts/google-ads-decision-loop.mjs`
-- Morning dry run: `scripts/morning-run.mjs`; apply the [paid-media cap](references/paid-media-budget-policy.md).
-- Capacity evidence preparation: `scripts/prepare-capacity-evidence.mjs` (pure;
-  requires dated assessments, never infers capacity from owner availability alone).
-  Read [capacity evidence preparation](references/capacity-evidence-preparation.md)
-  before supplying its assessments. Missing actual observations remain UNKNOWN.
-- No-write source preflight: `scripts/preflight-readonly.mjs`
-- Vault boundaries: `scripts/vault-runtime.mjs`, `scripts/maya-vault-bridge.mjs`, `scripts/maya-task-production-runner.mjs`, and `scripts/claude-vault-bridge.mjs`
+Before invoking a command, read [deterministic entrypoints](references/deterministic-entrypoints.md).
 
 Missing evidence or authority is a blocker, not permission to simulate success.
 

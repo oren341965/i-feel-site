@@ -39,7 +39,10 @@ raw mail, credentials, contacts or customer files into this general library.
 For rollout, verify the release hashes on each authorized host, then inspect a real
 assignment's `agent-knowledge` evidence and its correlated worker result. A
 filesystem check or a loader test is not consumption proof. H03/Maya uses its own
-existing runtime and is not commissioned by this office collector; the Vault index
-provides its human-readable role packet, but automatic Maya ingestion remains a
-separate integration until verified. The same limitation applies to manager and
-specialist runtimes that do not call this collector.
+existing runtime and is not commissioned by this office collector. The
+[role knowledge review](role-knowledge-review.md) connects named manager, Maya and
+specialist skill reviews to the same pinned reader through a read-only CLI. It
+preserves each owning run's gates and does not change its receipt schema. Installed
+instructions and a manual read still do not prove automatic consumption; verify
+the actual owning run separately. Runtimes that invoke neither the collector nor
+the skill review remain unconnected.
