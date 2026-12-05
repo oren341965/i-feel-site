@@ -124,10 +124,13 @@ const meta = {
           <h3 class="text-lg font-bold mb-2">{question}</h3>
           <p class="leading-relaxed">{answer}</p>
           {id === 'knx-decisions-before-plaster' && (
-            <p class="mt-2 text-sm leading-relaxed">
+            <div class="mt-2 space-y-2 text-sm leading-relaxed">
+              <p><strong>דוגמה:</strong> אם כבר יש נקודת שליטה בכניסה לסלון וכל מעגלי התאורה הדרושים הוגדרו, אפשר לבחור בהמשך אם הלחצן יפעיל תרחיש ״אירוח״ או ״ערב״, בכפוף ליכולות הציוד. אם רוצים להוסיף לחצן ליד היציאה לגינה או להחליף לחצן במסך שקוע, בקשו מ־I Feel ומהחשמלאי לאשר את המיקום וההכנה לפני הטיח.</p>
+              <p>
               <a class="underline" href="https://sid.siemens.com/v/u/A6V14838947">מפרט משפחת Siemens GAMMA KNX</a>
               {' · '}<a class="underline" href="/projects/smart-villa-caesarea/#brands">דוגמת שילוב של מפסקי Siemens KNX וממשק Control4 בווילה בקיסריה</a>
-            </p>
+              </p>
+            </div>
           )}
         </div>
       ))}
