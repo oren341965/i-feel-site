@@ -68,26 +68,32 @@ const jsonLd = JSON.stringify(faqSchema ? [articleSchema, faqSchema] : articleSc
 ---
 <BaseLayout title={title} description={article.description} canonical={canonical} ogTitle={article.title} ogDescription={article.description} ogUrl={canonical} ogImage={ogImage} jsonLd={jsonLd} robots={article.noindex ? 'noindex, nofollow, noarchive' : undefined}>
   <article class="bg-white">
-    <header class="bg-brand-900 text-white py-14 md:py-18">
+    <header class="bg-brand-900 text-white py-9 md:py-14">
       <div class="max-w-4xl mx-auto px-4">
         <a href="/articles/" class="text-accent-400 font-semibold hover:text-accent-300">מאמרים</a>
         <p class="mt-4 text-sm text-brand-200">{article.category} · עודכן {article.updated}</p>
         <h1 class="mt-4 text-4xl md:text-5xl font-extrabold leading-tight">{article.title}</h1>
         <p class="mt-5 text-lg text-brand-100">{article.description}</p>
+        {video && (
+          <a href="#article-video" class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-brand-900 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">לצפייה בסרטון</a>
+        )}
       </div>
     </header>
 
     {article.image && (
-      <figure class="max-w-5xl mx-auto px-4 -mt-8 md:-mt-10">
+      <figure class="max-w-4xl mx-auto px-4 pt-5 md:pt-7">
         <img
           src={article.image}
           alt={article.imageAlt ?? article.title}
           width={article.imageWidth ?? 1600}
           height={article.imageHeight ?? 1067}
           loading="eager"
+          fetchpriority="high"
+          decoding="async"
           class:list={[
-            "w-full h-auto rounded-xl shadow-lg object-cover",
-            article.imageCrop && "max-h-[34rem]",
+            "w-full h-auto rounded-xl bg-brand-100",
+            article.imageCrop && "max-h-[34rem] object-cover",
+            article.slug === 'water-leak-sensors-smart-home' && "max-h-[24rem] bg-brand-900 object-contain",
           ]}
         />
       </figure>
@@ -95,7 +101,7 @@ const jsonLd = JSON.stringify(faqSchema ? [articleSchema, faqSchema] : articleSc
 
     <div class="max-w-4xl mx-auto px-4 py-12">
       {video && (
-        <section class="mb-12" aria-labelledby="article-video-title">
+        <section id="article-video" class="mb-12 scroll-mt-28" aria-labelledby="article-video-title">
           <h2 id="article-video-title" class="text-3xl font-bold text-brand-900 mb-4">{video.title}</h2>
           <p class="text-lg leading-8 text-brand-700 mb-5">{video.description}</p>
           <div class="relative w-full overflow-hidden rounded-2xl bg-brand-100 shadow-sm" style={article.slug === "water-leak-sensors-smart-home" ? "aspect-ratio: 9 / 16; max-width: 360px; margin-inline: auto;" : "aspect-ratio: 16 / 9;"}>
@@ -108,7 +114,10 @@ const jsonLd = JSON.stringify(faqSchema ? [articleSchema, faqSchema] : articleSc
               allowfullscreen
             ></iframe>
           </div>
-          {article.slug === "water-leak-sensors-smart-home" && <p class="mt-4"><a class="font-bold text-accent-700 underline" href="https://www.youtube.com/watch?v=CydM4x_iy98">לצפייה בסרטון גם ב-YouTube</a> · <a class="text-brand-700 underline" href="/equipment/abb-swm4-rn-water-leak-detector/">גלאי הצפה ליישומי בקרת מבנה</a></p>}
+          <p class="mt-4">
+            <a class="font-bold text-accent-700 underline" href={`https://www.youtube.com/watch?v=${video.id}`}>לצפייה בסרטון גם ב־YouTube</a>
+            {article.slug === "water-leak-sensors-smart-home" && <> · <a class="text-brand-700 underline" href="/equipment/abb-swm4-rn-water-leak-detector/">גלאי הצפה ליישומי בקרת מבנה</a></>}
+          </p>
         </section>
       )}
 

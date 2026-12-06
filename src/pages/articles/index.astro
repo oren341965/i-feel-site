@@ -1,11 +1,127 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleTeaser from '../../components/ArticleTeaser.astro';
 import { articles } from '../../data/articles';
 
 const title = 'מאמרים ומדריכים | i-feel';
 const description = 'מדריכי i-feel לבית חכם, KNX, בקרת מבנה BMS, שדרוג בית קיים, יזמים, אדריכלים ושירות.';
 const canonical = 'https://i-feel.co.il/articles/';
 const publicArticles = articles.filter((article) => !article.hidden);
+
+const editorialCards = [
+  {
+    "href": "/articles/touchwand-inwand-zwave-switch-module/",
+    "title": "מודול InWand מאחורי מפסק רגיל",
+    "description": "התאמת מפסק ועומס, מקום בקופסה ומה בודקים בסביבת חדר רחצה.",
+    "category": "בית חכם · Touchwand · Z-Wave",
+    "image": {
+      "src": "/assets/articles/touchwand-inwand-double-module.jpg",
+      "alt": "מודול InWand של Touchwand",
+      "fit": "contain"
+    }
+  },
+  {
+    "href": "/articles/siemens-building-x/",
+    "title": "Siemens Building X: בקרת מבנה בענן",
+    "description": "איך מחברים נתוני אנרגיה ותפעול, למי הפלטפורמה מתאימה ואיך בודקים את החיסכון בפועל.",
+    "category": "בקרת מבנה · Siemens · ניהול אנרגיה"
+  },
+  {
+    "href": "/articles/siemens-knx-dali-n14114-n14132-ets64-commissioning/",
+    "title": "Siemens N 141/14 ו-N 141/32: תכנון KNX/DALI-2 עם ETS 6.4",
+    "description": "בחירת Gateway, DT8, חיישנים, ETS 6.4, Commissioning ואבחון תקלות.",
+    "category": "חדש · Siemens · KNX · DALI-2"
+  },
+  {
+    "href": "/articles/knx-bacnet-gateway-server-client-bms/",
+    "title": "KNX ו-BACnet: איך בוחרים Gateway ל-BMS?",
+    "description": "Server מול Client, מיפוי נקודות, COV, BACnet/SC, Modbus ושילוב עם Siemens Desigo.",
+    "category": "חדש · KNX · BACnet · BMS"
+  },
+  {
+    "href": "/articles/knx-indoor-air-quality-co2-bms/",
+    "title": "איכות אוויר ב-KNX וב-BMS: מחיישן CO₂ לבקרת אוורור",
+    "description": "מפת נקודות, משוב VAV ובדיקת פערי נתונים בין החיישן, ETS ו-BMS."
+  },
+  {
+    "href": "/articles/matrix-headquarters-knx-building-control/",
+    "title": "מטה חדש, שליטה חכמה: I Feel במטריקס בכפר סבא",
+    "description": "תאורה ומיזוג בכל הקומות, תזמון אוטומטי ודיווח על חריגות במטה החדש, עם ציוד Siemens ומערכת שליטה של ABB.",
+    "category": "חדש · פרויקט · בקרת מבנה · KNX"
+  },
+  {
+    "href": "/articles/knx-ip-secure-remote-access-checklist/",
+    "title": "KNX IP Secure: רשימת בדיקות מעשית לאבטחת מערכת קיימת",
+    "description": "פורט 3671, KNX Standard v3.0.5, גישה ללא VPN, VLAN, גיבויי ETS6.4 ורשימת מסירה לבית ולמבנה.",
+    "category": "חדש · KNX · אבטחה · ETS"
+  },
+  {
+    "href": "/articles/knx-awards-2026-smart-building-trends/",
+    "title": "KNX Awards 2026: הזוכים ו-6 מגמות שמשנות את KNX ובקרת המבנה",
+    "description": "אבטחת IP, ETS6.4, אנרגיה, איכות אוויר ואינטגרציה עם BMS — מה כדאי ליישם כבר עכשיו בפרויקטים בישראל.",
+    "category": "חדש · KNX · BMS · 2026"
+  },
+  {
+    "href": "/articles/siemens-knx-push-button-interface/",
+    "title": "ממשק לחצנים KNX של Siemens: חיבור מפסק חוץ מוגן מים",
+    "description": "שניים או ארבעה ערוצים, מק״טים, תמונות מוצר, IP20 ומיקום הממשק בתוך המבנה.",
+    "category": "KNX · Siemens · מפסקי חוץ"
+  },
+  {
+    "href": "/articles/knx-dimmers-triac-0-10v-dali2/",
+    "title": "דימרים לבית חכם KNX — טריאק, 0–10V או DALI-2?",
+    "description": "הבדלים, בקרי Siemens, בדיקות תאימות ושאלון בן שלוש שאלות לפני רכישת גופי תאורה.",
+    "category": "תאורה · KNX · Siemens"
+  },
+  {
+    "href": "/articles/smart-home-security-knx-ai-guide/",
+    "title": "הבית החכם שלכם יכול לעשות יותר: אבטחה, שדרוגים ושירות עם I Feel",
+    "description": "גלאי KNX והצפה, אזעקה, מצלמות ואינטרקום: פתרונות מהשטח, שדרוג הבית ושירות גם למערכות שנרכשו מספק אחר.",
+    "category": "בית חכם · אבטחה · KNX · AI"
+  },
+  {
+    "href": "/articles/ashrae-siemens-desigo-building-standards/",
+    "title": "ASHRAE, Siemens Desigo ותקני בקרת מבנה: מה הקשר ביניהם?",
+    "description": "איך תקני אוורור, אנרגיה ו-BACnet מתורגמים לתכנון, אינטגרציה ו-Commissioning של מערכת בקרת מבנה.",
+    "category": "בקרת מבנה · תקנים · Siemens Desigo"
+  },
+  {
+    "href": "/articles/epbd-bacs-building-automation-desigo/",
+    "title": "EPBD ו-BACS: אירופה הופכת אוטומציית מבנים לדרישה תפעולית",
+    "description": "הכיוון האירופי עובר מניטור פסיבי למדידה, זיהוי ירידה ביעילות ואופטימיזציה רציפה. כך i-feel ו-Siemens Desigo מסייעות למבנים בישראל.",
+    "category": "בקרת מבנה ואנרגיה"
+  },
+  {
+    "href": "/articles/roborock-smart-home-integration-2026/",
+    "title": "Roborock בבית החכם: שואבים, רובוטים ותרחישי אוטומציה עם i-feel",
+    "description": "החידושים של Roborock ב-2026 וכיצד i-feel משלבת שואבים ורובוטים נתמכים עם הפעלה מרחוק, תזמונים, סטטוסים ותרחישים של כל הבית.",
+    "category": "בית חכם ורובוטיקה"
+  }
+] as const;
+
+const waterLeakArticle = publicArticles.find((article) => article.slug === 'water-leak-sensors-smart-home');
+const highlights = [
+  ...(waterLeakArticle ? [{
+    href: `/articles/${waterLeakArticle.slug}/`,
+    title: waterLeakArticle.title,
+    description: waterLeakArticle.description,
+    category: 'בית חכם · סרטון',
+    image: waterLeakArticle.image ? { src: waterLeakArticle.image, alt: waterLeakArticle.imageAlt ?? '' } : undefined,
+  }] : []),
+  {
+    href: '/structure-control/projects/iscar/',
+    title: 'בקרת מבנה ותאורת DALI בפרויקט ישקר בתפן',
+    description: 'תאורה לפי אזורים וממשק ניהול מרכזי. תמונות וסרטון מפרויקט I FEEL.',
+    category: 'בקרת מבנה · פרויקט מהשטח',
+    image: { src: '/structure-control/projects/iscar/iscar-office-dali-lighting.jpeg', alt: 'תאורה במשרדי ישקר בתפן' },
+  },
+  {
+    href: '/dmx-home-lighting/',
+    title: 'תאורת אווירה בבית: שליטה בצבע ובעמעום',
+    description: 'תאורת אווירה לצד תאורה יומיומית, עם סרטון הדגמה ממערכת בית חכם.',
+    category: 'תאורה · סרטון',
+  },
+];
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -40,10 +156,10 @@ const jsonLd = JSON.stringify({
 });
 ---
 <BaseLayout title={title} description={description} canonical={canonical} ogTitle={title} ogDescription={description} ogUrl={canonical} jsonLd={jsonLd}>
-  <section class="bg-brand-900 text-white py-16 md:py-20">
-    <div class="max-w-7xl mx-auto px-4">
+  <section class="bg-brand-900 text-white py-8 md:py-12">
+    <div class="max-w-6xl mx-auto px-4">
       <p class="text-accent-400 font-semibold mb-3">מרכז ידע</p>
-      <h1 class="text-4xl md:text-5xl font-extrabold mb-5">מאמרים ומדריכים</h1>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4">מאמרים ומדריכים</h1>
       <p class="max-w-3xl text-lg text-brand-100">
         מדריכים מעשיים לבית חכם, KNX, בקרת מבנה BMS, שדרוגים, יזמים ואדריכלים. מפרטי מוצרים ושרטוטי CAD/DWG נמצאים בנפרד באזור מוצרים ומפרטים.
       </p>
@@ -55,88 +171,20 @@ const jsonLd = JSON.stringify({
     </div>
   </section>
 
-  <section class="py-14 bg-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <article class="border border-brand-200 rounded-lg p-6 bg-white">
-          <div class="text-sm font-semibold text-accent-700 mb-3">בית חכם · Touchwand · Z-Wave</div>
-          <h2 class="text-2xl font-bold mb-3"><a class="hover:text-accent-600" href="/articles/touchwand-inwand-zwave-switch-module/">מודול InWand מאחורי מפסק רגיל</a></h2>
-          <p class="text-brand-700">התאמת מפסק ועומס, מקום בקופסה ומה בודקים בסביבת חדר רחצה.</p>
-        </article>
-        <article class="border border-accent-200 rounded-lg p-6 bg-accent-50 shadow-sm">
-          <div class="text-sm font-semibold text-accent-700 mb-3">בקרת מבנה · Siemens · ניהול אנרגיה</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug"><a href="/articles/siemens-building-x/" class="hover:text-accent-600">Siemens Building X: בקרת מבנה בענן</a></h2>
-          <p class="text-brand-700 mb-5">איך מחברים נתוני אנרגיה ותפעול, למי הפלטפורמה מתאימה ואיך בודקים את החיסכון בפועל.</p>
-          <a href="/articles/siemens-building-x/" class="text-accent-700 font-bold">לכתבה על Building X</a>
-        </article>
-        <article class="border border-accent-200 rounded-lg p-6 bg-accent-50 shadow-sm">
-          <div class="text-sm font-semibold text-accent-700 mb-3">חדש · Siemens · KNX · DALI-2</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug"><a href="/articles/siemens-knx-dali-n14114-n14132-ets64-commissioning/" class="hover:text-accent-600">Siemens N 141/14 ו-N 141/32: תכנון KNX/DALI-2 עם ETS 6.4</a></h2>
-          <p class="text-brand-700 mb-5">בחירת Gateway, DT8, חיישנים, ETS 6.4, Commissioning ואבחון תקלות.</p>
-          <a href="/articles/siemens-knx-dali-n14114-n14132-ets64-commissioning/" class="text-accent-700 font-bold">למדריך Siemens DALI-2</a>
-        </article>
-        <article class="border border-accent-200 rounded-lg p-6 bg-accent-50 shadow-sm">
-          <div class="text-sm font-semibold text-accent-700 mb-3">חדש · KNX · BACnet · BMS</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug"><a href="/articles/knx-bacnet-gateway-server-client-bms/" class="hover:text-accent-600">KNX ו-BACnet: איך בוחרים Gateway ל-BMS?</a></h2>
-          <p class="text-brand-700 mb-5">Server מול Client, מיפוי נקודות, COV, BACnet/SC, Modbus ושילוב עם Siemens Desigo.</p>
-          <a href="/articles/knx-bacnet-gateway-server-client-bms/" class="text-accent-700 font-bold">למדריך האינטגרציה</a>
-        </article><article class="rounded-xl border border-brand-100 bg-white p-6"><h2 class="text-2xl font-bold"><a href="/articles/knx-indoor-air-quality-co2-bms/">איכות אוויר ב-KNX וב-BMS: מחיישן CO₂ לבקרת אוורור</a></h2><p class="mt-3">מפת נקודות, משוב VAV ובדיקת פערי נתונים בין החיישן, ETS ו-BMS.</p></article>
-<article class="border border-accent-200 rounded-lg p-6 bg-accent-50 shadow-sm"><div class="text-sm font-semibold text-accent-700 mb-3">חדש · פרויקט · בקרת מבנה · KNX</div><h2 class="text-2xl font-bold mb-3 leading-snug"><a href="/articles/matrix-headquarters-knx-building-control/">מטה חדש, שליטה חכמה: I Feel במטריקס בכפר סבא</a></h2><p class="text-brand-700 mb-5">תאורה ומיזוג בכל הקומות, תזמון אוטומטי ודיווח על חריגות במטה החדש, עם ציוד Siemens ומערכת שליטה של ABB.</p><a href="/articles/matrix-headquarters-knx-building-control/" class="text-accent-700 font-bold">לכתבת הפרויקט</a></article>
-        <article class="border border-accent-200 rounded-lg p-6 bg-accent-50 shadow-sm">
-          <div class="text-sm font-semibold text-accent-700 mb-3">חדש · KNX · אבטחה · ETS</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug"><a href="/articles/knx-ip-secure-remote-access-checklist/" class="hover:text-accent-600">KNX IP Secure: רשימת בדיקות מעשית לאבטחת מערכת קיימת</a></h2>
-          <p class="text-brand-700 mb-5">פורט 3671, KNX Standard v3.0.5, גישה ללא VPN, VLAN, גיבויי ETS6.4 ורשימת מסירה לבית ולמבנה.</p>
-          <a href="/articles/knx-ip-secure-remote-access-checklist/" class="text-accent-700 font-bold">למדריך האבטחה</a>
-        </article>
-        <article class="border border-accent-200 rounded-lg p-6 bg-accent-50 shadow-sm">
-          <div class="text-sm font-semibold text-accent-700 mb-3">חדש · KNX · BMS · 2026</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug"><a href="/articles/knx-awards-2026-smart-building-trends/" class="hover:text-accent-600">KNX Awards 2026: הזוכים ו-6 מגמות שמשנות את KNX ובקרת המבנה</a></h2>
-          <p class="text-brand-700 mb-5">אבטחת IP, ETS6.4, אנרגיה, איכות אוויר ואינטגרציה עם BMS — מה כדאי ליישם כבר עכשיו בפרויקטים בישראל.</p>
-          <a href="/articles/knx-awards-2026-smart-building-trends/" class="text-accent-700 font-bold">למאמר המלא</a>
-        </article>
-        <article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm"><div class="text-sm font-semibold text-accent-600 mb-3">KNX · Siemens · מפסקי חוץ</div><h2 class="text-2xl font-bold mb-3"><a href="/articles/siemens-knx-push-button-interface/">ממשק לחצנים KNX של Siemens: חיבור מפסק חוץ מוגן מים</a></h2><p class="text-brand-600 mb-5">שניים או ארבעה ערוצים, מק״טים, תמונות מוצר, IP20 ומיקום הממשק בתוך המבנה.</p><a href="/articles/siemens-knx-push-button-interface/" class="text-accent-700 font-bold">למדריך החיבור והתכנון</a></article>
-<article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm"><div class="text-sm font-semibold text-accent-600 mb-3">תאורה · KNX · Siemens</div><h2 class="text-2xl font-bold mb-3"><a href="/articles/knx-dimmers-triac-0-10v-dali2/">דימרים לבית חכם KNX — טריאק, 0–10V או DALI-2?</a></h2><p class="text-brand-600 mb-5">הבדלים, בקרי Siemens, בדיקות תאימות ושאלון בן שלוש שאלות לפני רכישת גופי תאורה.</p><a href="/articles/knx-dimmers-triac-0-10v-dali2/" class="text-accent-700 font-bold">למדריך ולשאלון</a></article>
-        <article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition">
-          <div class="text-sm font-semibold text-accent-600 mb-3">בית חכם · אבטחה · KNX · AI</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug">
-            <a href="/articles/smart-home-security-knx-ai-guide/" class="hover:text-accent-600">הבית החכם שלכם יכול לעשות יותר: אבטחה, שדרוגים ושירות עם I Feel</a>
-          </h2>
-          <p class="text-brand-600 mb-5">גלאי KNX והצפה, אזעקה, מצלמות ואינטרקום: פתרונות מהשטח, שדרוג הבית ושירות גם למערכות שנרכשו מספק אחר.</p>
-          <a href="/articles/smart-home-security-knx-ai-guide/" class="inline-flex items-center text-accent-700 font-bold hover:text-accent-600">קרא את המאמר המלא</a>
-        </article>
-        <article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition">
-          <div class="text-sm font-semibold text-accent-600 mb-3">בקרת מבנה · תקנים · Siemens Desigo</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug">
-            <a href="/articles/ashrae-siemens-desigo-building-standards/" class="hover:text-accent-600">ASHRAE, Siemens Desigo ותקני בקרת מבנה: מה הקשר ביניהם?</a>
-          </h2>
-          <p class="text-brand-600 mb-5">איך תקני אוורור, אנרגיה ו-BACnet מתורגמים לתכנון, אינטגרציה ו-Commissioning של מערכת בקרת מבנה.</p>
-          <a href="/articles/ashrae-siemens-desigo-building-standards/" class="inline-flex items-center text-accent-700 font-bold hover:text-accent-600">קרא את המאמר המלא</a>
-        </article>
-        <article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition">
-          <div class="text-sm font-semibold text-accent-600 mb-3">בקרת מבנה ואנרגיה</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug">
-            <a href="/articles/epbd-bacs-building-automation-desigo/" class="hover:text-accent-600">EPBD ו-BACS: אירופה הופכת אוטומציית מבנים לדרישה תפעולית</a>
-          </h2>
-          <p class="text-brand-600 mb-5">הכיוון האירופי עובר מניטור פסיבי למדידה, זיהוי ירידה ביעילות ואופטימיזציה רציפה. כך i-feel ו-Siemens Desigo מסייעות למבנים בישראל.</p>
-          <a href="/articles/epbd-bacs-building-automation-desigo/" class="inline-flex items-center text-accent-700 font-bold hover:text-accent-600">קרא את המאמר המלא</a>
-        </article>
-        <article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition">
-          <div class="text-sm font-semibold text-accent-600 mb-3">בית חכם ורובוטיקה</div>
-          <h2 class="text-2xl font-bold mb-3 leading-snug">
-            <a href="/articles/roborock-smart-home-integration-2026/" class="hover:text-accent-600">Roborock בבית החכם: שואבים, רובוטים ותרחישי אוטומציה עם i-feel</a>
-          </h2>
-          <p class="text-brand-600 mb-5">החידושים של Roborock ב-2026 וכיצד i-feel משלבת שואבים ורובוטים נתמכים עם הפעלה מרחוק, תזמונים, סטטוסים ותרחישים של כל הבית.</p>
-          <a href="/articles/roborock-smart-home-integration-2026/" class="inline-flex items-center text-accent-700 font-bold hover:text-accent-600">קרא את המאמר המלא</a>
-        </article>
-        {publicArticles.map((article) => (
-          <article class="border border-brand-100 rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition">
-            <div class="text-sm font-semibold text-accent-600 mb-3">{article.category}</div>
-            <h2 class="text-2xl font-bold mb-3 leading-snug">
-              <a href={`/articles/${article.slug}/`} class="hover:text-accent-600">{article.title}</a>
-            </h2>
-            <p class="text-brand-600 mb-5">{article.description}</p>
-            <a href={`/articles/${article.slug}/`} class="inline-flex items-center text-accent-700 font-bold hover:text-accent-600">קרא את המאמר המלא</a>
-          </article>
+  <section class="py-8 md:py-12 bg-brand-50">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="mb-8 md:mb-10" aria-labelledby="articles-highlight-title">
+        <h2 id="articles-highlight-title" class="mb-4 text-2xl font-extrabold text-brand-900">לקריאה ולצפייה</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {highlights.map((card) => <ArticleTeaser {...card} />)}
+        </div>
+      </div>
+      <h2 class="mb-4 text-2xl font-extrabold text-brand-900">כל המאמרים והמדריכים</h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {editorialCards.map((card) => <ArticleTeaser {...card} />)}
+        {publicArticles.filter((article) => article.slug !== 'water-leak-sensors-smart-home').map((article) => (
+          <ArticleTeaser href={`/articles/${article.slug}/`} title={article.title} description={article.description}
+            category={article.category} image={article.image ? { src: article.image, alt: article.imageAlt ?? '' } : undefined} />
         ))}
       </div>
       <div class="mt-10 rounded-2xl bg-brand-50 border border-brand-100 p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
