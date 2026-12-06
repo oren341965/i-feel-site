@@ -77,7 +77,7 @@ for (const expected of ['D-CITY', 'קמפוס רכבת קיסריה', 'הדסה 
 }
 const structureSchemas = [...structure.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((match) => JSON.parse(match[1]));
 const faqNode = structureSchemas.flatMap((schema) => schema['@graph'] ?? [schema]).find((node) => node['@type'] === 'FAQPage');
-if (!faqNode || faqNode.mainEntity?.length !== 7) errors.push(`structure-control: expected 7 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
+if (!faqNode || faqNode.mainEntity?.length !== 8) errors.push(`structure-control: expected 8 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
 
 const contractorPage = await readFile(path.join(distRoot, 'contractor-customer-care/index.html'), 'utf8');
 if (!contractorPage.includes('href="/lp/smart-home-developers/"')) {
