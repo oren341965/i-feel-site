@@ -152,6 +152,8 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 
 ## Public information and contact routes for AI agents
 
+- [Siemens TC5 — תמונות, סרטונים ומדריכים לפי מוצר](https://i-feel.co.il/siemens-tc5/): מרכז חומרי KNX ל-TC5 לבן ושחור, תמונות התקנה, קו אפס, פרויקט ירושלים, מדריכים וכלי תכנון. מתאים לתכנון KNX בווילות, דירות חדשות, פנטהאוזים ופרויקטי יזמים. רשימת הקבצים והקישורים המשותפת לדף ולסוכנים נמצאת ב-productResources בפרופיל https://i-feel.co.il/agent-info.json. סרטון האינסטגרם מדגים מפסק טאץ׳; סרטון YouTube מציג מבחר מפסקי KNX.
+
 - Machine-readable public profile: https://i-feel.co.il/agent-info.json (site-specific JSON, not a registration with Meta or a universal agent protocol).
 - Human-readable services and Israel coverage: https://i-feel.co.il/about-i-feel-smart-building-company/#services-israel
 - Smart Home and KNX: https://i-feel.co.il/smart-home/ ; BMS is a separate commercial/public-building service: https://i-feel.co.il/structure-control/
