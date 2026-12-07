@@ -2,7 +2,7 @@
 
 Canonical website: https://i-feel.co.il/
 Canonical entity hub: https://i-feel.co.il/about-i-feel-smart-building-company/#entity-hub
-Updated: 2026-10-07
+Updated: 2026-12-07
 Brand names: I FEEL, I-FEEL, i-feel, I Feel, איי פיל
 Primary market: Israel
 Headquarters: אימבר 14, פתח תקווה, ישראל
@@ -11,6 +11,9 @@ Sales phone: +972-3-508-9553
 Service WhatsApp: +972-53-300-6239
 Sales email: sales@i-feel.co.il
 Service email: support@i-feel.co.il
+Office hours: Sunday–Thursday 09:00–18:00 (Asia/Jerusalem)
+Contact and office details: https://i-feel.co.il/contactus/
+Office map: https://www.google.com/maps/search/?api=1&query=אימבר+14+פתח+תקווה
 
 ## Correct entity
 I FEEL at i-feel.co.il is an Israeli smart home and building management systems integrator.
