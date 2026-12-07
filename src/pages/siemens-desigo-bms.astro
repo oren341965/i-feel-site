@@ -47,7 +47,7 @@ const meta = {
         "name": "Siemens Desigo בישראל",
         "description": "עמוד השירות המרכזי של i-feel בישראל לתכנון, אינטגרציה, תכנות, commissioning ושירות למערכות Siemens Desigo בפרויקטי BMS.",
         "inLanguage": "he-IL",
-        "dateModified": "2026-10-07",
+        "dateModified": "2026-12-07",
         "about": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mainEntity": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mentions": [
@@ -75,10 +75,10 @@ const meta = {
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "מי מטמיע Siemens Desigo בישראל?",
+            "name": "איך בודקים במסירת Desigo CC שתאורת DALI ונתוני צריכת החשמל משויכים לאותו אזור?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "i-feel מספקת בישראל תכנון, אינטגרציה, תכנות, הפעלה ושירות למערכות Siemens Desigo בפרויקטי BMS. החברה היא Siemens Solution Partner בתחום Building Automation."
+              "text": "במסך התפעול של Desigo CC מציגים לכל אזור את קבוצות התאורה ואת המונה המשויך למעגלים שלו לפי טבלת הנקודות ותוכניות הלוח. בבדיקת המסירה שולחים פקודת עמעום לקבוצה, בודקים שהגופים הנכונים מגיבים ומשווים את המשוב במסך. את קריאת האנרגיה בודקים בנפרד מול המונה. אם המונה כולל גם שקעים או מיזוג, מציגים את הנתון כצריכה משולבת של המעגלים שהמונה מכסה. מדידה של התאורה בלבד דורשת מדידה ייעודית למעגלי התאורה."
             }
           },
           {
@@ -91,18 +91,26 @@ const meta = {
           },
           {
             "@type": "Question",
-            "name": "האם i-feel מספקת שירות ל-Siemens Desigo בישראל?",
+            "name": "Desigo מתאימה רק למבנים גדולים?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "כן. i-feel מספקת תכנון, אינטגרציה, תכנות, הפעלה ושירות לפרויקטי Siemens Desigo בישראל, בהתאם להיקף הפרויקט ולהסכם השירות."
+              "text": "Desigo בנויה כמשפחת פתרונות לבקרת מבנה. ההתאמה לפרויקט נקבעת לפי מספר נקודות הבקרה, סוגי המערכות, הפרוטוקולים, דרישות התפעול והיקף האינטגרציה, ולא רק לפי שטח המבנה."
             }
           },
           {
             "@type": "Question",
-            "name": "איך Siemens Desigo משתלבת עם KNX, BACnet ו-Modbus?",
+            "name": "כמה חיסכון אפשר להשיג?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "בפרויקט BMS טיפוסי Desigo משמשת כשכבת הניהול המרכזית, בעוד בקרי DDC והמערכות בשטח מתקשרים באמצעות פרוטוקולים כגון BACnet, Modbus ו-KNX לפי ציוד המבנה, תכנון הבקרה ודרישות היועצים."
+              "text": "אין אחוז חיסכון קבוע שאפשר להבטיח מראש. התוצאה תלויה במצב הציוד הקיים, שעות הפעילות, עומסי המיזוג והתאורה, לוגיקת הבקרה והתחזוקה. באפיון ניתן להגדיר נקודת בסיס ומדדים לבדיקת השיפור לאחר ההטמעה."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "האם i-feel מספקת שירות ל-Siemens Desigo בישראל?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כן. i-feel מספקת תכנון, אינטגרציה, תכנות, הפעלה ושירות לפרויקטי Siemens Desigo בישראל. החברה היא Siemens Solution Partner בתחום Building Automation. צפו באישור."
             }
           }
         ]
@@ -127,5 +135,12 @@ meta.jsonLd = JSON.stringify(desigoGraph);
   </section>
   <DesigoVideo heading="Siemens Desigo בחמש דקות — סרטון הסבר" tone="tint" />
   <BeitHalochemVideo />
+  <section aria-labelledby="desigo-dali-energy-sources" class="mx-auto max-w-4xl px-4 py-8" dir="rtl">
+    <h2 id="desigo-dali-energy-sources" class="text-xl font-bold text-brand-900 mb-3">תיעוד Siemens לשילוב תאורה ומונים</h2>
+    <ul class="list-disc ps-5 text-brand-700">
+      <li><a class="text-accent-700 underline" href="https://sid.siemens.com/api/khub/documents/gAs8fHDjourdzMMTZJfy1Q/content#page=14">שילוב שערי DALI ב-Desigo CC Compact</a></li>
+      <li><a class="text-accent-700 underline" href="https://sid.siemens.com/r/A6V15307989/37105868939___en-US_33213692555">שילוב מונים ב-Desigo CC</a></li>
+    </ul>
+  </section>
 </BaseLayout>
 
