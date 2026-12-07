@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-10-07",
+  "updated": "2026-12-07",
   "company": "I FEEL",
   "website": "https://i-feel.co.il/",
   "profileUrl": "https://i-feel.co.il/about-i-feel-smart-building-company/",
@@ -24,6 +24,7 @@
       "description": "Smart Home: תכנון, אינטגרציה, התקנה, תכנות ושירות לדירות ולבתים פרטיים בישראל.",
       "services": [
         { "name": "תכנון ותכנות KNX", "url": "https://i-feel.co.il/knx-smart-home/" },
+        { "name": "Siemens TC5 — תמונות, סרטונים ומדריכים", "url": "https://i-feel.co.il/siemens-tc5/" },
         { "name": "בית חכם לדירה קיימת", "url": "https://i-feel.co.il/wireless-smart-home-existing-apartment/" },
         { "name": "בית חכם לבית פרטי ולווילה", "url": "https://i-feel.co.il/smart-home-villa/" },
         { "name": "שילוב מצלמות, אזעקה ואינטרקום", "url": "https://i-feel.co.il/articles/smart-home-security-knx-ai-guide/" },
