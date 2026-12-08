@@ -122,6 +122,37 @@ meta.jsonLd = JSON.stringify(eilatVideoGraph);
     </div>
   </section>
   <Fragment set:html={pageContent} />
+  <section id="knx-bus-cable" class="bg-brand-50 border-y border-brand-100 py-10" dir="rtl" aria-labelledby="knx-bus-cable-title">
+    <div class="max-w-4xl mx-auto px-4">
+      <h2 id="knx-bus-cable-title" class="text-2xl font-bold text-brand-900 mb-3">כבל תקשורת KNX/EIB ייעודי 2×2×0.8 מ״מ לבית חכם</h2>
+      <p class="text-brand-700 leading-relaxed mb-4">תשתית KNX TP מבוססת על כבל BUS ייעודי להעברת נתונים והזנת רכיבי הבקרה במתח נמוך. בתכנון בית חכם יש להגדיר מראש כבל בתצורת KNX המתאימה, ולא להחליפו בכבל רשת רגיל רק משום שהוא מכיל זוגות מוליכים. בחירת הכבל חשובה לאמינות התקשורת בין מפסקים, חיישנים, בקרי תאורה, תריסים ומיזוג.</p>
+      <h3 class="text-xl font-bold text-brand-900 mb-3">Western Wire HF802G60</h3>
+      <p class="text-brand-700 mb-4">כבל ירוק מסוכך בתצורה המקובלת לתשתית KNX, בעל ארבעה מוליכי נחושת בשני זוגות במבנה Quad. לפי מפרט היצרן מיום 22.4.2025, הכבל מתאים למערכות KNX/EIB ולהתקנה קבועה בתוך מבנים.</p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-right text-sm border-collapse bg-white">
+          <caption class="text-right font-bold py-2">נתונים טכניים לפי מפרט Western Wire, מהדורה 06/25</caption>
+          <tbody>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">דגם</th><td class="p-3" dir="ltr">HF802G60</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">מוליכים</th><td class="p-3">2×2×0.8 מ״מ, נחושת מלאה, 0.50 ממ״ר למוליך</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">מבנה וסיכוך</th><td class="p-3">Quad, F/UTP, סיכוך רדיד אלומיניום כולל ומוליך ניקוז</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">צבעי מוליכים</th><td class="p-3">אדום, שחור, לבן וצהוב</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">מעטפת</th><td class="p-3">ירוקה RAL 6018, מעכבת בעירה וללא הלוגנים (FR-LS0H), לשימוש פנימי</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">קוטר חיצוני</th><td class="p-3">5.5 מ״מ נומינלי</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">התנגדות DC</th><td class="p-3">36.6 אוהם לק״מ לכל היותר</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">קיבול הדדי</th><td class="p-3">עד 100 pF/m ב-1 kHz</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">מתח נקוב מרבי</th><td class="p-3">72 VDC</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">טמפרטורת עבודה</th><td class="p-3" dir="ltr">−35°C to +70°C</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">רדיוס כיפוף מינימלי</th><td class="p-3">8 פעמים קוטר הכבל</td></tr>
+            <tr class="border-b border-brand-100"><th scope="row" class="p-3">בדיקות ודרישות לפי היצרן</th><td class="p-3">IEC 60332-1 (בעירה), IEC 61034-1/2 (עשן), IEC 60754-1/2 (גזים קורוזיביים), RoHS 2011/65/EU</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-xl font-bold text-brand-900 mb-3">מה חשוב להגדיר בתוכנית החשמל?</h3>
+      <p class="text-brand-700 leading-relaxed mb-3">יש לציין כבל BUS ייעודי KNX/EIB מסוכך 2×2×0.8 מ״מ, להתאים את תוואי הכבילה, ההפרדה ממעגלי מתח רשת והטופולוגיה לדרישות התכנון וההתקנה. הכבל המתואר מיועד לשימוש פנימי בלבד ואינו כבל הזנה ל-230V.</p>
+      <p class="text-brand-700 text-sm mb-4">הבחנה מקצועית: מפרט היצרן מצהיר על תאימות KNX/EIB ועל בדיקות ודרישות המפורטות בטבלה. הוא אינו תעודת הסמכה של KNX Association. בפרויקט המחייב כבל בעל הסמכת KNX רשמית יש לאמת תעודה לדגם המדויק לפני הרכישה. <a class="underline" href="https://support.knx.org/hc/en-us/articles/4641537972114-Registration-of-Twisted-Pair-TP-cable">דרישות הסמכת כבלי KNX TP</a>.</p>
+      <a href="/contactus/#project-enquiry" class="text-accent-700 font-bold underline">לקבלת מפרט יצרן וייעוץ בתכנון תשתיות KNX</a>
+    </div>
+  </section>
   <section class="bg-brand-50 border-y border-brand-100 py-8" dir="rtl"><div class="max-w-4xl mx-auto px-4"><h2 class="text-2xl font-bold mb-3">גלאי נוכחות ותנועה במערכת KNX</h2><p class="mb-3">מהמעבר בחניון ובמרלו״ג ועד חדר הישיבות והתקרה המעוצבת בבית: בוחרים גלאי לפי אופי התנועה, הגובה והסביבה. הכירו גם את גלאי הרדאר השטוח ABB HF 24GHz.</p><a href="/knx-presence-motion-detectors/" class="underline font-bold">כל גלאי KNX</a> · <a href="/abb-hf-knx-presence-detector/" class="underline font-bold">ABB HF: מפרט ושימושים</a></div></section>
   <section class="bg-white border-y border-brand-100 py-10" dir="rtl" aria-label="KNX ו-BACnet">
     <div class="max-w-4xl mx-auto px-4">
