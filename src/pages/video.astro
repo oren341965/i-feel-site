@@ -1,6 +1,8 @@
 ---
 import SmartSphereScenarios from "../components/SmartSphereScenarios.astro";
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeCinemaProjectVideo from '../components/HomeCinemaProjectVideo.astro';
+import { homeCinemaProjectVideoSchema } from '../data/home-cinema-project-video.mjs';
 import { beitHalochemVideoSchema } from '../data/beit-halochem-video-schema.mjs';
 import { intercomVideoSchema } from '../data/intercom-video-schema.mjs';
 import content from '../page-html/page-20.html?raw';
@@ -17,6 +19,9 @@ const [beforeOutdoorVideo, afterOutdoorVideo] = afterSwitchesVideo.split('<!-- O
 if (afterOutdoorVideo === undefined) throw new Error('Missing outdoor LED video placement in audio category.');
 const [beforeBuildingXVideo, afterBuildingXVideo] = afterOutdoorVideo.split('<!-- BUILDING_X_VIDEO -->');
 if (afterBuildingXVideo === undefined) throw new Error('Missing Building X video placement in BMS category.');
+
+const [beforeCinemaVideo, afterCinemaVideo] = beforeBuildingXVideo.split('<!-- HOME_CINEMA_PROJECT_VIDEO -->');
+if (afterCinemaVideo === undefined) throw new Error('Missing home cinema video placement.');
 
 const meta = {
   title: "הדרכות וידאו | בית חכם, KNX, BMS ופרויקטים | i-feel",
@@ -152,6 +157,7 @@ dmxVideoGraph["@graph"].push({
     "@id": "https://i-feel.co.il/#business"
   }
 });
+dmxVideoGraph['@graph'].push(homeCinemaProjectVideoSchema);
 meta.jsonLd = JSON.stringify(dmxVideoGraph);
 const switchesVideoSchema = knxSwitchesVideoSchema(meta.canonical);
 dmxVideoGraph['@graph'].push(outdoorLedVideoSchema(meta.canonical));
@@ -209,7 +215,9 @@ meta.jsonLd = JSON.stringify(dmxVideoGraph);
   <KnxSwitchesVideo card />
   <Fragment set:html={beforeOutdoorVideo} />
   <OutdoorLedVideo card />
-  <Fragment set:html={beforeBuildingXVideo} />
+  <Fragment set:html={beforeCinemaVideo} />
+  <HomeCinemaProjectVideo card />
+  <Fragment set:html={afterCinemaVideo} />
   <BuildingXVideo card />
   <Fragment set:html={afterBuildingXVideo} />
   <nav class="max-w-7xl mx-auto px-4 py-8" aria-label="מדריכי תאורה">
