@@ -13,6 +13,7 @@
 
 | נושא | קטגוריה ב-/video/ | YouTube ID | דף-נושא ייעודי |
 |------|-------------------|------------|----------------|
+| חדר קולנוע ביתי חכם — מהתכנון ועד הקסם | חדרי ישיבות ואודיו | `m8x6n2LmuUk` | `/audio-and-sound-systems/#home-cinema-project` |
 | Siemens Building X: ניהול אנרגיה ותפעול מבנים בענן | BMS | `oWzPM6B1NJw` | `/articles/siemens-building-x/#video` |
 | תאורת DMX לבית: צבע ועמעום, DALI-2 ו־Siemens KNX | בית חכם ו-KNX | `IfWiNCE3fWY` | `/dmx-home-lighting/#video` |
 | תריסים ווילונות — שליטה והגדרת מצבים (פורסם ב־2026-11-04) | הדרכות שימוש | `eHC2rN1SNPE` | — |
@@ -54,7 +55,7 @@
 
 ## חסר — פרויקטים ו-BMS (מסומן כ-placeholder ב-/video/)
 
-- [ ] **חדר קולנוע ביתי חכם — מהתכנון ועד הקסם** — הגרסה המאושרת (87.8 שניות) מוכנה ב־`/video/#home-cinema-project` וב־`/audio-and-sound-systems/#home-cinema-project` דרך נגן מקומי; יש להשלים פרסום YouTube/TikTok ולעדכן את מזהי הסרטונים לאחר הצלחת הפרסום.
+- [x] **חדר קולנוע ביתי חכם — מהתכנון ועד הקסם** — פורסם ב־YouTube ב־2026-12-09: `m8x6n2LmuUk`; TikTok: `7717354039574334741`. הגרסה המאושרת (87.8 שניות) מוטמעת ב־`/video/#home-cinema-project` וב־`/audio-and-sound-systems/#home-cinema-project` באמצעות YouTube nocookie. הפריסה הראשונה הופסקה לאחר זיהוי מציין LFS במקום MP4; תיקון ההטמעה דורש אימות חי לאחר הפריסה.
 
 - [x] **מפסקי KNX — כל המבחר במקום אחד** — פורסם ב־YouTube ב־2026-10-10: `puG0qeaD-oU`; מוטמע ב־`/knx-switch-advisor/` וב־`/video/`. אנכי פורסם ב־TikTok. חומר ומטא־דאטה ב־`content-inbox/2026-10-knx-switches/`.
 

@@ -7,11 +7,12 @@ const { card = false } = Astro.props;
     <p class="text-accent-600 font-bold mb-2">פרויקט קולנוע ביתי · I FEEL</p>
     <h2 class="text-2xl font-extrabold text-brand-900 mb-4">{video.title}</h2>
     <p class="text-brand-700 leading-8 mb-6">{video.description}</p>
-    <div class="mx-auto max-w-sm rounded-2xl overflow-hidden bg-black">
-      <video controls playsinline preload="none" poster={video.poster} width="464" height="832" class="w-full h-auto" aria-label={video.title}>
-        <source src={video.source} type="video/mp4" />
-        <a href={video.source}>לצפייה בסרטון חדר הקולנוע</a>
-      </video>
+    <div class="mx-auto max-w-sm rounded-2xl overflow-hidden bg-black" style="aspect-ratio:464/832">
+      <iframe src={video.embedUrl} title={video.title} loading="lazy" class="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+    <div class="mt-4 flex flex-wrap justify-center gap-4 text-accent-600">
+      <a href={video.watchUrl} target="_blank" rel="noopener noreferrer" class="underline">לצפייה ביוטיוב</a>
+      <a href={video.tiktokUrl} target="_blank" rel="noopener noreferrer" class="underline">לצפייה בטיקטוק</a>
     </div>
     <p class="mt-6 text-brand-700 leading-8">תכנון משותף של התאורה, האקוסטיקה, הישיבה ומערכת השליטה יוצר חוויית צפייה שלמה. תודה למשפחה ולכל השותפים לפרויקט.</p>
     <div class="mt-5 flex flex-wrap gap-4">
