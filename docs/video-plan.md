@@ -54,6 +54,8 @@
 
 ## חסר — פרויקטים ו-BMS (מסומן כ-placeholder ב-/video/)
 
+- [ ] **חדר קולנוע ביתי חכם — מהתכנון ועד הקסם** — הגרסה המאושרת (87.8 שניות) מוכנה ב־`/video/#home-cinema-project` וב־`/audio-and-sound-systems/#home-cinema-project` דרך נגן מקומי; יש להשלים פרסום YouTube/TikTok ולעדכן את מזהי הסרטונים לאחר הצלחת הפרסום.
+
 - [x] **מפסקי KNX — כל המבחר במקום אחד** — פורסם ב־YouTube ב־2026-10-10: `puG0qeaD-oU`; מוטמע ב־`/knx-switch-advisor/` וב־`/video/`. אנכי פורסם ב־TikTok. חומר ומטא־דאטה ב־`content-inbox/2026-10-knx-switches/`.
 
 - [ ] **מקרן ומסך נעלמים בתקרה — מערכת אודיו וידאו נסתרת** — סרטון אנכי ממותג מוכן; להעלות לערוץ `@ifeelsmarthome`, לשבץ בקטגוריית "חדרי ישיבות ואודיו" וב-`/audio-and-sound-systems/`.
