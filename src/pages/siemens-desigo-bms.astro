@@ -47,7 +47,7 @@ const meta = {
         "name": "Siemens Desigo בישראל",
         "description": "עמוד השירות המרכזי של i-feel בישראל לתכנון, אינטגרציה, תכנות, commissioning ושירות למערכות Siemens Desigo בפרויקטי BMS.",
         "inLanguage": "he-IL",
-        "dateModified": "2026-12-07",
+        "dateModified": "2026-12-09",
         "about": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mainEntity": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mentions": [
@@ -73,6 +73,14 @@ const meta = {
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "איך בודקים במסירת Desigo CC שהתראה מגיעה לכונן גם מחוץ לשעות העבודה?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "מפעילים התראת בדיקה מתואמת ובודקים שההודעה מגיעה לכונן בערוץ שהוגדר, למשל בדוא״ל או ב-SMS. בודקים שההודעה מזהה את המבנה, את הציוד ואת שעת האירוע, ומתעדים מתי התקבלה. אם הוגדר נמען גיבוי או ניתוב לפי שעות, בודקים גם אותם בתרחיש נפרד. ניתוב לפי שעות והעברה אוטומטית לנמען נוסף תלויים בגרסת Desigo CC, ברישוי ובהגדרות הפרויקט."
+            }
+          },
           {
             "@type": "Question",
             "name": "איך בודקים במסירת Desigo CC שתאורת DALI ונתוני צריכת החשמל משויכים לאותו אזור?",
@@ -136,8 +144,9 @@ meta.jsonLd = JSON.stringify(desigoGraph);
   <DesigoVideo heading="Siemens Desigo בחמש דקות — סרטון הסבר" tone="tint" />
   <BeitHalochemVideo />
   <section aria-labelledby="desigo-dali-energy-sources" class="mx-auto max-w-4xl px-4 py-8" dir="rtl">
-    <h2 id="desigo-dali-energy-sources" class="text-xl font-bold text-brand-900 mb-3">תיעוד Siemens לשילוב תאורה ומונים</h2>
+    <h2 id="desigo-dali-energy-sources" class="text-xl font-bold text-brand-900 mb-3">תיעוד Siemens להתראות, תאורה ומונים</h2>
     <ul class="list-disc ps-5 text-brand-700">
+      <li><a class="text-accent-700 underline" href="https://sid.siemens.com/api/khub/documents/ZQNqs5uCi8RZ00u_ObOU2Q/content#page=143">התראות מרחוק ונמענים ב-Desigo CC</a></li>
       <li><a class="text-accent-700 underline" href="https://sid.siemens.com/api/khub/documents/gAs8fHDjourdzMMTZJfy1Q/content#page=14">שילוב שערי DALI ב-Desigo CC Compact</a></li>
       <li><a class="text-accent-700 underline" href="https://sid.siemens.com/r/A6V15307989/37105868939___en-US_33213692555">שילוב מונים ב-Desigo CC</a></li>
     </ul>
