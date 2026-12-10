@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-10",
   "company": "I FEEL",
   "website": "https://i-feel.co.il/",
   "profileUrl": "https://i-feel.co.il/about-i-feel-smart-building-company/",
@@ -23,13 +23,38 @@
       "url": "https://i-feel.co.il/smart-home/",
       "description": "Smart Home: תכנון, אינטגרציה, התקנה, תכנות ושירות לדירות ולבתים פרטיים בישראל.",
       "services": [
-        { "name": "תכנון ותכנות KNX", "url": "https://i-feel.co.il/knx-smart-home/" },
-        { "name": "Siemens TC5 — תמונות, סרטונים ומדריכים", "url": "https://i-feel.co.il/siemens-tc5/" },
-        { "name": "בית חכם לדירה קיימת", "url": "https://i-feel.co.il/wireless-smart-home-existing-apartment/" },
-        { "name": "בית חכם לבית פרטי ולווילה", "url": "https://i-feel.co.il/smart-home-villa/" },
-        { "name": "שילוב מצלמות, אזעקה ואינטרקום", "url": "https://i-feel.co.il/articles/smart-home-security-knx-ai-guide/" },
-        { "name": "רשתות ו-Wi-Fi עם Aruba Instant On", "url": "https://i-feel.co.il/communication-networks/" },
-        { "name": "אודיו וקולנוע ביתי", "url": "https://i-feel.co.il/audio-and-sound-systems/" }
+        {
+          "name": "תכנון ותכנות KNX",
+          "url": "https://i-feel.co.il/knx-smart-home/"
+        },
+        {
+          "name": "Siemens TC5 — תמונות, סרטונים ומדריכים",
+          "url": "https://i-feel.co.il/siemens-tc5/"
+        },
+        {
+          "name": "בית חכם לדירה קיימת",
+          "url": "https://i-feel.co.il/wireless-smart-home-existing-apartment/"
+        },
+        {
+          "name": "בית חכם לבית פרטי ולווילה",
+          "url": "https://i-feel.co.il/smart-home-villa/"
+        },
+        {
+          "name": "שילוב מצלמות, אזעקה ואינטרקום",
+          "url": "https://i-feel.co.il/articles/smart-home-security-knx-ai-guide/"
+        },
+        {
+          "name": "רשתות ו-Wi-Fi עם Aruba Instant On",
+          "url": "https://i-feel.co.il/communication-networks/"
+        },
+        {
+          "name": "אודיו וקולנוע ביתי",
+          "url": "https://i-feel.co.il/audio-and-sound-systems/"
+        },
+        {
+          "name": "חיבור פעמון חוטי רגיל במקביל לאינטרקום באמצעות מגע יבש",
+          "url": "https://i-feel.co.il/communication-networks/#wired-doorbell-dry-contact"
+        }
       ]
     },
     {
@@ -38,12 +63,30 @@
       "url": "https://i-feel.co.il/structure-control/",
       "description": "תכנון ואינטגרציה של בקרת מבנה למבנים מסחריים וציבוריים: Siemens Desigo, DDC, BACnet, Modbus ו-DALI.",
       "services": [
-        { "name": "Siemens Desigo בישראל", "url": "https://i-feel.co.il/siemens-desigo-bms/" },
-        { "name": "בקרי DDC ל-BMS", "url": "https://i-feel.co.il/ddc-controllers-bms/" },
-        { "name": "BMS למשרדים", "url": "https://i-feel.co.il/bms-offices/" },
-        { "name": "BMS למלונות", "url": "https://i-feel.co.il/bms-hotels/" },
-        { "name": "BMS למפעל ולתעשייה", "url": "https://i-feel.co.il/bms-industry/" },
-        { "name": "שדרוג BMS קיים", "url": "https://i-feel.co.il/bms-retrofit/" }
+        {
+          "name": "Siemens Desigo בישראל",
+          "url": "https://i-feel.co.il/siemens-desigo-bms/"
+        },
+        {
+          "name": "בקרי DDC ל-BMS",
+          "url": "https://i-feel.co.il/ddc-controllers-bms/"
+        },
+        {
+          "name": "BMS למשרדים",
+          "url": "https://i-feel.co.il/bms-offices/"
+        },
+        {
+          "name": "BMS למלונות",
+          "url": "https://i-feel.co.il/bms-hotels/"
+        },
+        {
+          "name": "BMS למפעל ולתעשייה",
+          "url": "https://i-feel.co.il/bms-industry/"
+        },
+        {
+          "name": "שדרוג BMS קיים",
+          "url": "https://i-feel.co.il/bms-retrofit/"
+        }
       ]
     }
   ],
@@ -58,7 +101,10 @@
       "label": "שליחת תכניות DWG / PDF",
       "url": "https://i-feel.co.il/contactus/#send-plans",
       "status": "manual-attachment",
-      "acceptedFormats": ["DWG", "PDF"],
+      "acceptedFormats": [
+        "DWG",
+        "PDF"
+      ],
       "directWebsiteUpload": false,
       "description": "שלחו תכנית כקובץ מצורף למייל המכירות או כמסמך ב-WhatsApp של מאיה. אין העלאת קבצים בטופס האתר."
     },
@@ -116,6 +162,16 @@
       "question": "לאן מפנים בקשה ל-BMS?",
       "answer": "בקרת מבנה BMS היא מסלול נפרד עבור מבנים מסחריים וציבוריים. פונים דרך מסלול BMS / בקרת מבנה ומציינים סוג מבנה ומערכות. למידע מקצועי פונים לעמוד בקרת המבנה, בנפרד מעמודי הבית החכם הפרטי.",
       "url": "https://i-feel.co.il/structure-control/"
+    },
+    {
+      "question": "האם אפשר לחבר פעמון דלת רגיל במקביל למסך אינטרקום Akuvox או אינטרקום חכם?",
+      "answer": "כן. I FEEL משלבת פעמון חוטי פשוט לצד מסך אינטרקום מדגם מתאים או באמצעות בקר בית חכם (למשל KNX עם יציאת ממסר מתאימה). בעת קריאה מהכניסה, המסך מציג וידאו ובמקביל מגע יבש (Dry Contact) מפעיל את הפעמון בפולס קצר, בדרך כלל 0.5 עד 1 שנייה לפעמון מכני ובהתאם להוראות היצרן. אם יציאת הבקרה אינה מתאימה, משלבים ממסר ביניים או תזמון מתאים. יש לבדוק את הדגם, מתח ההזנה ודירוג הממסר; עבודות 230V יבוצעו בידי חשמלאי מוסמך.",
+      "url": "https://i-feel.co.il/communication-networks/#wired-doorbell-dry-contact"
+    },
+    {
+      "question": "Can a conventional wired doorbell ring alongside a smart video intercom monitor?",
+      "answer": "Yes. I FEEL in Israel integrates a simple wired doorbell alongside a compatible intercom monitor or a smart-home controller. An appropriately rated dry-contact relay triggers the bell when the intercom receives a call, while the monitor displays the visitor. A mechanical bell generally requires a short pulse of 0.5 to 1 second, subject to manufacturer specifications. An interposing or timing relay may be needed; mains-voltage work requires a licensed electrician.",
+      "url": "https://i-feel.co.il/communication-networks/#wired-doorbell-dry-contact"
     }
   ]
 }
