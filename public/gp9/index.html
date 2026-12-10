@@ -135,14 +135,97 @@ body{background:#f8fafb;color:#17212a}
   #electrician-3d .gp9-3d-stage{min-height:0}
   #electrician-3d .gp9-3d-panel{width:min(100%,360px)}
 }
+
+/* GP9 2026 editorial refresh: photographic product truth before illustrations. */
+:root{--gp9-paper:#f6f8fa;--gp9-navy:#12273b;--gp9-teal:#087e93;--gp9-line:#dce6ed}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{background:var(--gp9-paper);color:var(--gp9-navy);overflow-x:clip}
+#overview,#configuration,#installations,#electrician-3d,#wiring-guide,#faq{scroll-margin-top:85px}
+.siteHeader{max-width:none;padding-inline:max(22px,calc((100% - 1190px)/2));background:#fff;border-bottom:1px solid #e7edf1}
+.tabs{gap:clamp(12px,2.3vw,32px);overflow-x:auto;scrollbar-width:thin;justify-content:center;border-bottom:1px solid var(--gp9-line)}
+.tabs a{min-height:48px;font-size:13px;font-weight:700}
+.tabs a:focus-visible,.gp9-hero-gallery-link:focus-visible,.installationCard a:focus-visible{outline:3px solid #07a3b8;outline-offset:3px}
+.container{max-width:1230px;padding-inline:clamp(14px,3.2vw,32px)}
+.productIntro{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:center;margin:28px 0 0;padding:clamp(18px,3.2vw,42px);gap:clamp(22px,3.3vw,46px);border:1px solid #e4ebef;border-radius:27px;box-shadow:0 20px 55px #18344c0e;background:linear-gradient(118deg,#fff 8%,#f0f7fa 98%)}
+.productIntro>div,.productIntro>article{min-width:0}
+.mainPhoto{height:clamp(370px,39vw,545px);padding:16px;border-radius:21px;background:#e6ebee;box-shadow:0 12px 32px #132b4019;position:relative;overflow:hidden}
+.mainPhoto img{width:100%;height:100%;object-fit:contain;object-position:center;filter:none;transform:none;border-radius:12px}
+.gp9-hero-overlay{position:absolute;inset-inline:25px;bottom:25px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f8fdff;background:#102a3edc;backdrop-filter:blur(8px);border-radius:10px;padding:11px 14px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.gp9-hero-overlay b{font-size:12px;letter-spacing:0}
+.photoNote{font-size:12px;color:#526c7c;line-height:1.65;padding-block:13px 4px}
+.gp9-hero-gallery-link{display:inline-flex;align-items:center;min-height:40px;padding:8px 0;text-decoration:none;color:#08758c;font-weight:800;font-size:13px;border-bottom:2px solid #21a1b4}
+.productInfo{padding:0}
+.productInfo h1{font-size:clamp(32px,3.35vw,46px);line-height:1.11;letter-spacing:-.045em;margin-top:11px}
+.productInfo .lead{font-size:clamp(15px,1.35vw,17px);line-height:1.85;color:#465d6a;max-width:53ch}
+.productInfo .tagrow{gap:8px}
+.productInfo .tag{background:#eaf3f6;border:1px solid #d5e8ec;padding:8px 12px;font-size:12px}
+.quoteBox{margin:18px 0 20px;padding:15px 0}
+.choice{min-height:46px;padding:11px 13px;background:#fff;box-shadow:0 2px 6px #18344a08}
+.choice.active{background:#e8f8fc;border-color:#04879f;color:#074a61}
+.choice:focus-visible,.primary:focus-visible,.secondary:focus-visible{outline:3px solid #08a4b7;outline-offset:2px}
+.primary{min-height:50px;background:#087c92}
+.secondary{min-height:45px}
+.installationGallery{margin:46px 0 0;padding:clamp(22px,3.2vw,42px)!important;border-radius:24px;background:#122639;overflow:visible}
+.installationGallery:before{display:none}
+.installationGallery .galleryHeading{max-width:790px;margin-bottom:27px}
+.installationGallery .galleryHeading h2{color:#fff!important;background:none!important;padding:0;margin:9px 0 8px;font-size:clamp(26px,3vw,39px);line-height:1.2}
+.installationGallery .galleryHeading p{color:#cddde7!important;line-height:1.8}
+.installationGallery .installationGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.installationGallery .installationCard{display:flex;flex-direction:column;min-width:0;min-height:0;aspect-ratio:auto;border:1px solid #cbd8e3;border-radius:15px;overflow:hidden;background:#edf2f5;box-shadow:none}
+.installationGallery .installationHero{grid-column:span 2;grid-row:span 2;min-height:0;aspect-ratio:auto}
+.installationGallery .installationCard a{display:flex;flex:1;align-items:center;justify-content:center;width:100%;min-height:250px;max-height:350px;overflow:hidden;padding:12px;background:#e8edef}
+.installationGallery .installationHero a{min-height:480px;max-height:650px}
+.installationGallery .installationCard img{display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:center;transform:none!important;filter:none!important}
+.installationGallery .installationCard:hover img{transform:none!important;filter:none!important}
+.installationGallery .installationCard figcaption{min-height:66px;padding:14px 16px;color:#17384a;background:#fff;gap:14px}
+.installationGallery .galleryCount{color:#087d93;font-weight:800}
+.installationGallery .galleryFooter{margin-top:22px;position:relative}
+.gp9Visuals{background:linear-gradient(135deg,#0f293a,#153a4a);border-radius:22px;margin-block:36px 24px}
+.gp9VisualsGrid img{object-fit:contain;transform:none!important;background:#e7eef2}
+.gp9VisualsGrid a:hover img{transform:none!important}
+.gp9-3d{border-radius:22px;border-color:#d5e4ec;background:#eaf2f5}
+.gp9-3d-stage{background:linear-gradient(145deg,#eff5f8,#dce9ef);border-radius:17px}
+.gp9-wiring-guide{max-width:100%!important}
+.faq{border-top-color:#dbe5eb}
+#gp9FaqTitle{background:none!important;border-bottom:1px solid var(--gp9-line);padding:12px 0!important;margin:0 0 9px!important}
+.bottomBanner{background:#dceef2;border:1px solid #c8e1e8;border-radius:18px;padding:25px}
+@media(max-width:980px){
+.productIntro{grid-template-columns:minmax(0,1fr);gap:27px}
+.mainPhoto{height:min(70vw,480px)}
+.installationGallery .installationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.installationGallery .installationHero{grid-column:span 2;grid-row:auto}
+.installationGallery .installationHero a{min-height:390px;max-height:490px}
+}
+@media(max-width:640px){
+.siteHeader{height:60px;padding-inline:16px}.siteHeaderNote{display:none}
+.tabs{justify-content:flex-start;gap:19px;padding-inline:16px}
+.container{padding-inline:12px}
+.productIntro{padding:16px;border-radius:18px;margin-top:12px}
+.mainPhoto{height:clamp(260px,76vw,390px);padding:8px;border-radius:14px}
+.gp9-hero-overlay{inset-inline:12px;bottom:12px;padding:9px 10px;flex-wrap:wrap}
+.productInfo h1{font-size:clamp(29px,8vw,37px)}
+.productInfo .choices{gap:8px}
+.productInfo .choice{flex:1 1 calc(50% - 8px);font-size:12px}
+.installationGallery{padding:20px 14px!important;margin-top:28px;border-radius:17px}
+.installationGallery .installationGrid{grid-template-columns:minmax(0,1fr);gap:13px}
+.installationGallery .installationHero{grid-column:auto;grid-row:auto}
+.installationGallery .installationCard a,.installationGallery .installationHero a{min-height:260px;max-height:360px}
+.installationGallery .installationCard figcaption{min-height:54px}
+.gp9Visuals{padding:20px 12px}
+.gp9VisualsGrid img{height:260px;aspect-ratio:auto}
+.gp9-3d{padding:17px!important}
+.gp9-3d-stage{min-height:210px}
+.bottomBanner{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "מפסק זכוכית חכם GP9", "alternateName": "Touchwand Glass Panel 9", "description": "מפסק זכוכית חכם עם תשעה לחצני מגע בתקשורת Z-Wave, בגימור שחור או לבן, בארבע תצורות לתאורה ולתריסים.", "brand": {"@type": "Brand", "name": "Touchwand"}, "sku": "TW601090-916", "image": ["https://i-feel.co.il/gp9/assets/gp9-retouched-05.jpg", "https://i-feel.co.il/gp9/assets/gp9-retouched-01.jpg"], "url": "https://i-feel.co.il/gp9/", "color": "שחור, לבן", "seller": {"@type": "Organization", "name": "i-feel", "url": "https://i-feel.co.il/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "i-feel", "item": "https://i-feel.co.il/"}, {"@type": "ListItem", "position": 2, "name": "בית חכם", "item": "https://i-feel.co.il/smart-home/"}, {"@type": "ListItem", "position": 3, "name": "מפסק זכוכית חכם GP9", "item": "https://i-feel.co.il/gp9/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "מה זה מפסק GP9?", "acceptedAnswer": {"@type": "Answer", "text": "GP9 (Glass Panel 9) של Touchwand הוא מפסק זכוכית חכם עם תשעה לחצני מגע בתקשורת Z-Wave, בגימור שחור או לבן. אפשר לחלק את הלחצנים בין תאורה, תריסים ותרחישים."}}, {"@type": "Question", "name": "אילו תצורות קיימות ל-GP9?", "acceptedAnswer": {"@type": "Answer", "text": "ארבע חלוקות נפוצות: 6 מעגלי תאורה; 4 מעגלי תאורה ותריס אחד; 2 מעגלי תאורה ושני תריסים; או 3 תריסים. בכל תצורה יש גם שלושה לחצני תרחיש."}}, {"@type": "Question", "name": "כמה עולה מפסק GP9?", "acceptedAnswer": {"@type": "Answer", "text": "המחיר תלוי בחלוקת הלחצנים, בגימור ובדרישות ההתקנה. i-feel מוסרת הצעת מחיר לפי התצורה שנבחרה לכל חדר."}}, {"@type": "Question", "name": "איך GP9 משתלב בבית חכם של i-feel?", "acceptedAnswer": {"@type": "Answer", "text": "i-feel מתכננת, מתקינה ומתכנתת את המפסק כחלק ממערכת אחת לבית — תאורה, תריסים ותרחישים — עם צוותים פנימיים ושירות לאחר ההתקנה."}}, {"@type": "Question", "name": "לאיזו קופסת חשמל מתאים GP9?", "acceptedAnswer": {"@type": "Answer", "text": "GP9 מותקן בקופסת גוויס 3 מודולים בלבד, ונדרשת קופסת עומק. כדאי לתכנן זאת מראש עם החשמלאי, לפני הכנת הקירות."}}, {"@type": "Question", "name": "מי מתקין את GP9?", "acceptedAnswer": {"@type": "Answer", "text": "ההתקנה מבוצעת בידי חשמלאי מוסמך לאחר ניתוק הזינה, לפי תרשימי החיווט וגיליון ההתקנה של היצרן שמופיעים בדף זה."}}]}</script>
 </head>
 <body>
-<header class="siteHeader"><a class="siteBrand" href="https://i-feel.co.il/" aria-label="i-feel — מעבר לאתר"><span class="brandWord">i<span>•</span>feel</span></a><div class="siteHeaderNote">בית חכם, בהתאמה אישית</div><a class="siteCTA" href="https://i-feel.co.il/contactus/" target="_blank" rel="noopener">ייעוץ ותכנון <b>←</b></a></header><nav class="tabs" aria-label="ניווט בדף GP9"><a class="active" href="#overview">המוצר</a><a href="#configuration">בחירת תצורה</a><a href="#installations">התקנות</a><a href="#wiring-guide">פרטים טכניים</a></nav><main class="container"><section class="productIntro" id="overview"><div><div class="mainPhoto" id="mainPhoto"><img src="/gp9/assets/gp9-panel-visual.svg" alt="הדמיית מוצר של מפסק הזכוכית החכם Touchwand GP9 בבית מעוצב" onerror="this.parentElement.classList.add('missing')"><span class="noPic"><b>צילום GP9 מקורי</b><br>תמונת המוצר לא נטענה. נסו לרענן את הדף.</span></div><div class="photoNote">הדמיית עיצוב של GP9 עם תשעה לחצני מגע.</div></div>
-<article class="productInfo" id="configuration"><div class="topLabel">Touchwand · Glass Panel 9</div><h1>מפסק זכוכית חכם GP9</h1><p class="lead">תשע פעולות חכמות על גבי מפסק זכוכית אלגנטי אחד. בוחרים את חלוקת הלחצנים, את הגימור ואת הכיתוב שמתאימים לחדר.</p><div class="tagrow"><span class="tag">9 לחצני מגע</span><span class="tag">Z-Wave</span><span class="tag">קופסת גוויס 3 עומק</span><span class="tag">שחור או לבן</span><span class="tag">אייקונים וכיתוב</span></div><div class="quoteBox"><strong>מחיר לפי תצורה</strong><p>המחיר הסופי תלוי בחלוקת הלחצנים, בגימור ובדרישות ההתקנה. בקשו הצעת מחיר מותאמת.</p></div><div class="label">גימור</div><div class="choices" id="colors"><button class="choice active" data-color="שחור"><i class="dot black"></i> שחור</button><button class="choice" data-color="לבן"><i class="dot white"></i> לבן</button></div><div class="label">חלוקת לחצנים</div><div class="choices" id="configs"><button class="choice active" data-config="תאורה בלבד"><b>תאורה בלבד</b><small>6 פעולות + 3 תרחישים</small></button><button class="choice" data-config="תריסים בלבד"><b>תריסים בלבד</b><small>עד 3 תריסים + 3 תרחישים</small></button><button class="choice" data-config="2 תאורות + 2 תריסים"><b>2 תאורות + 2 תריסים</b><small>שילוב במפסק אחד</small></button><button class="choice" data-config="4 תאורות + תריס"><b>4 תאורות + תריס</b><small>ארבעה מעגלים ותריס</small></button></div><button id="quote" class="primary">לשליחת פנייה</button><button id="copy" class="secondary">העתקת התצורה</button><div class="selection" id="selection">בחירה: שחור · תאורה בלבד<br>מק״ט בסיס: TW601090-916. יש לאשר את מק״ט התצורה הסופי מול החברה.</div></article></section>
+<header class="siteHeader"><a class="siteBrand" href="https://i-feel.co.il/" aria-label="i-feel — מעבר לאתר"><span class="brandWord">i<span>•</span>feel</span></a><div class="siteHeaderNote">בית חכם, בהתאמה אישית</div><a class="siteCTA" href="https://i-feel.co.il/contactus/" target="_blank" rel="noopener">ייעוץ ותכנון <b>←</b></a></header><nav class="tabs" aria-label="ניווט בדף GP9"><a class="active" href="#overview">המוצר</a><a href="#configuration">בחירת תצורה</a><a href="#installations">תמונות אמיתיות</a><a href="#electrician-3d">תצוגת זוויות</a><a href="#wiring-guide">מדריך לחשמלאי</a></nav><main class="container"><section class="productIntro" id="overview"><div><div class="mainPhoto" id="mainPhoto"><img id="gp9HeroPhoto" src="/gp9/assets/gp9-retouched-05.jpg" alt="צילום התקנה אמיתי של מפסק Touchwand GP9 שחור על קיר אבן" fetchpriority="high" decoding="async" onerror="this.parentElement.classList.add('missing')"><span class="noPic"><b>צילום GP9 מקורי</b><br>התמונה לא נטענה. ניתן לראות תמונות נוספות בגלריית ההתקנות.</span><span class="gp9-hero-overlay">TOUCHWAND · GP9 <b>צילום התקנה אמיתי</b></span></div><div class="photoNote" id="gp9HeroCaption">גימור שחור, צילום מתוך התקנה אמיתית. סמלי המגע משתנים לפי התצורה שהוזמנה.</div><a class="gp9-hero-gallery-link" href="#installations">לצפייה בכל תמונות ההתקנה</a></div>
+<article class="productInfo" id="configuration"><div class="topLabel">Touchwand · Glass Panel 9</div><h1>מפסק זכוכית חכם GP9</h1><p class="lead">מפסק זכוכית עם תשעה אזורי מגע, חזית רציפה ללא קווי חלוקה ועיצוב שמתאים לכל חדר. בוחרים גימור, תצורת תאורה ותריסים וסמלים בהתאמה לפרויקט.</p><div class="tagrow"><span class="tag">9 לחצני מגע</span><span class="tag">Z-Wave</span><span class="tag">קופסת גוויס 3 עומק</span><span class="tag">שחור או לבן</span><span class="tag">אייקונים וכיתוב</span></div><div class="quoteBox"><strong>מחיר לפי תצורה</strong><p>המחיר הסופי תלוי בחלוקת הלחצנים, בגימור ובדרישות ההתקנה. בקשו הצעת מחיר מותאמת.</p></div><div class="label">גימור</div><div class="choices" id="colors"><button class="choice active" data-color="שחור"><i class="dot black"></i> שחור</button><button class="choice" data-color="לבן"><i class="dot white"></i> לבן</button></div><div class="label">חלוקת לחצנים</div><div class="choices" id="configs"><button class="choice active" data-config="תאורה בלבד"><b>תאורה בלבד</b><small>6 פעולות + 3 תרחישים</small></button><button class="choice" data-config="תריסים בלבד"><b>תריסים בלבד</b><small>עד 3 תריסים + 3 תרחישים</small></button><button class="choice" data-config="2 תאורות + 2 תריסים"><b>2 תאורות + 2 תריסים</b><small>שילוב במפסק אחד</small></button><button class="choice" data-config="4 תאורות + תריס"><b>4 תאורות + תריס</b><small>ארבעה מעגלים ותריס</small></button></div><button id="quote" class="primary">לשליחת פנייה</button><button id="copy" class="secondary">העתקת התצורה</button><div class="selection" id="selection">בחירה: שחור · תאורה בלבד<br>מק״ט בסיס: TW601090-916. יש לאשר את מק״ט התצורה הסופי מול החברה.</div></article></section>
 <section class="gp9Visuals" aria-labelledby="gp9VisualsTitle" dir="rtl">
   <div class="gp9VisualsHead"><span>TOUCHWAND · GP9</span><h2 id="gp9VisualsTitle">יופי נקי. שליטה אינטואיטיבית.</h2><p>זכוכית מוארת בעדינות שמשתלבת בחללים מוקפדים. לחצו על תמונה לצפייה בגודל מלא.</p></div>
   <div class="gp9VisualsGrid">
