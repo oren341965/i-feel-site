@@ -148,7 +148,12 @@ test('a missing, malformed, oversized or symlinked source yields a bounded block
   await writeFile(f.previewPath, ' '.repeat(4 * 1024 * 1024 + 1));
   assert.deepEqual((await f.run()).blockers, ['EXISTING_PIPELINE_SOURCE_TOO_LARGE']);
   await rm(f.previewPath);
-  await symlink(f.analysisPath, f.previewPath);
+  try { await symlink(f.analysisPath, f.previewPath); }
+  catch (error) {
+    if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+    t.skip('Windows account cannot create file symlinks; run this path-safety case on a symlink-capable host');
+    return;
+  }
   assert.deepEqual((await f.run()).blockers, ['EXISTING_PIPELINE_SOURCE_PATH_INVALID']);
 });
 

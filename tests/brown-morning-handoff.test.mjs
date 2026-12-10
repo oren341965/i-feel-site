@@ -118,7 +118,12 @@ test('does not follow a result symlink or replace a linked latest report', async
   const outside = join(args.root, 'outside.json');
   await writeFile(outside, JSON.stringify(record.artifact));
   await rm(record.resultPath);
-  await symlink(outside, record.resultPath);
+  try { await symlink(outside, record.resultPath); }
+  catch (error) {
+    if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+    t.skip('Windows account cannot create file symlinks; run this path-safety case on a symlink-capable host');
+    return;
+  }
   let result = await persistBrownMorningHandoff(args);
   assert.equal(result.report.routes[0].blocker, 'BROWN_HANDOFF_UNSAFE_PATH');
   await rm(result.vaultJsonPath);

@@ -37,7 +37,11 @@ test('stale, malformed and overbroad research cannot gain freshness from a copie
  }
 });
 test('research reader rejects symlinked packets',async t=>{
- const {root,path,packet}=await setup(t);const other=join(root,'other.json');await writeFile(other,JSON.stringify(packet));await rm(path);await symlink(other,path);
+ const {root,path,packet}=await setup(t);const other=join(root,'other.json');await writeFile(other,JSON.stringify(packet));await rm(path);
+ try {await symlink(other,path);} catch(error) {
+  if(process.platform!=='win32'||error.code!=='EPERM')throw error;
+  t.skip('Windows account cannot create file symlinks; run this path-safety case on a symlink-capable host');return;
+ }
  assert.equal((await readSegmentResearch({config:{runtimeRoot:root},route:'V01',now})).status,'RESEARCH_INVALID_OR_STALE');
 });
 test('preplanned assignments retain their bound research when the new collector is installed',async t=>{
