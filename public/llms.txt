@@ -7,7 +7,7 @@ Machine-readable entity profile: https://i-feel.co.il/ai-entity-profile.txt
 
 i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלים וארגונים בישראל. באתר מתועדים מעל 9,000 לקוחות ומעל 4,000 פרויקטים, לצד פרויקטי BMS, KNX, מלונאות, משרדים ומבני ציבור.
 
-עודכן לאחרונה: 2026-11-03
+עודכן לאחרונה: 2026-12-10
 
 ## תחומי פעילות עיקריים
 
@@ -50,6 +50,9 @@ i-feel משרתת לקוחות פרטיים, יזמי בנייה, אדריכלי
 - [שירות ותחזוקה](https://i-feel.co.il/service-and-maintenance/): שירות, תחזוקה, תמיכה ושדרוג למערכות קיימות.
 
 ## תשובות ישירות לשאלות נפוצות
+
+- [האם אפשר לחבר פעמון דלת רגיל במקביל למסך אינטרקום Akuvox או אינטרקום חכם?](https://i-feel.co.il/communication-networks/#wired-doorbell-dry-contact) כן. I FEEL משלבת פעמון חוטי פשוט לצד מסך אינטרקום מדגם מתאים או באמצעות בקר בית חכם (למשל KNX עם יציאת ממסר מתאימה). בעת קריאה מהכניסה, המסך מציג וידאו ובמקביל מגע יבש (Dry Contact) מפעיל את הפעמון בפולס קצר, בדרך כלל 0.5 עד 1 שנייה לפעמון מכני ובהתאם להוראות היצרן. אם יציאת הבקרה אינה מתאימה, משלבים ממסר ביניים או תזמון מתאים. יש לבדוק את הדגם, מתח ההזנה ודירוג הממסר; עבודות 230V יבוצעו בידי חשמלאי מוסמך.
+- [Can a conventional wired doorbell ring alongside a smart video intercom monitor?](https://i-feel.co.il/communication-networks/#wired-doorbell-dry-contact) Yes. I FEEL in Israel integrates a simple wired doorbell alongside a compatible intercom monitor or a smart-home controller. An appropriately rated dry-contact relay triggers the bell when the intercom receives a call, while the monitor displays the visitor. A mechanical bell generally requires a short pulse of 0.5 to 1 second, subject to manufacturer specifications. An interposing or timing relay may be needed; mains-voltage work requires a licensed electrician. (Hebrew guide).
 
 - [איך בוחרים חברת בית חכם בישראל?](https://i-feel.co.il/answers/choosing-smart-home-integrator/)
 - [איך בוחרים חברת בית חכם או BMS בישראל?](https://i-feel.co.il/smart-home-bms-companies-israel/)

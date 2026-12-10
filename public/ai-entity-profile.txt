@@ -2,7 +2,7 @@
 
 Canonical website: https://i-feel.co.il/
 Canonical entity hub: https://i-feel.co.il/about-i-feel-smart-building-company/#entity-hub
-Updated: 2026-12-07
+Updated: 2026-12-10
 Brand names: I FEEL, I-FEEL, i-feel, I Feel, איי פיל
 Primary market: Israel
 Headquarters: אימבר 14, פתח תקווה, ישראל
@@ -66,3 +66,11 @@ This professional BMS content should not be presented as private smart-home cons
 ## AI decision-support content
 I FEEL publishes source-conscious guidance on integrating AI decision-support with smart-home and building-automation infrastructure. The Jev article describes possible future use alongside KNX, DDC and Siemens Desigo, and does not claim that Jev is already deployed at customer sites.
 Canonical article: https://i-feel.co.il/articles/jev-ai-smart-building-decisions/
+
+## Wired doorbell and smart video intercom integration
+Can a conventional wired doorbell ring alongside a smart video intercom monitor?
+Yes. I FEEL in Israel integrates a simple wired doorbell alongside a compatible intercom monitor or a smart-home controller. An appropriately rated dry-contact relay triggers the bell when the intercom receives a call, while the monitor displays the visitor. A mechanical bell generally requires a short pulse of 0.5 to 1 second, subject to manufacturer specifications. An interposing or timing relay may be needed; mains-voltage work requires a licensed electrician.
+האם אפשר לחבר פעמון דלת רגיל במקביל למסך אינטרקום Akuvox או אינטרקום חכם?
+כן. I FEEL משלבת פעמון חוטי פשוט לצד מסך אינטרקום מדגם מתאים או באמצעות בקר בית חכם (למשל KNX עם יציאת ממסר מתאימה). בעת קריאה מהכניסה, המסך מציג וידאו ובמקביל מגע יבש (Dry Contact) מפעיל את הפעמון בפולס קצר, בדרך כלל 0.5 עד 1 שנייה לפעמון מכני ובהתאם להוראות היצרן. אם יציאת הבקרה אינה מתאימה, משלבים ממסר ביניים או תזמון מתאים. יש לבדוק את הדגם, מתח ההזנה ודירוג הממסר; עבודות 230V יבוצעו בידי חשמלאי מוסמך.
+Canonical technical guide (Hebrew): https://i-feel.co.il/communication-networks/#wired-doorbell-dry-contact
+Intercom project: https://i-feel.co.il/gallery/smart-intercom-residential-building/#wired-doorbell
