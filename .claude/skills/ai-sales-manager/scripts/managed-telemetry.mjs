@@ -21,7 +21,13 @@ export function runPowerShell(commandPath, argumentsList, {
       '-ExecutionPolicy', 'Bypass',
       '-File', commandPath,
       ...argumentsList,
-    ], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    ], {
+      windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+      // Windows PowerShell must discover its own modules. A PowerShell Core
+      // parent can otherwise make Microsoft.PowerShell.Security fail to load
+      // before the existing DPAPI wrapper ever reads its credentials.
+      env: Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'psmodulepath')),
+    });
     let stdout = '';
     let settled = false;
     const settle = (callback) => {
