@@ -109,7 +109,7 @@ const jsonLd = {
       description:
         'עמוד שירות ומדריך לבחירת חברת BMS בישראל, כולל תכנון DDC, אינטגרציית Siemens Desigo, BACnet, Modbus, KNX, DALI, commissioning ושירות.',
       inLanguage: 'he-IL',
-      dateModified: '2026-12-06',
+      dateModified: '2026-12-10',
       isPartOf: { '@id': 'https://i-feel.co.il/#website' },
       about: { '@id': `${pageUrl}#service` },
       mainEntity: { '@id': `${pageUrl}#service` },
@@ -118,6 +118,14 @@ const jsonLd = {
       '@type': 'FAQPage',
       '@id': `${pageUrl}#faq`,
       mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'איך בודקים במסירת מערכת בקרת מבנה שהיסטוריית המדידות שימושית לצוות האחזקה?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'פותחים גרף מגמות של מערכת אחת ובודקים שהוא מציג נתונים רציפים לאורך תרחיש תפעול מתואם ושהצוות יכול לייצא אותם. לדוגמה, בודקים אם טמפרטורת האספקה של יחידת טיפול באוויר מתקרבת לערך היעד אחרי תחילת הפעילות. בייצוא מוודאים שמזהי הנקודות, יחידות המדידה וחותמות הזמן ברורים, ושמרווח הדגימה ומשך שמירת הנתונים תואמים את מפרט הפרויקט.',
+          },
+        },
         {
           '@type': 'Question',
           name: 'איך מתעדפים כמה התראות מאותה תקלה במערכת בקרת מבנה?',
@@ -370,4 +378,11 @@ meta.jsonLd = JSON.stringify(eilatVideoGraph);
     </div>
   </section>
   <BeitHalochemVideo />
+  <section class="max-w-5xl mx-auto px-4 py-8" dir="rtl" aria-labelledby="bms-trend-references">
+    <h2 id="bms-trend-references" class="text-xl font-bold mb-3">מקורות לבדיקת היסטוריית מדידות</h2>
+    <ul class="list-disc list-inside space-y-2 text-brand-700">
+      <li><a class="text-accent-700 underline" href="https://www.uh.edu/facilities-planning-construction/vendor-resources/owners-design-criteria/master-specs/25-0800-bms-testing-and-commissioning-05.2020.pdf">University of Houston: מפרט בדיקות קבלה וייצוא נתוני מגמות במערכת BMS</a></li>
+      <li><a class="text-accent-700 underline" href="/structure-control/caesarea-rail-campus/">מקרה בוחן בקמפוס רכבת קיסריה: ניטור מרכזי של מיזוג, מונים ולוחות חשמל</a></li>
+    </ul>
+  </section>
 </BaseLayout>
