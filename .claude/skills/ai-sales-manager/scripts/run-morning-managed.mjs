@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { runMorningDryRun } from './morning-run.mjs';
 import { classifyMorningFailure } from './morning-failure.mjs';
 import { reportManagedRun } from './managed-telemetry.mjs';
+import { captureMorningTaskProof } from './morning-task-proof.mjs';
 
 // Retain the public helper exports without making worker readers depend on this CLI.
 export { defaultTelemetryCommandPath, runPowerShell, readManagedJournal, reportManagedRun }
@@ -51,12 +52,14 @@ export async function runManagedMorning({
   runKey: requestedRunKey,
   manager = runMorningDryRun,
   reporter = reportManagedRun,
+  wakeCollector,
 } = {}) {
   const startedAt = new Date(now).toISOString();
   const dateKey = localDateKey(new Date(now));
   const runKey = requestedRunKey ?? `morning-sales-${dateKey}`;
   if (typeof runKey !== 'string' || !RUN_KEY.test(runKey)) throw new Error('Invalid managed morning run key.');
-  const evidenceRef = `sales-manager:morning:${dateKey}`;
+  const wakeProof = wakeCollector ? await wakeCollector({configPath,runKey,now:new Date()}) : null;
+  const evidenceRef = `sales-manager:morning:${dateKey}` + (wakeProof?.verified === true ? `:wake-sha256:${wakeProof.sha256}` : '');
   const reporterOptions = { telemetryCommandPath };
   const reportVerified = async (envelope) => {
     const acknowledgement = await reporter(envelope, reporterOptions);
@@ -110,6 +113,7 @@ export async function runManagedMorning({
       status: terminal.run.status,
       runId: terminal.run.id,
       hostBoundByDpapi: true,
+      scheduledWakeProof: wakeProof,
       externalWrites: 0,
       externalSends: 0,
     },
@@ -119,7 +123,7 @@ export async function runManagedMorning({
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const output = await runManagedMorning(parseArgs(process.argv.slice(2)));
+    const output = await runManagedMorning({...parseArgs(process.argv.slice(2)),wakeCollector:captureMorningTaskProof});
     process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
