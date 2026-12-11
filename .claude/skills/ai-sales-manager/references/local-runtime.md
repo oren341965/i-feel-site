@@ -1,5 +1,29 @@
 # Oren local runtime template
 
+## Native morning launch evidence
+
+The managed CLI reads the existing Task Scheduler COM instance and its live
+process ancestry before business work. It certifies a wake only when a unique
+running instance's engine PID is a dedicated task engine ancestor of this exact
+Node/PowerShell launcher (or is the exact PowerShell action itself), the registered
+action/config match, and timestamps are fresh in the regular 05:00 Jerusalem
+window. Shared service ancestry, a manual call, stale metadata or missing access
+remain unverified. No event logging, permission or schedule is changed.
+
+A verified snapshot is saved once under local `state/scheduled-execution/` and
+copied to Vault `AI-Sales/_logs/scheduled-execution/`. Its SHA-256 is bound to the
+same running/terminal parent journal evidence reference. Historical files are
+never replaced. A missing Vault copy is reported separately. Review the snapshot,
+both journal bindings, the 14 child receipts/digests and Maya's original H03
+proof independently before certifying the full chain. Capture alone never
+changes `verifiedAutonomous` or the historical handoff's `scheduledWakeVerified`.
+Task Scheduler COM does not expose the trigger reason. `triggerReasonVerified`
+therefore remains false: a manual Task Scheduler Run exactly inside the regular
+window cannot be excluded by this snapshot alone. Keep that limit explicit and
+do not promote this evidence into full autonomous certification.
+
+Native property contract: https://learn.microsoft.com/en-us/windows/win32/taskschd/runningtask
+
 The intended runtime root is `C:\ifeel-sales`. Repository files are templates only; installation is a separate approved step. Do not register Task Scheduler jobs in phase A.
 
 Meta is outside Shark's workflow scope per Oren's 2026-11-28 instruction. `morning-run.mjs` and `preflight-readonly.mjs` skip its collector even when old host configuration says connected/liveVerified. The report marks it `EXCLUDED_BY_OWNER_TEMPORARY`, with no synthetic spend or lead counts. Existing Google/Monday/attribution failures still block their dependent work. The total paid-media budget guard still treats missing Meta spend as incomplete evidence if the budget policy includes Meta; it does not abort the read-only sales run or authorize an increase. Deploy this canonical skill through the managed installer after merge; do not change secrets, connector flags or schedules to implement the exclusion.
