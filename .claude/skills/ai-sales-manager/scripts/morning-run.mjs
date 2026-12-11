@@ -15,6 +15,7 @@ import { evaluatePaidMediaBudgetGuard } from './paid-media-budget-guard.mjs';
 import { morningStage } from './morning-failure.mjs';
 import { persistBrownMorningHandoff } from './brown-morning-handoff.mjs';
 import { readBrownExistingPipeline } from './brown-existing-pipeline.mjs';
+import { runApprovedWriter } from './bounded-crm-writer.mjs';
 
 const DEFAULT_CONFIG = fileURLToPath(new URL('../runtime/config.example.json', import.meta.url));
 
@@ -150,10 +151,23 @@ export async function runMorningDryRun({
     return brownHandoffWriter({ config, brownWorkers, existingPipeline, now: completedAt });
   }) : null;
 
+  // This managed job retains its read-only telemetry contract. Review an
+  // owner-pinned batch automatically, but do not execute writes here.
+  let boundedCrmReview = { status: 'WRITER_NOT_COMMISSIONED', writes: 0 };
+  if (config.boundedCrmWriter?.enabled === true) {
+    try {
+      boundedCrmReview = config.boundedCrmWriter.batchPath
+        ? await runApprovedWriter({ configPath, batchPath: config.boundedCrmWriter.batchPath, apply: false, now: new Date(completionClock()) })
+        : { status: 'APPROVED_BATCH_REQUIRED', writes: 0 };
+    } catch (error) {
+      boundedCrmReview = { status: 'REVIEW_BLOCKED', reason: /^[A-Z_]+$/.test(error.message) ? error.message : 'WRITER_PREVIEW_FAILED', writes: 0 };
+    }
+  }
   return {
     job: 'morning-run',
     brownWorkers,
     brownHandoff,
+    boundedCrmReview,
     scheduledLocalTime: config.schedule?.morningCollectLocalTime ?? '06:00',
     runtimeRoot: config.runtimeRoot,
     ...runtimeResult,
