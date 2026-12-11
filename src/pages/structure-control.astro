@@ -109,7 +109,7 @@ const jsonLd = {
       description:
         'עמוד שירות ומדריך לבחירת חברת BMS בישראל, כולל תכנון DDC, אינטגרציית Siemens Desigo, BACnet, Modbus, KNX, DALI, commissioning ושירות.',
       inLanguage: 'he-IL',
-      dateModified: '2026-12-10',
+      dateModified: '2026-12-11',
       isPartOf: { '@id': 'https://i-feel.co.il/#website' },
       about: { '@id': `${pageUrl}#service` },
       mainEntity: { '@id': `${pageUrl}#service` },
@@ -118,6 +118,14 @@ const jsonLd = {
       '@type': 'FAQPage',
       '@id': `${pageUrl}#faq`,
       mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'איך בודקים שקריאת הטמפרטורה במסך מערכת בקרת המבנה תואמת למה שנמדד בשטח?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'משווים את הקריאה במסך למדידה עצמאית במדחום מכויל, סמוך לחיישן ובאותם תנאים. לפני ההשוואה מוודאים שמזהה הנקודה, מיקום החיישן ויחידת המדידה תואמים לתיעוד. רושמים את שתי הקריאות ואת ההפרש ומשווים אותו לסבילות שנקבעה במפרט. אם ההפרש חורג ממנה, צוות הבקרה בודק תחילה את מיקום החיישן ואת שיוך הנקודה, מטפל במקור הפער וחוזר על המדידה.',
+          },
+        },
         {
           '@type': 'Question',
           name: 'איך בודקים במסירת מערכת בקרת מבנה שהיסטוריית המדידות שימושית לצוות האחזקה?',
@@ -379,9 +387,9 @@ meta.jsonLd = JSON.stringify(eilatVideoGraph);
   </section>
   <BeitHalochemVideo />
   <section class="max-w-5xl mx-auto px-4 py-8" dir="rtl" aria-labelledby="bms-trend-references">
-    <h2 id="bms-trend-references" class="text-xl font-bold mb-3">מקורות לבדיקת היסטוריית מדידות</h2>
+    <h2 id="bms-trend-references" class="text-xl font-bold mb-3">מקורות לבדיקת מדידות ומגמות</h2>
     <ul class="list-disc list-inside space-y-2 text-brand-700">
-      <li><a class="text-accent-700 underline" href="https://www.uh.edu/facilities-planning-construction/vendor-resources/owners-design-criteria/master-specs/25-0800-bms-testing-and-commissioning-05.2020.pdf">University of Houston: מפרט בדיקות קבלה וייצוא נתוני מגמות במערכת BMS</a></li>
+      <li><a class="text-accent-700 underline" href="https://www.uh.edu/facilities-planning-construction/vendor-resources/owners-design-criteria/master-specs/25-0800-bms-testing-and-commissioning-05.2020.pdf">University of Houston: בדיקות דיוק חיישנים וייצוא נתוני מגמות במערכת BMS</a></li>
       <li><a class="text-accent-700 underline" href="/structure-control/caesarea-rail-campus/">מקרה בוחן בקמפוס רכבת קיסריה: ניטור מרכזי של מיזוג, מונים ולוחות חשמל</a></li>
     </ul>
   </section>
