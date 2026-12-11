@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 const now=new Date('2026-12-13T03:00:03Z');
 const options={nodePid:103,configPath:'C:\\ifeel-sales\\config\\config.json',runtimeRoot:'C:\\ifeel-sales',now};
-function snapshot(){return {observedAt:now.toISOString(),nodePid:103,taskPath:'\\I Feel AI Sales Manager - Morning Read Only',
+function snapshot(){return {observedAt:now.toISOString(),nodePid:103,launcherMatchesAction:true,taskPath:'\\I Feel AI Sales Manager - Morning Read Only',
   lastRunAt:'2026-12-13T03:00:01Z',chain:[
     {pid:103,parentPid:102,name:'node.exe',createdAt:'2026-12-13T03:00:02Z'},
     {pid:102,parentPid:101,name:'powershell.exe',createdAt:'2026-12-13T03:00:01Z'},
@@ -25,6 +25,7 @@ test('supports Task Scheduler identifying the exact PowerShell action as its eng
 });
 for(const [name,mutate] of [
   ['manual launch while task exists',s=>s.chain[1].parentPid=999],
+  ['unrelated action under a shared task engine',s=>s.launcherMatchesAction=false],
   ['different engine instance',s=>s.instances[0].enginePid=999],
   ['shared service ancestry',s=>s.chain[2].name='svchost.exe'],
   ['multiple instances',s=>s.instances.push({...s.instances[0]})],

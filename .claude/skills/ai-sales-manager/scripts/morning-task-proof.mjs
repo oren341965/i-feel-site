@@ -10,7 +10,7 @@ const same=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.toLowerCase()===b.
 
 export function verifyMorningTaskSnapshot(s,{nodePid,configPath,runtimeRoot,now=new Date()}={}) {
   const fail=()=>({verified:false,code:'NATIVE_SCHEDULER_BINDING_UNVERIFIED'});
-  if(!s||s.nodePid!==nodePid||s.taskPath!==TASK||!Array.isArray(s.chain)||!Array.isArray(s.instances)
+  if(!s||s.nodePid!==nodePid||s.taskPath!==TASK||s.launcherMatchesAction!==true||!Array.isArray(s.chain)||!Array.isArray(s.instances)
     ||s.chain.length<2||s.chain.length>32||s.instances.length!==1||s.actions?.length!==1)return fail();
   const age=+now-Date.parse(s.observedAt), taskAt=Date.parse(s.lastRunAt);
   if(!Number.isFinite(age)||age<0||age>30000||!Number.isFinite(taskAt)||+now-taskAt<0||+now-taskAt>120000)return fail();
@@ -53,6 +53,7 @@ export async function captureMorningTaskProof({configPath,runKey,clock=()=>new D
     if(runKey!=='morning-sales-'+localDate)return {verified:false,code:'NATIVE_SCHEDULER_DATE_MISMATCH'};
     const record={schemaVersion:1,runKey,...binding,nativeSnapshot:{
       observedAt:raw.observedAt,nodePid:raw.nodePid,taskPath:raw.taskPath,lastRunAt:raw.lastRunAt,
+      launcherMatchesAction:raw.launcherMatchesAction,
       chain:raw.chain.map(({pid,parentPid,name,createdAt})=>({pid,parentPid,name,createdAt})),
       instances:raw.instances.map(({path,instanceGuid,enginePid,state})=>({path,instanceGuid,enginePid,state})),
       actions:raw.actions.map(({path,arguments:args})=>({path,arguments:args})),
