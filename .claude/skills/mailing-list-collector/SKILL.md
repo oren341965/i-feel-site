@@ -220,3 +220,6 @@ powershell -ExecutionPolicy Bypass -File "{תיקיית הסקיל}\scripts\buil
 - לא מוסיף אנשי קשר ל-Smoove אוטומטית — הייבוא ידני של אורן
 - לא כותב או משנה כלום ב-Gmail או במאנדיי
 - לא אוסף לידים מטפסי TikTok (הוחלט שהם באיכות נמוכה — לא מוסיפים אותם לרשימות)
+
+## Ownership boundary | 2026-12-11
+This skill remains a read-only eligibility and CSV preparation workflow for existing contacts. Net-new professional research and approved database intake belong to [Contact Growth](../contact-growth/SKILL.md). Campaign/article performance, Smoove comparison and commercial attribution belong to [Smoove Campaign Manager](../smoove-campaign-manager/SKILL.md). A CRM contact is not consent; do not import or send without applicable authorization.
