@@ -7,7 +7,7 @@ const page = '/lp/structure-control/';
 ---
 <LandingLayout
   title="בקרת מבנה BMS — תכנון, הקמה ושירות | i-feel"
-  description="מערכות בקרת מבנה (BMS) למשרדים, מלונות ומבני ציבור: תכנון, הקמה, אינטגרציה ושירות. 180+ פרויקטים. הצעת מחיר ללא התחייבות."
+  description="מערכות בקרת מבנה (BMS) למשרדים, מלונות ומבני ציבור: תכנון, הקמה, אינטגרציה ושירות. 180+ פרויקטים. שיחת אפיון לפרויקט חדש או לשדרוג מערכת קיימת."
   canonical={`https://i-feel.co.il${page}`}
 >
   <!-- HERO + FORM -->
@@ -20,19 +20,15 @@ const page = '/lp/structure-control/';
           <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1">Intel · IBM · אצטדיון טדי</span>
         </p>
         <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4">
-          מערכת בקרת מבנה (BMS) —<br class="hidden md:block" /> מתכנון ועד שירות שוטף
+          בקרת מבנה: מתחילים מהמפרט או מהמערכת הקיימת
         </h1>
-        <p class="text-lg md:text-xl text-brand-100 leading-relaxed mb-6">
-          מיזוג, תאורה, אנרגיה, משאבות ומערכות אלקטרומכניות — בממשק שליטה אחד.
-          i-feel מתכננת ומקימה מערכות בקרת מבנה למשרדים, מלונות, מפעלים ומבני ציבור,
-          עם צוות אינטגרציה ושירות ישראלי שמלווה את המבנה לאורך שנים.
-        </p>
-        <ul class="space-y-3 text-brand-50 mb-8">
-          <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> תכנון, אספקה, התקנה והרצה — קבלן בקרה אחד לכל הפרויקט</li>
-          <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> עבודה עם מערכות מובילות — כולל Siemens Desigo ותקני KNX/DALI</li>
-          <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> חיסכון מדיד באנרגיה ובעלויות תפעול המבנה</li>
-          <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> שירות, תחזוקה ושדרוג מערכות קיימות — גם של יצרנים אחרים</li>
-        </ul>
+        <p class="text-lg md:text-xl text-brand-100 leading-relaxed mb-5">מתכננים פרויקט חדש או משדרגים מבנה פעיל? צוות I FEEL יעבור איתכם על מערכות המבנה, ממשקי הבקרה ומה צריך לבדוק לפני הצעת מחיר.</p>
+        <a href="#lead-form" class="inline-flex min-h-12 items-center rounded-lg bg-accent-500 px-5 py-3 font-extrabold text-white hover:bg-accent-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">לתיאום שיחת אפיון BMS</a>
+        <ul class="mt-5 mb-5 list-disc space-y-2 ps-5 text-brand-50"><li>נבדוק אילו מערכות צריך לחבר: מיזוג, תאורה, מונים והתראות.</li><li>נברר אילו בקרים וממשקים אפשר לשמר בשדרוג.</li><li>נגדיר מה נדרש כדי להתקדם לאפיון ולהצעה.</li></ul>
+        <figure class="mb-5 overflow-hidden rounded-xl border border-white/20">
+          <img src="/assets/structure-projects/img/cat-teddy-stadium.jpg" alt="אצטדיון טדי · מתוך תיק פרויקטי הבקרה של I FEEL" class="block aspect-video w-full object-cover" decoding="async" />
+          <figcaption class="bg-black/25 px-3 py-2 text-sm text-white">אצטדיון טדי · מתוך תיק פרויקטי הבקרה של I FEEL</figcaption>
+        </figure>
         <a href="tel:+972-3-508-9553" class="hidden md:inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white px-6 py-3 rounded-lg font-bold transition">
           מעדיפים לדבר? 03-508-9553
         </a>
@@ -42,8 +38,9 @@ const page = '/lp/structure-control/';
         leadType="BMS / בקרת מבנה"
         subject="LP בקרת מבנה BMS (Google Ads)"
         sourcePage={page}
-        heading="יש לכם פרויקט בקרת מבנה?"
-        buttonText="קבלו הצעת מחיר ללא התחייבות"
+        heading="בואו נבדוק את הפרויקט"
+        buttonText="לתיאום שיחת אפיון BMS"
+        messagePlaceholder="למשל: שדרוג מבנה פעיל, בקרים קיימים, ממשקי מיזוג או מועד מכרז"
       />
     </div>
   </section>
@@ -149,7 +146,7 @@ const page = '/lp/structure-control/';
   <section class="hero-gradient text-white py-12">
     <div class="max-w-3xl mx-auto px-4 text-center">
       <h2 class="text-2xl md:text-3xl font-extrabold mb-3">יש פרויקט על השולחן?</h2>
-      <p class="text-brand-100 text-lg mb-6">שלחו פרטים (אפשר גם מפרט או כתב כמויות) ונחזור אליכם עם הצעה הנדסית מסודרת.</p>
+      <p class="text-brand-100 text-lg mb-6">השאירו פרטים לשיחת אפיון. אם יש מפרט או כתב כמויות, ציינו זאת ונוכל לעבור עליו יחד.</p>
       <div class="flex flex-col sm:flex-row justify-center gap-3">
         <a href="#lead-form" class="inline-flex items-center justify-center bg-accent-500 hover:bg-accent-600 text-white px-8 py-4 rounded-lg font-extrabold text-lg transition shadow-md">
           השאירו פרטים עכשיו
