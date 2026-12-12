@@ -47,7 +47,7 @@ const meta = {
         "name": "Siemens Desigo בישראל",
         "description": "עמוד השירות המרכזי של i-feel בישראל לתכנון, אינטגרציה, תכנות, commissioning ושירות למערכות Siemens Desigo בפרויקטי BMS.",
         "inLanguage": "he-IL",
-        "dateModified": "2026-12-09",
+        "dateModified": "2026-12-12",
         "about": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mainEntity": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mentions": [
@@ -73,6 +73,14 @@ const meta = {
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "איך שומרים על רצף דוחות צריכת החשמל ב-Desigo CC כשמחליפים מונה?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "מתעדים את הקריאה האחרונה של המונה הישן ואת קריאת הפתיחה של המונה החדש, כולל זמני הקריאה ויחידות המדידה. כך אפשר לחבר בדוח את הצריכה שנמדדה לפני ההחלפה לצריכה שנמדדה אחריה. בבדיקת המסירה משווים דוח שחוצה את מועד ההחלפה לקריאות המתועדות, ומוודאים שאין קפיצה מלאכותית או ספירה כפולה. אופן החיבור תלוי בהגדרות ניהול המונים בפרויקט."
+            }
+          },
           {
             "@type": "Question",
             "name": "איך בודקים במסירת Desigo CC שהתראה מגיעה לכונן גם מחוץ לשעות העבודה?",
@@ -149,6 +157,8 @@ meta.jsonLd = JSON.stringify(desigoGraph);
       <li><a class="text-accent-700 underline" href="https://sid.siemens.com/api/khub/documents/ZQNqs5uCi8RZ00u_ObOU2Q/content#page=143">התראות מרחוק ונמענים ב-Desigo CC</a></li>
       <li><a class="text-accent-700 underline" href="https://sid.siemens.com/api/khub/documents/gAs8fHDjourdzMMTZJfy1Q/content#page=14">שילוב שערי DALI ב-Desigo CC Compact</a></li>
       <li><a class="text-accent-700 underline" href="https://sid.siemens.com/r/A6V15307989/37105868939___en-US_33213692555">שילוב מונים ב-Desigo CC</a></li>
+      <li><a class="text-accent-700 underline" href="https://sid.siemens.com/r/A6V12900997/33153351179___en-US_33213727371">ניהול מתקדם של מוני אנרגיה והחלפת מונה</a></li>
+      <li><a class="text-accent-700 underline" href="/structure-control/caesarea-rail-campus/">מקרה בוחן בקמפוס רכבת קיסריה: ניטור מוני אנרגיה</a></li>
     </ul>
   </section>
 </BaseLayout>
