@@ -1,4 +1,5 @@
 ---
+import SectorEnquiry from "../components/SectorEnquiry.astro";
 import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../page-html/bms-hotels.html?raw';
 
@@ -41,6 +42,8 @@ const faqNode = {
     }
   ]
 };
+
+const heroEnd = content.indexOf('</section>') + '</section>'.length;
 
 const meta = {
   title: "BMS למלונות בישראל | בקרת מבנה ו-GRMS | i-feel",
@@ -103,5 +106,7 @@ const meta = {
 };
 ---
 <BaseLayout {...meta}>
-  <Fragment set:html={content} />
+  <Fragment set:html={content.slice(0, heroEnd)} />
+  <SectorEnquiry sector="hotel-bms" />
+  <Fragment set:html={content.slice(heroEnd)} />
 </BaseLayout>

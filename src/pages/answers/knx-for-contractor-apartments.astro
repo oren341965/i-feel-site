@@ -1,4 +1,5 @@
 ---
+import SectorEnquiry from "../../components/SectorEnquiry.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 const url = 'https://i-feel.co.il/answers/knx-for-contractor-apartments/';
 const question = 'האם KNX מתאים לדירות קבלן?';
@@ -22,6 +23,7 @@ const meta = {
   <article class="max-w-3xl mx-auto px-4 py-12 lg:py-16"><div class="prose-he">
     <h1>{question}</h1>
     <div class="not-prose bg-brand-50 border-r-4 border-accent-500 rounded-lg p-6 my-6"><p class="text-lg leading-relaxed text-brand-800" style="margin:0"><strong>תשובה קצרה:</strong> {answer}</p></div>
+    <SectorEnquiry sector="new-apartment" />
     <h2>מתי KNX מתאים</h2><p><a href="/knx-smart-home/">KNX</a> מתאים לדירות יוקרה ולבנייה חדשה עם תשתית קווית — אמינות וסטנדרט לשנים. מתאים ליזם שרוצה מפרט פרימיום אחיד.</p>
     <h2>מתי עדיף אלחוטי</h2><p>בדירות קטנות-בינוניות או בתקציב, פתרון <a href="/wireless-smart-home-existing-apartment/">אלחוטי</a> זול וגמיש יותר. להשוואה מלאה ראו <a href="/knx-vs-wireless/">קווי מול אלחוטי</a>. לפתרונות ליזמים: <a href="/contractor-customer-care/">פתרונות ליזמי בנייה</a>.</p>
     <div class="not-prose bg-brand-50 rounded-lg p-5 my-8"><p class="font-bold text-brand-900 mb-2" style="margin:0">שאלות קשורות</p><ul class="space-y-1" style="margin:0"><li><a href="/answers/developer-smart-home/" class="text-accent-600 font-semibold hover:underline">מתי יזם צריך בית חכם?</a></li><li><a href="/answers/knx-vs-control4/" class="text-accent-600 font-semibold hover:underline">KNX מול Control4?</a></li></ul></div>

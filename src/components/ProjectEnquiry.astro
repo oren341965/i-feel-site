@@ -38,9 +38,11 @@ const faqSchema = {
 </section>
 <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 <script>
+  import { sectorEnquiries } from "../data/sector-enquiries";
   // Fixed intent allowlist only. Never submit or override user-entered values.
   const intent = new URLSearchParams(location.search).get('intent');
   const choices = {
+    ...sectorEnquiries,
     quote: { type: 'לקוח פרטי', subject: 'בקשת הצעה לבית חכם' },
     meeting: { type: 'לקוח פרטי', subject: 'בקשה לתיאום פגישה' },
     bms: { type: 'BMS / בקרת מבנה', subject: 'פנייה בנושא בקרת מבנה BMS' }
