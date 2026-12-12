@@ -263,7 +263,7 @@
   <url><loc>https://i-feel.co.il/answers/what-is-bacnet/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://i-feel.co.il/answers/bms-for-hotels/</loc><lastmod>2026-10-07</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://i-feel.co.il/answers/developer-smart-home/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://i-feel.co.il/answers/knx-for-contractor-apartments/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://i-feel.co.il/answers/knx-for-contractor-apartments/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://i-feel.co.il/answers/bms-vrf-integration/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url>
     <loc>https://i-feel.co.il/answers/bms-building-cost/</loc>
@@ -303,7 +303,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/knx-presence-motion-detectors/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -337,7 +337,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/wireless-smart-home-existing-apartment/</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -487,7 +487,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/architects-smart-home-planning/</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -517,7 +517,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/gallery/home-cinema-room/</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -680,7 +680,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/bms-hotels/</loc>
-    <lastmod>2026-06-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -716,7 +716,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/bms-industry/</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1082,7 +1082,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url><loc>https://i-feel.co.il/lp/smart-home-developers/</loc></url>
+  <url><loc>https://i-feel.co.il/lp/smart-home-developers/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://i-feel.co.il/equipment/hikvision-ds-2cd1347g2-luf/</loc><lastmod>2026-10-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://i-feel.co.il/equipment/hikvision-ds-2cd2347g2h-lisu-sl/</loc><lastmod>2026-10-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://i-feel.co.il/equipment/hikvision-ds-2cd2047g2h-liu/</loc><lastmod>2026-10-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>

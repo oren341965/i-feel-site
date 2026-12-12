@@ -1,4 +1,5 @@
 ---
+import SectorEnquiry from "../components/SectorEnquiry.astro";
 import BeamKnxDetails from '../components/BeamKnxDetails.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../page-html/knx-presence-motion-detectors.html?raw';
@@ -98,6 +99,7 @@ const meta = {
   </tbody></table></div><p>הגלאים משלימים זה את זה במערכת אחת. יש לתכנן תאורת בטיחות ונתיבי מילוט בנפרד בהתאם לדרישות הפרויקט.</p>
   <p><a href="/abb-hf-knx-presence-detector/#logistics-parking">איך משלבים גלאי HF בחניון ובמרלו״ג?</a></p>
 </section>
+      <SectorEnquiry sector="parking-lighting" />
       <section class="warehouse-card" id="parking-warehouse-lighting" aria-labelledby="warehouse-lighting-heading">
         <p class="answer-kicker">תאורה לחניונים ולמרלו״גים, בפשטות</p>
         <h1 id="warehouse-lighting-heading">בקרת תאורה KNX לחניונים ולמרלו״גים — אור כשצריך</h1>

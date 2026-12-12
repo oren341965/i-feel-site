@@ -1,6 +1,9 @@
 ---
+import SectorEnquiry from "../components/SectorEnquiry.astro";
 import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../page-html/page-02.html?raw';
+
+const heroEnd = content.indexOf('</section>') + '</section>'.length;
 
 const meta = {
   title: "בית חכם לאדריכלים | תכנון, BIM ותאום | i-feel",
@@ -15,5 +18,7 @@ const meta = {
 ---
 <BaseLayout {...meta}>
   <section class="bg-brand-50 border-y border-brand-100 py-8" dir="rtl" aria-labelledby="abb-hf-architect-card"><div class="max-w-5xl mx-auto px-4 grid md:grid-cols-2 gap-6 items-center"><div><p class="font-bold text-sm mb-2">פתרון מיוחד לתכנון ולעיצוב</p><h2 id="abb-hf-architect-card" class="text-2xl font-extrabold text-brand-900 mb-3">גלאי נוכחות רדארי KNX בגימור שטוח</h2><p class="text-brand-700 mb-4">ABB HF 24GHz מיועד בין היתר לתנועות עדינות בחדרי עבודה וישיבות, עם חזית שטוחה בגימור לבן או שחור. פתרון לבחינה בתקרות מעוצבות של וילות, מלונות ומשרדים. יש לתאם עומק, חיפוי, כיסוי והזנות מראש.</p><a href="/abb-hf-knx-presence-detector/#architects" class="font-bold underline">פרטי תכנון לאדריכלים וללקוחות</a> · <a href="/knx-presence-motion-detectors/#abb-hf-knx" class="font-bold underline">השוואת גלאי KNX</a></div><img src="/assets/knx-detectors/abb-hf-black.webp" width="280" height="280" loading="lazy" alt="גלאי רדאר ABB HF KNX בגימור שחור לתקרה מעוצבת" class="mx-auto max-w-xs w-full bg-white rounded-xl p-4" /></div></section>
-  <Fragment set:html={content} />
+  <Fragment set:html={content.slice(0, heroEnd)} />
+  <SectorEnquiry sector="penthouse" image={{ src: "/assets/projects/jerusalem-penthouse/jerusalem-penthouse-05.webp", alt: "פרט ממערכת הבית החכם בפנטהאוז בירושלים" }} />
+  <Fragment set:html={content.slice(heroEnd)} />
 </BaseLayout>
