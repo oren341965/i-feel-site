@@ -47,7 +47,7 @@ const meta = {
         "name": "Siemens Desigo בישראל",
         "description": "עמוד השירות המרכזי של i-feel בישראל לתכנון, אינטגרציה, תכנות, commissioning ושירות למערכות Siemens Desigo בפרויקטי BMS.",
         "inLanguage": "he-IL",
-        "dateModified": "2026-12-12",
+        "dateModified": "2026-12-13",
         "about": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mainEntity": { "@id": "https://i-feel.co.il/siemens-desigo-bms/#service" },
         "mentions": [
@@ -73,6 +73,14 @@ const meta = {
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "איך בודקים שחריגת טמפרטורה רגעית לא מפעילה התראה ב-Desigo CC?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "בבדיקת המסירה מדמים שתי חריגות מבוקרות מאותו סף: אחת קצרה מזמן ההשהיה שנקבע להתראה התפעולית, ואחת שנמשכת מעבר לו. מאמתים שרק החריגה המתמשכת מופיעה ביומן ההתראות של Desigo CC, ואז בודקים שהחיווי חוזר למצב תקין כפי שהוגדר. את הסף ואת משך ההשהיה קובעים לפי הציוד ודרישות התפעול של הפרויקט. התראות בטיחות נבדקות בנפרד לפי המפרט שלהן."
+            }
+          },
           {
             "@type": "Question",
             "name": "איך שומרים על רצף דוחות צריכת החשמל ב-Desigo CC כשמחליפים מונה?",
