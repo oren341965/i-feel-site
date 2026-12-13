@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = 'בית בפתח תקווה';
+const canonical = 'https://i-feel.co.il/projects/smart-home-petah-tikva/';
+const description = 'גלריית הבית החכם בפתח תקווה של I FEEL. עיצוב פנים: אינה שוורץ. צילום: עידן גור.';
+const gallery = [
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-01.webp",
+    "alt": "חזית הבית והבריכה",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-02.webp",
+    "alt": "חזית הבית מזווית הרחוב",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-03.webp",
+    "alt": "פרטי החזית והכניסה",
+    "width": 881,
+    "height": 1321
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-04.webp",
+    "alt": "מבט אנכי על חזית הבית",
+    "width": 1200,
+    "height": 1800
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-05.webp",
+    "alt": "הבית מכיוון שביל הכניסה",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-06.webp",
+    "alt": "מבט רחב על חזית הכניסה",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-07.webp",
+    "alt": "הסלון וקיר הטלוויזיה",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-08.webp",
+    "alt": "פינת הישיבה בסלון",
+    "width": 1201,
+    "height": 1800
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-09.webp",
+    "alt": "המטבח והאי",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-10.webp",
+    "alt": "מבט נוסף על המטבח",
+    "width": 1200,
+    "height": 1800
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-11.webp",
+    "alt": "פינת האוכל והמדרגות",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-12.webp",
+    "alt": "הספרייה לצד גרם המדרגות",
+    "width": 1201,
+    "height": 1800
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-13.webp",
+    "alt": "גרם המדרגות ומבואת הכניסה",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-14.webp",
+    "alt": "פרט מדרגות העץ",
+    "width": 1201,
+    "height": 1800
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-15.webp",
+    "alt": "פינת הישיבה במרפסת",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-16.webp",
+    "alt": "הגינה וחזית הבית",
+    "width": 1800,
+    "height": 1201
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-17.webp",
+    "alt": "הבריכה ופינת הישיבה בגינה",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "src": "/projects/smart-home-petah-tikva/photo-18.webp",
+    "alt": "מבט לאורך הבריכה אל הבית",
+    "width": 1201,
+    "height": 1800
+  }
+];
+const [hero, ...photos] = gallery;
+const ogImage = new URL(hero.src, canonical).href;
+---
+<BaseLayout title={title + ' | פרויקטים | I FEEL'} {description} {canonical} ogTitle={title} ogUrl={canonical} ogDescription={description} {ogImage}>
+  <main dir="rtl" class="max-w-7xl mx-auto px-4 py-12 lg:py-16">
+    <a href="/projects/#private" class="text-accent-600 font-semibold hover:underline">לפרויקטים של I FEEL</a>
+    <h1 class="text-4xl md:text-6xl font-extrabold text-brand-900 mt-5">{title}</h1>
+    <p class="text-lg text-brand-700 mt-4">פרויקט בית חכם של I FEEL בבית פרטי בפתח תקווה.</p>
+    <dl class="flex flex-wrap gap-x-8 gap-y-2 my-6 text-brand-900">
+      <div><dt class="inline font-bold">עיצוב פנים</dt> <dd class="inline">אינה שוורץ</dd></div>
+      <div><dt class="inline font-bold">צילום</dt> <dd class="inline">עידן גור</dd></div>
+    </dl>
+    <a href={hero.src} aria-label={hero.alt}>
+      <img {...hero} class="w-full h-auto rounded-2xl" fetchpriority="high" />
+    </a>
+    <section class="mt-12" aria-labelledby="project-gallery">
+      <h2 id="project-gallery" class="text-3xl font-extrabold text-brand-900 mb-6">גלריית הבית</h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {photos.map(photo => (
+          <a href={photo.src} aria-label={photo.alt} class="block self-start overflow-hidden rounded-xl">
+            <img {...photo} class="w-full h-auto" loading="lazy" decoding="async" />
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
