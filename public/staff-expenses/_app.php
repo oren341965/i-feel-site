@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_ui.php';
 require_once __DIR__ . '/_email_auth.php';
+$staffDocsEnabled = is_file(__DIR__ . '/_staff_documents.php');
+if ($staffDocsEnabled) require_once __DIR__ . '/_staff_documents.php';
 require_once __DIR__ . '/_employees.php';
 require_once __DIR__ . '/_vehicles.php';
 require_once __DIR__ . '/_vehicle_portal.php';
@@ -148,6 +150,7 @@ try {
     }
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        if ($staffDocsEnabled && portal_post('action', 60) === 'staff_doc_upload') staff_doc_handle($user, true);
         if (in_array(portal_post('action', 60), ['upgrade_create', 'upgrade_price', 'upgrade_send', 'upgrade_self_test', 'upgrade_customer_approved', 'upgrade_payment_confirmed'], true)) {
             portal_upgrade_handle_post($user);
         }
@@ -173,6 +176,7 @@ try {
     }
 
     $action = trim((string) ($_GET['action'] ?? ''));
+    if ($staffDocsEnabled && $action === 'staff_doc_download') staff_doc_handle($user, false);
     if ($action === 'download') {
         portal_handle_download($user);
     }
@@ -237,10 +241,12 @@ try {
     } elseif ($tab === 'history') {
         portal_render_employee_history($user, $flash);
     } elseif ($tab === 'employees') {
+        if ($staffDocsEnabled) staff_doc_render($user, true);
         portal_render_employee_directory_admin($flash);
     } elseif ($tab === 'vehicles') {
         portal_render_vehicle_admin($flash);
     } elseif ($tab === 'profile') {
+        if ($staffDocsEnabled) staff_doc_render($user, false);
         portal_render_employee_profile_page($user, $flash);
     } elseif ($tab === 'my_vehicle') {
         portal_render_my_vehicle_page($user, $flash);
