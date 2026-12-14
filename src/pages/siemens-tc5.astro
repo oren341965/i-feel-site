@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KnxSwitchesVideo from '../components/KnxSwitchesVideo.astro';
+import resources from '../data/siemens-tc5-resources.json';
+import { knxSwitchesVideoSchema } from '../data/knx-switches-video-schema.mjs';
+
+const title = 'Siemens TC5 לבן ושחור — תמונות, סרטונים ומדריכים | I FEEL';
+const description = 'כל חומרי Siemens TC5 במקום אחד: תמונות בלבן ובשחור, התקנה בקו אפס, פרויקט לדוגמה, סרטוני מפסקים, מדריך בעברית וכלים לתכנון מסך KNX.';
+const canonical = 'https://i-feel.co.il/siemens-tc5/';
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebPage', name: title, description, url: canonical, dateModified: resources.updated },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'דף הבית', item: 'https://i-feel.co.il/' },
+    { '@type': 'ListItem', position: 2, name: 'Siemens KNX', item: 'https://i-feel.co.il/siemens-knx-products/' },
+    { '@type': 'ListItem', position: 3, name: 'Siemens TC5', item: canonical }
+  ] },
+  knxSwitchesVideoSchema(canonical)
+] });
+---
+<BaseLayout {title} {description} {canonical} {jsonLd} ogImage="https://i-feel.co.il/assets/knx-advisor/siemens-tc5-official.jpg">
+  <main class="tc5-page" dir="rtl">
+    <header>
+      <p><a href="/siemens-knx-products/">מוצרי Siemens KNX</a> / מסכי מגע</p>
+      <h1>Siemens TC5 — הבית החכם על מסך אחד</h1>
+      <p class="intro">במקום שורות של מפסקים, מסך מגע אחד מרכז תאורה, תריסים, מיזוג ותרחישים. בוחרים חזית לבנה או שחורה ומתכננים את הדפים והפעולות לפי החדר וההרגלים שלכם.</p>
+      <nav aria-label="חומרי TC5"><a href="#photos">תמונות</a><a href="#videos">סרטונים</a><a href="#planning">דוגמאות ותכנון</a><a href="#documents">מפרט ומדריכים</a></nav>
+    </header>
+    <section id="photos" aria-labelledby="photos-title">
+      <h2 id="photos-title">לבן, שחור ודוגמאות התקנה</h2>
+      <p>פתחו כל תמונה בגודל מלא לשמירה או לשיתוף עם בני הבית והמתכננים.</p>
+      <div class="gallery">
+        {resources.images.map((image) => <figure><a href={image.url}><img src={image.url} alt={image.title} loading="lazy" width="600" height="600" /></a><figcaption><a href={image.url}>{image.title} — פתיחת התמונה</a></figcaption></figure>)}
+      </div>
+    </section>
+    <section id="videos" aria-labelledby="videos-title">
+      <h2 id="videos-title">מכירים את אפשרויות השליטה</h2>
+      <p>צפו בהדגמת מפסק טאץ׳ של I FEEL ובסקירת מבחר מפסקי KNX.</p>
+      <ul>{resources.videos.map((video) => <li><a href={video.url}>{video.title}</a></li>)}</ul>
+      <KnxSwitchesVideo />
+    </section>
+    <section id="planning" aria-labelledby="planning-title">
+      <h2 id="planning-title">כך מתכננים את המסך לבית שלכם</h2>
+      <p>בכניסה לבית אפשר לרכז תרחישי יציאה ואירוח; בסלון תאורה, הצללה ומיזוג; ובחדר השינה פעולות לילה ובוקר. התחילו בפעולות היומיומיות ורכזו אותן במסך הראשי.</p>
+      <ul>{[...resources.projects, ...resources.tools].map((resource) => <li><a href={resource.url}>{resource.title}</a></li>)}</ul>
+      <p>לגמר בקו אחיד עם הקיר מתכננים מראש קופסת השקעה TAV TC5 ואת כיוון המסך, בשיתוף החשמלאי וצוות הגמר.</p>
+      <a class="cta" href="/contactus/?intent=quote#contact-form-wrapper">נתכנן יחד את מסכי ה-TC5 לבית שלכם</a>
+    </section>
+    <section id="documents" aria-labelledby="documents-title">
+      <h2 id="documents-title">מפרט, התאמה ומסמכים</h2>
+      <ul>
+        <li>מסך מגע KNX בגודל 5 אינץ׳; מידות חזית 86 × 148.8 מ״מ; התקנה אנכית או אופקית.</li>
+        <li>דפי התצוגה והפעולות מוגדרים בפרויקט ETS. נדרשים תשתית KNX והזנת עזר לפי מפרט Siemens.</li>
+        <li>שילוב מיזוג ואודיו נקבע לפי הציוד, ממשקי התקשורת ותכנון המערכת.</li>
+        <li>לקופסת גוויס 3 יש לתאם תושבת מתאימה או קופסה אחרת; אין חיבור ישיר בין קיבוע המסך ב-60 מ״מ לברגי גוויס ב-83.5 מ״מ.</li>
+        <li>קופסת השקעה TAV TC5 מיועדת למסך המתאים; יש לתאם עומק, כבילה וגמר לפני ההתקנה.</li>
+      </ul>
+      <ul>{resources.documents.map((document) => <li><a href={document.url}>{document.title}</a></li>)}</ul>
+    </section>
+  </main>
+</BaseLayout>
+<style>
+  .tc5-page { max-width: 76rem; margin: auto; padding: 2rem 1.25rem 4rem; color: #17395b; line-height: 1.8; }
+  header { padding: 2rem 0; } h1 { font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 800; line-height: 1.25; margin: 1rem 0; }
+  .intro { font-size: 1.2rem; max-width: 56rem; } h2 { font-size: 1.7rem; font-weight: 800; margin-bottom: 1rem; }
+  section { padding: 2rem 0; border-top: 1px solid #dae6f2; scroll-margin-top: 7rem; }
+  a { color: #075b8f; text-decoration: underline; text-underline-offset: .2rem; } nav { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+  figure { border: 1px solid #dae6f2; border-radius: 1rem; padding: 1rem; background: #fff; } img { width: 100%; height: 20rem; object-fit: contain; } figcaption { padding-top: 1rem; }
+  ul { list-style: disc; padding-inline-start: 1.5rem; margin: 1rem 0; } li { margin-bottom: .65rem; }
+  .cta { display: inline-block; background: #075b8f; color: #fff; padding: .8rem 1.25rem; border-radius: .6rem; margin-top: 1.5rem; text-decoration: none; }
+</style>

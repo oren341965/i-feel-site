@@ -5,6 +5,16 @@ description: Create, revise, and verify client-facing I FEEL smart-home manageme
 
 # הצעות מחיר I FEEL לבית חכם
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `SMART-HOME-PROPOSALS` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+
+
 ## בחירת מקורות
 
 - פתח את קובץ האקסל המדויק לפי הנתיב ושם הקובץ, ובדוק את כל הלשוניות לפני הסקת מסקנות על היקף המפרט. אם קיימות גרסאות דומות, השווה את תוכנן וזהה איזו גרסה התקבלה למשימה.
@@ -47,3 +57,6 @@ description: Create, revise, and verify client-facing I FEEL smart-home manageme
 3. פתח את ה־PDF הסופי ובדוק את כל העמודים, במיוחד טבלאות ארוכות, כיווניות דגמים ומספרים, תוכן העניינים והמרווח מעל הכותרת התחתונה. בדוק שהשער נפתח בתמונה רלוונטית ומזמינה, שהכותרת והחלופות מובנות וקריאות, ושהמחירים והחיסכון בשער תואמים לפירוט ולסיכום המסחרי.
 4. כשהמשתמש מבקש לשלוח, צרף את הגרסה הסופית לנמען שביקש ובדוק שהקובץ שנשלח הוא הגרסה המעודכנת.
 
+
+## תקן מחייב מאוחד | הכרעת אורן 11.12.2026
+לפני כל הכנה, תיקון, אימות או מסירת הצעה קרא את [תקן החברה 07.12.2026](references/quote-standard-2026-12-07.md). הוא המקור המחייב בנושאי הפקה, מיתוג, בקרת איכות ומסירה כאשר קיימת סתירה מול ההוראות הקודמות בסקיל זה. יתר ההוראות הקודמות נשמרות ככל שאינן סותרות אותו. השתמש בכתב כמויות אחד, עם מחירון, הנחה ומחיר מוסכם כשהנתונים זמינים, וסיכומי חלופות ברורים שאינם כתב כמויות כפול. אין להחיל הנחה ללא מקור מאושר. רנדר כל עמוד ב-200 DPI ובדוק גם מובייל, תוכן עניינים, תחתיות, תמונות ולוגו רשמי. פרטי פרויקט, מק״טים, טענות מותג והסמכות מתוך דוגמאות 7.12 אינם אישור אוניברסלי: אמת מול מקור הפרויקט והיצרן העדכני. לבקשה מקצועית ב-KNX יש לקרוא מחדש את מקור הענן המאושר, כולל אימות חזותי כשנדרש. אל תסיק הוראות חיווט מתמונות. כריש אחראי למסלול ההצעה; בראון, V05, H1 ומאיה מפנים לאותו סקיל, ללא עותק עסקי מקביל. אין לשלוח הצעה חדשה או גרסה מתוקנת ללקוח ללא אישור מפורש לאותה גרסה, נמענים ונוסח. אין לשנות תמחור או הרשאת שליחה מכוח איחוד זה.

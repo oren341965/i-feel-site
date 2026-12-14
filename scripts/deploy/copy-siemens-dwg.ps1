@@ -15,7 +15,8 @@ $requiredFiles = @(
     '5WG1543-1DB51.dwg',
     '5WG1543-1DB31.dwg',
     '5WG1554-1DB31.dwg',
-    '5WG1141-1AB03.dwg'
+    '5WG1141-1AB03.dwg',
+    '5WG1568-1AB81.dwg'
 )
 
 $roots = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
@@ -115,9 +116,16 @@ if (-not $sourceDirectory) {
 
 Write-Host "Using Siemens DWG archive: $sourceDirectory"
 
+# The recovered N 568/81 drawing is versioned with the site.
+$recoveredDwg = Join-Path (Join-Path $PSScriptRoot '..\..\public\assets\siemens-knx\dwg') '5WG1568-1AB81.dwg'
+function Get-DwgSource([string]$Name) {
+    if ($Name -eq '5WG1568-1AB81.dwg' -and (Test-Path -LiteralPath $recoveredDwg -PathType Leaf)) { return $recoveredDwg }
+    return (Join-Path $sourceDirectory $Name)
+}
+
 $missing = @()
 foreach ($fileName in $requiredFiles) {
-    $source = Join-Path $sourceDirectory $fileName
+    $source = Get-DwgSource $fileName
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
         $missing += $fileName
     }
@@ -131,7 +139,7 @@ $destination = Join-Path $DistRoot 'assets\siemens-knx\dwg'
 New-Item -ItemType Directory -Force -Path $destination | Out-Null
 
 foreach ($fileName in $requiredFiles) {
-    Copy-Item -LiteralPath (Join-Path $sourceDirectory $fileName) -Destination (Join-Path $destination $fileName) -Force
+    Copy-Item -LiteralPath (Get-DwgSource $fileName) -Destination (Join-Path $destination $fileName) -Force
     Write-Host "Copied Siemens DWG: $fileName"
 }
 
@@ -139,7 +147,7 @@ $manifest = [ordered]@{
     generatedAtUtc = [DateTime]::UtcNow.ToString('o')
     source = 'I FEEL Siemens DWG archive'
     files = $requiredFiles
-    knownMissing = @('5WG1568-1AB81.dwg')
+    knownMissing = @()
 }
 $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $destination 'manifest.json') -Encoding UTF8
 

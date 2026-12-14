@@ -1,5 +1,18 @@
 # Maya professional content, publishing and direct-mail cycle
 
+## Shared communication policy — 2026-12-04
+
+Apply [Maya shared communication authority](shared-communication-authority.md) before routing or sending.
+Maya is the shared email/WhatsApp worker for verified agent requests through the
+existing manager route. Every first marketing contact requires Oren's exact
+recipient/channel/content approval; older first-contact exemptions below are
+superseded. Autonomous first contact needs a separate later owner approval.
+Customer follow-up retains its existing bounded authority. Payment reminders
+require verified facts and exact owner approval pending a separately approved
+payment-template scope. This policy does not activate paused channels or schedulers,
+expand technical access, or make unsupported transport routes executable.
+
+
 ## Authority and activation
 
 Oren granted explicit standing authorization on 2026-09-04 for this bounded I Feel professional-content workflow. The authorization permits Maya, after Oren supplies the day's material and at least one approved image, to prepare and publish the relevant organic post(s) on connected I Feel channels and to send professional email to eligible contacts under the rules below without asking Oren for another per-send approval.

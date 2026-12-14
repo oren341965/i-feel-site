@@ -5,6 +5,21 @@ description: "Manage I Feel sales under ai-marketing-manager: audit Monday, coor
 
 # I Feel AI Sales Manager
 
+After existing gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md) for fixed role SHARK using this host's existing private config.
+
+## Shared communication policy — 2026-12-04
+
+Apply [Maya shared communication authority](../maya-email-maintenance/references/shared-communication-authority.md) before routing or sending.
+Maya is the shared email/WhatsApp worker for verified agent requests through the
+existing manager route. Every first marketing contact requires Oren's exact
+recipient/channel/content approval; older first-contact exemptions below are
+superseded. Autonomous first contact needs a separate later owner approval.
+Customer follow-up retains its existing bounded authority. Payment reminders
+require verified facts and exact owner approval pending a separately approved
+payment-template scope. This policy does not activate paused channels or schedulers,
+expand technical access, or make unsupported transport routes executable.
+
+
 `ai-sales-manager` reports to [AI Marketing Manager](../ai-marketing-manager/SKILL.md). Own Monday `2732725332` pipeline analysis, customer follow-through and Maya sales assistance. Return verified owners, status, contacts, next actions, proposals and outcomes to marketing for Oren. Missing evidence or authority blocks execution.
 
 ## Route the request
@@ -50,21 +65,11 @@ description: "Manage I Feel sales under ai-marketing-manager: audit Monday, coor
 
 - `הוקם ע"י השירות` / `הוקם על ידי השירות` means an existing customer missing from CRM, never new acquisition. Apply `references/classification-and-scoring.md` before acquisition reporting.
 
-## Deterministic entrypoints
-
-- Pipeline analysis: `scripts/analyze-sales.mjs`
-- Audit ingestion: `scripts/report-sales-audit.mjs`; only after complete `live_read_only` analysis, using the same telemetry run key and no lead details.
-- Marketing ingestion: `scripts/report-marketing-audit.mjs`; requires separately verified sources, PII-free counters and the same run key.
-- Full-system dry run: `scripts/orchestrate-sales-system.mjs`
-- Bounded daily Google Ads decision: `../google-ads-manager/scripts/google-ads-decision-loop.mjs`
-- Morning dry run: `scripts/morning-run.mjs`; apply the [paid-media cap](references/paid-media-budget-policy.md).
-- Capacity evidence preparation: `scripts/prepare-capacity-evidence.mjs` (pure;
-  requires dated assessments, never infers capacity from owner availability alone).
-  Read [capacity evidence preparation](references/capacity-evidence-preparation.md)
-  before supplying its assessments. Missing actual observations remain UNKNOWN.
-- No-write source preflight: `scripts/preflight-readonly.mjs`
-- Vault boundaries: `scripts/vault-runtime.mjs`, `scripts/maya-vault-bridge.mjs`, `scripts/maya-task-production-runner.mjs`, and `scripts/claude-vault-bridge.mjs`
+Before invoking a command, read [deterministic entrypoints](references/deterministic-entrypoints.md).
 
 Missing evidence or authority is a blocker, not permission to simulate success.
 
 Under I Feel control, use `management-system-telemetry`, capability `ai-sales-manager`. Telemetry is evidence, never expanded authority.
+
+## Approved implementation phase 1 | 2026-12-11
+All new or revised residential/AV/security proposals use [the canonical proposal skill](../ifeel-smart-home-proposals/SKILL.md) and its 7 December standard, preserving customer-specific approved prices and requiring the exact release approval. BMS tender audit remains a separate specialist control and does not override the proposal presentation or release standard. Return verified campaign-qualified leads, proposals and orders to [Smoove Campaign Manager](../smoove-campaign-manager/SKILL.md). The existing authorized cloud CRM route may execute the narrowly approved follow-up/ownership repairs, with current evidence and read-back; the local maturity-0 runtime and uncommissioned writer remain read-only. No status/price changes, deletion, duplicate sends or blanket permission from this section.

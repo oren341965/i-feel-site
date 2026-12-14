@@ -82,6 +82,10 @@ if (Test-Path -LiteralPath $releaseRoot) { throw "Release already exists: $relea
 $stagingRoot = Join-Path $mayaRoot (".staging-{0}" -f [guid]::NewGuid().ToString('N'))
 
 $copyMap = [ordered]@{
+    '.claude\skills\ai-marketing-manager\scripts\read-role-knowledge.mjs' = 'payload\knowledge-reader\scripts\read-role-knowledge.mjs'
+    '.claude\skills\ai-marketing-manager\scripts\agent-knowledge.mjs' = 'payload\knowledge-reader\scripts\agent-knowledge.mjs'
+    '.claude\skills\ai-marketing-manager\references\role-knowledge-review.md' = 'payload\knowledge-reader\references\role-knowledge-review.md'
+    '.claude\skills\ai-marketing-manager\references\agent-knowledge.md' = 'payload\knowledge-reader\references\agent-knowledge.md'
     '.claude\skills\maya-email-maintenance' = 'payload\skills\maya-email-maintenance'
     '.claude\skills\maya-instagram-relations' = 'payload\skills\maya-instagram-relations'
     '.claude\skills\maya-whatsapp' = 'payload\skills\maya-whatsapp'

@@ -53,6 +53,8 @@ const errors = [];
 // A small set of public resources are intentionally maintained outside the Git build.
 // Keep this list explicit and narrow so any new missing internal target fails the build.
 const externalDeploymentAllowlist = new Set([
+  // Existing live project page, verified HTTP 200 on 2026-12-07; source reconciliation tracked in the TC5 review.
+  '/projects/jerusalem-penthouse/',
   '/contractor-customer-care/residential-buildings-smart-home/',
   '/contractor-customer-care/tenant-changes-smart-home/',
   '/structure-control/residential-building-bms/',

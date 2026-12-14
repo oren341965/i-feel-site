@@ -61,7 +61,7 @@ const jsonLd = JSON.stringify({
           <p class="text-accent-700 font-bold text-lg mb-3">דף מידע עבור הלקוח</p>
           <h2 class="text-3xl font-extrabold text-brand-900 leading-tight mb-5">24 יציאות, בקר אחד, הרבה יותר אפשרויות</h2>
           <p class="text-lg text-brand-700 leading-relaxed mb-5">
-            Siemens N 568/81 הוא בקר KNX רב תכליתי שמאפשר לתכנן באותה יחידה מעגלי מיתוג, מנועי תריס והצללה, מאוורר ושסתומי חימום וקירור. הגמישות הזו יכולה לצמצם את כמות היחידות בלוח, לפשט את התכנון ולהשאיר יותר אפשרויות להתאמות במהלך הפרויקט.
+            Siemens N 568/81 הוא בקר KNX רב תכליתי שמאפשר לתכנן באותה יחידה מעגלי מיתוג, מנועי תריס והצללה, מאוורר ושסתומי חימום וקירור. הגמישות מאפשרת לרכז פונקציות ביחידה אחת, לפשט את התכנון ולהשאיר אפשרויות להתאמות במהלך הפרויקט.
           </p>
           <button id="print-siemens-info" type="button" class="inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-3 font-bold text-white transition hover:bg-accent-700">
             הדפסת דף המידע עבור הלקוח
@@ -69,15 +69,21 @@ const jsonLd = JSON.stringify({
         </div>
       </section>
 
-      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-14" aria-label="נתונים מרכזיים">
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">24</div><div class="mt-2 text-sm font-semibold">יציאות ממסר</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">12</div><div class="mt-2 text-sm font-semibold">עד 12 מנועי AC</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">2</div><div class="mt-2 text-sm font-semibold">עד 2 מנועי DC</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">3</div><div class="mt-2 text-sm font-semibold">מהירויות מאוורר</div></div>
-        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">10A</div><div class="mt-2 text-sm font-semibold">ליציאת מיתוג</div></div>
-      </section>
+      
 
       <div class="prose-he max-w-none">
+        <section>
+          <h2>מה היתרון עבור הלקוח?</h2>
+          <div class="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">פחות יחידות בלוח</h3><p class="m-0 text-brand-700">24 יציאות בבקר אחד עשויות לצמצם את מספר היחידות הנדרשות.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">גמישות בתכנון</h3><p class="m-0 text-brand-700">ניתן לשלב מיתוג, תריסים ופונקציות חדר בהתאם לצורכי הפרויקט.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">שירות פשוט יותר</h3><p class="m-0 text-brand-700">לחצנים וחיווי בחזית מסייעים בבדיקות ובהפעלת העומסים.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">התאמה לשינויים</h3><p class="m-0 text-brand-700">מוצר רב תכליתי משאיר יותר אפשרויות כאשר חלוקת המעגלים משתנה.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">עלות לכל יציאה</h3><p class="m-0 text-brand-700">מספר יציאות גבוה מאפשר יחס מצוין בין מחיר, מקום בלוח ויכולות.</p></div>
+            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">מוצר Siemens</h3><p class="m-0 text-brand-700">פתרון מקצועי למערכות KNX בדירות, וילות, משרדים, מלונות ופרויקטים קבלניים.</p></div>
+          </div>
+        </section>
+
         <section>
           <h2>24 יציאות למיתוג תאורה ועומסים</h2>
           <p>
@@ -128,35 +134,9 @@ const jsonLd = JSON.stringify({
           </p>
         </section>
 
-        <section>
-          <h2>מה היתרון עבור הלקוח?</h2>
-          <div class="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">פחות יחידות בלוח</h3><p class="m-0 text-brand-700">24 יציאות בבקר אחד עשויות לצמצם את מספר היחידות הנדרשות.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">גמישות בתכנון</h3><p class="m-0 text-brand-700">ניתן לשלב מיתוג, תריסים ופונקציות חדר בהתאם לצורכי הפרויקט.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">שירות פשוט יותר</h3><p class="m-0 text-brand-700">לחצנים וחיווי בחזית מסייעים בבדיקות ובהפעלת העומסים.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">התאמה לשינויים</h3><p class="m-0 text-brand-700">מוצר רב תכליתי משאיר יותר אפשרויות כאשר חלוקת המעגלים משתנה.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">עלות לכל יציאה</h3><p class="m-0 text-brand-700">מספר יציאות גבוה מאפשר יחס מצוין בין מחיר, מקום בלוח ויכולות.</p></div>
-            <div class="rounded-xl border border-brand-100 p-5"><h3 class="font-extrabold text-accent-700 mb-2">מוצר Siemens</h3><p class="m-0 text-brand-700">פתרון מקצועי למערכות KNX בדירות, וילות, משרדים, מלונות ופרויקטים קבלניים.</p></div>
-          </div>
-        </section>
+        
 
-        <section id="technical-data">
-          <h2>נתונים טכניים מרכזיים</h2>
-          <div class="not-prose overflow-x-auto my-6">
-            <table class="w-full border-collapse text-right">
-              <tbody>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">דגם ומק״ט</th><td class="border border-brand-100 p-3">N 568/81, מק״ט 5WG1568-1AB81</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">מספר יציאות</th><td class="border border-brand-100 p-3">24 יציאות ממסר</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">מתח מיתוג</th><td class="border border-brand-100 p-3">AC 230V, 50/60Hz</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">זרם נקוב</th><td class="border border-brand-100 p-3">עד 10A, בהתאם לסוג העומס ולהוראות היצרן</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">מנועי הצללה</th><td class="border border-brand-100 p-3">עד 12 מנועי AC או עד 2 מנועי DC באמצעות היפוך קוטביות</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">תפעול מקומי</th><td class="border border-brand-100 p-3">לחצן וחיווי LED לכל ערוץ</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">הזנת אלקטרוניקה</th><td class="border border-brand-100 p-3">מקו KNX, ללא ספק כוח עזר נוסף</td></tr>
-                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">קיבולת KNX</th><td class="border border-brand-100 p-3">עד 532 אובייקטים, 1,000 כתובות קבוצתיות ו-1,000 אסוציאציות</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        
 
         <section>
           <h2>מתאים במיוחד עבור</h2>
@@ -175,6 +155,36 @@ const jsonLd = JSON.stringify({
             <a href="/knx-smart-home/" class="inline-flex rounded-lg border border-white/40 px-5 py-3 font-bold text-white hover:border-accent-400 hover:text-accent-300">מידע על בית חכם KNX</a>
           </div>
         </section>
+      <div id="technical-details" class="prose-he max-w-none mt-12 border-t border-brand-100 pt-8">
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-14" aria-label="נתונים מרכזיים">
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">24</div><div class="mt-2 text-sm font-semibold">יציאות ממסר</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">12</div><div class="mt-2 text-sm font-semibold">עד 12 מנועי AC</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">2</div><div class="mt-2 text-sm font-semibold">עד 2 מנועי DC</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">3</div><div class="mt-2 text-sm font-semibold">מהירויות מאוורר</div></div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-4 text-center"><div class="text-3xl font-extrabold text-accent-700">10A</div><div class="mt-2 text-sm font-semibold">ליציאת מיתוג</div></div>
+      </section>
+      <section id="technical-data">
+          <h2>נתונים טכניים מרכזיים</h2>
+          <div class="not-prose overflow-x-auto my-6">
+            <table class="w-full border-collapse text-right">
+              <tbody>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">דגם ומק״ט</th><td class="border border-brand-100 p-3">N 568/81, מק״ט 5WG1568-1AB81</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">מספר יציאות</th><td class="border border-brand-100 p-3">24 יציאות ממסר</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">מתח מיתוג</th><td class="border border-brand-100 p-3">AC 230V, 50/60Hz</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">זרם נקוב</th><td class="border border-brand-100 p-3">עד 10A, בהתאם לסוג העומס ולהוראות היצרן</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">מנועי הצללה</th><td class="border border-brand-100 p-3">עד 12 מנועי AC או עד 2 מנועי DC באמצעות היפוך קוטביות</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">תפעול מקומי</th><td class="border border-brand-100 p-3">לחצן וחיווי LED לכל ערוץ</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">הזנת אלקטרוניקה</th><td class="border border-brand-100 p-3">מקו KNX, ללא ספק כוח עזר נוסף</td></tr>
+                <tr><th class="border border-brand-100 bg-brand-50 p-3 text-accent-800">קיבולת KNX</th><td class="border border-brand-100 p-3">עד 532 אובייקטים, 1,000 כתובות קבוצתיות ו-1,000 אסוציאציות</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      
+      
+      
+      </div>
+
 
         <p class="mt-8 text-sm text-brand-500">
           מקור הנתונים הטכניים: Siemens, מסמך A6V14731160, מהדורה 10.07.2025. נתוני החיבור והעומס בפועל נקבעים לפי תכנון המערכת, סוג העומס והוראות היצרן.

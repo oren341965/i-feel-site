@@ -1,4 +1,5 @@
 ---
+import { residentTopics, residentFaq } from '../data/resident-smart-home-faq';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../page-html/page-08.html?raw';
 
@@ -43,6 +44,9 @@ const pageContent = content
     'מפרט בית חכם ברור נותן ליזם רכיב טכנולוגי מוחשי להצגה מול רוכשים, כאשר העלות והיקף המערכת נקבעים לפי מפרט הפרויקט.'
   );
 
+
+
+
 const meta = {
   title: "בית חכם ליזמי בנייה בישראל | בנייה רוויה והתחדשות | i-feel",
   description: "בית חכם ליזמי בנייה בישראל: חבילת דירה אחידה, שדרוגי דיירים, תיאום חשמל, התקנה ושירות לאחר המסירה לפרויקטי בנייה רוויה והתחדשות עירונית.",
@@ -84,7 +88,7 @@ const meta = {
         "url": "https://i-feel.co.il/contractor-customer-care/",
         "name": "בית חכם ליזמי בנייה בישראל",
         "description": "פתרון בית חכם לפרויקטי בנייה רוויה והתחדשות עירונית, כולל מפרט דירה, שדרוגי דיירים, תיאום חשמל ושירות לאחר המסירה.",
-        "dateModified": "2026-10-09",
+        "dateModified": "2026-12-04",
         "about": { "@id": "https://i-feel.co.il/contractor-customer-care/#service" },
         "publisher": { "@id": "https://i-feel.co.il/#business" },
         "inLanguage": "he-IL"
@@ -106,6 +110,7 @@ const meta = {
       {
         "@type": "FAQPage",
         "mainEntity": [
+          ...residentTopics.flatMap(([, , , questions]) => questions.map(([q,a]) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } }))),
           {
             "@type": "Question",
             "name": "מה כולל פתרון בית חכם ליזמי בנייה?",
@@ -130,4 +135,5 @@ const meta = {
 ---
 <BaseLayout {...meta}>
   <Fragment set:html={pageContent} />
+  <Fragment set:html={residentFaq} />
 </BaseLayout>

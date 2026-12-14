@@ -202,6 +202,18 @@ if ($hashFailures.Count -gt 0) {
     throw "Bundle integrity failed: $($hashFailures -join ',')"
 }
 
+# File-only dependencies: no parent manager SKILL or runtime is installed on Maya.
+$knowledgeDependencies = @('scripts\read-role-knowledge.mjs', 'scripts\agent-knowledge.mjs',
+    'references\role-knowledge-review.md', 'references\agent-knowledge.md')
+foreach ($relative in $knowledgeDependencies) {
+    $payloadPath = "payload\knowledge-reader\$relative"
+    $records = @($manifest.files | Where-Object { $_.path -ceq $payloadPath })
+    if ($records.Count -ne 1 -or
+        (Get-FileHash -LiteralPath (Join-Path $bundle $payloadPath) -Algorithm SHA256).Hash -ne $records[0].sha256) {
+        throw "Knowledge dependency is not verified: $payloadPath"
+    }
+}
+
 # An update of an already active worker must never run the commissioning reset.
 # Copy only the reviewed code/skill payload; preserve config, identity, prompts and locks.
 if ($UpdateReadOnlyReview) {
@@ -224,6 +236,9 @@ if ($UpdateReadOnlyReview) {
         'payload\skills\maya-email-maintenance\references\scheduled-review-evidence.md' = (Join-Path $user '.codex\skills\maya-email-maintenance\references\scheduled-review-evidence.md')
         'payload\skills\management-system-telemetry\scripts\report-capability-run.mjs' = (Join-Path $user '.codex\skills\management-system-telemetry\scripts\report-capability-run.mjs')
         'payload\skills\management-system-telemetry\scripts\run-journal.mjs' = (Join-Path $user '.codex\skills\management-system-telemetry\scripts\run-journal.mjs')
+    }
+    foreach ($relative in $knowledgeDependencies) {
+        $updates["payload\knowledge-reader\$relative"] = Join-Path $user ".codex\skills\ai-marketing-manager\$relative"
     }
     # Check every required payload against the manifest before the first mutation.
     foreach ($entry in $updates.GetEnumerator()) {
@@ -425,6 +440,15 @@ if (-not $VerifyOnly) {
     }
 }
 
+$knowledgeDependencyHashes = foreach ($relative in $knowledgeDependencies) {
+    $source = Join-Path $bundle "payload\knowledge-reader\$relative"
+    $target = Join-Path $codexRoot "skills\ai-marketing-manager\$relative"
+    if (-not $VerifyOnly -and $PSCmdlet.ShouldProcess($target, 'Install file-only pinned knowledge reader dependency')) {
+        Install-ManagedFile -Source $source -Destination $target -BackupPath (Join-Path $backupRoot "knowledge-reader\$relative") | Out-Null
+    }
+    [ordered]@{ path = $relative; hashMatch = (Test-Path -LiteralPath $target -PathType Leaf) -and
+        ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash) }
+}
 $installedHashes = @()
 foreach ($skill in $requiredSkills) {
     $source = Join-Path $bundle "payload\skills\$skill\SKILL.md"
@@ -437,7 +461,8 @@ foreach ($skill in $requiredSkills) {
             ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash)
     }
 }
-$allSkillsVerified = @($installedHashes | Where-Object { -not $_.hashMatch }).Count -eq 0
+$allSkillsVerified = (@($installedHashes | Where-Object { -not $_.hashMatch }).Count -eq 0) -and
+    (@($knowledgeDependencyHashes | Where-Object { -not $_.hashMatch }).Count -eq 0)
 $taskContractHashes = foreach ($contract in @('bus-message.schema.json', 'maya-task-protocol.md')) {
     $source = Join-Path $bundle "payload\runtime\$contract"
     $target = Join-Path $runtimeConfigRoot $contract
@@ -513,6 +538,7 @@ $result = [ordered]@{
         claudeRequired = $false
         installPerformed = $installPerformed
         skills = $installedHashes
+        knowledgeDependencies = $knowledgeDependencyHashes
         taskContracts = $taskContractHashes
         taskRuntime = $taskRuntimeHashes
         stagedSchedulers = 2

@@ -83,3 +83,4 @@ test('AI manager CLIs reject paths outside private data root and unknown flags',
   assert.notEqual(unknown.status, 0);
   assert.match(unknown.stderr, /Unknown argument/);
 });
+import './role-knowledge-cli.test.mjs';

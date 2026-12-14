@@ -1,9 +1,12 @@
+import { readServiceIntake } from './service-upgrade-intake.mjs';
+import {collectMondayServiceIntake,claimServiceRequests} from './monday-service-intake.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { roleFor } from './worker-roster.mjs';
 import { collectGoogleAdsReadOnly } from '../../google-ads-manager/scripts/google-ads-readonly.mjs';
 import { readSegmentResearch } from './segment-research.mjs';
+import { readAgentKnowledge } from './agent-knowledge.mjs';
 import { SALES_SCHEMA_VERSION } from '../../ai-sales-manager/scripts/analyze-sales.mjs';
 const LIMIT=1024*1024;
 const digest=x=>createHash('sha256').update(x).digest('hex');
@@ -25,6 +28,27 @@ export async function readPublicPage(path,{fetchImpl=fetch}={}) {
 export async function collectRouteEvidence({assignment,configPath,now=new Date(),fetchImpl=fetch,adsCollector=collectGoogleAdsReadOnly}) {
  const role=roleFor(assignment.route);const rows=[];
  const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/u,''));
+ if(config.agentKnowledge?.enabled===true&&!assignment.evidence?.some(row=>row.id==='agent-knowledge')) {
+   rows.push(evidence('agent-knowledge',await readAgentKnowledge({config,route:assignment.route}),now,'verified_existing_artifact'));
+ }
+ if(assignment.route==='V03') {
+   // Private commercial data stays in the authorized runtime, never in the repository.
+   try {
+     const path=join(config.runtimeRoot,'config','v03-owner-pricebook.json');
+     const meta=await stat(path);if(meta.size>24000)throw new Error('limit');
+     const book=JSON.parse((await readFile(path,'utf8')).replace(/^\uFEFF/u,''));
+     if(book.schemaVersion!==1||book.approvedBy!=='Oren'||book.currency!=='ILS'||book.vatIncluded!==false||book.customerSendsAllowed!==false||!Array.isArray(book.items)||book.items.length>30||!book.approvedAt||!Number.isFinite(Date.parse(book.approvedAt))||Date.parse(book.approvedAt)>now.getTime())throw new Error('invalid');
+     rows.push(evidence('v03-owner-pricebook',{status:'OWNER_APPROVED_PRICEBOOK',...book,sourceSha256:digest(JSON.stringify(book)),rule:'Use these owner-approved commercial rates in preference to generic unpriced templates. Preserve the source approval date; collection time does not renew price validity. Missing models, quantities, service eligibility and labor hours still require confirmation. Never infer send authority.'},now,'verified_existing_artifact'));
+   } catch {
+     rows.push(evidence('v03-owner-pricebook',{status:'PRICEBOOK_UNAVAILABLE',prices:null,customerSendsAllowed:false},now,'verified_existing_artifact'));
+   }
+ }
+ if(assignment.route==='V03'&&!assignment.evidence?.some(row=>row.id==='service-upgrade-intake')) {
+   if(config.v03ServiceIntake?.enabled===true){
+     const live=await collectMondayServiceIntake({config,now,fetchImpl});
+     rows.push(evidence('service-upgrade-intake',await claimServiceRequests(live,{config,assignmentId:assignment.id}),now));
+   }else rows.push(evidence('service-upgrade-intake',await readServiceIntake({config,now}),now,'verified_existing_artifact'));
+ }
  for(let i=0;i<role.paths.length;i++){
    try {rows.push(evidence('public-source-'+(i+1),await readPublicPage(role.paths[i],{fetchImpl}),now));}
    catch {rows.push(evidence('public-source-'+(i+1),{url:'https://i-feel.co.il'+role.paths[i],status:'READ_FAILED',content:null},now));}
@@ -37,6 +61,7 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
    if(JSON.stringify(bounded).length>17500)throw new Error('BROWN_ADS_SUMMARY_OVER_LIMIT');
    rows.push(evidence('google-ads-live',bounded,now));
  }
+
  const snapshot=config.connections?.monday?.snapshotFile;
  if(snapshot){
    try{
@@ -72,3 +97,4 @@ export async function collectRouteEvidence({assignment,configPath,now=new Date()
  }
  return bounded;
 }
+

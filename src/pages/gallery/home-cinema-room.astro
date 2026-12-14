@@ -1,6 +1,9 @@
 ---
+import SectorEnquiry from "../../components/SectorEnquiry.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import content from '../../page-html/gallery/page-23.html?raw';
+
+const heroEnd = content.indexOf('</section>') + '</section>'.length;
 
 const meta = {
   title: "חדר קולנוע ביתי פרטי | פרויקט i-feel",
@@ -14,5 +17,7 @@ const meta = {
 };
 ---
 <BaseLayout {...meta}>
-  <Fragment set:html={content} />
+  <Fragment set:html={content.slice(0, heroEnd)} />
+  <SectorEnquiry sector="home-cinema" />
+  <Fragment set:html={content.slice(heroEnd)} />
 </BaseLayout>

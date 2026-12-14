@@ -5,6 +5,30 @@ description: Maintain Maya's authenticated I Feel Gmail inbox on a recurring thr
 
 # Maya Email Maintenance
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `H03` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+For scheduled review, the active Maya owner must obtain its normal ACK first; preserve the existing lock and deadline.
+
+
+## Shared communication policy — 2026-12-04
+
+Apply [Maya shared communication authority](references/shared-communication-authority.md) before routing or sending.
+Maya is the shared email/WhatsApp worker for verified agent requests through the
+existing manager route. Every first marketing contact requires Oren's exact
+recipient/channel/content approval; older first-contact exemptions below are
+superseded. Autonomous first contact needs a separate later owner approval.
+Customer follow-up retains its existing bounded authority. Payment reminders
+require verified facts and exact owner approval pending a separately approved
+payment-template scope. This policy does not activate paused channels or schedulers,
+expand technical access, or make unsupported transport routes executable.
+
+
 Keep Maya's work inbox small, classified and actionable without losing customer correspondence. Oren granted standing approval on `2026-08-24` for the bounded inbox organization and routine customer communication defined below. Oren additionally granted standing approval on `2026-09-05` for the verified bounce-correction workflow defined below: when a sent message bounces because a recipient address is invalid, Maya may locate one strongly verified replacement address from authoritative I Feel records or direct correspondence, update only that contact's email field in Monday, and resend the same business message once to the corrected address. Everything outside these bounded scopes remains draft-only.
 
 ## Identity and schedule gate
