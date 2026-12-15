@@ -17,6 +17,7 @@ const { path, content } = Astro.props;
         <p class="font-bold text-accent-300 mb-4">{content.audience}</p>
         <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4">{content.title}</h1>
         <p class="text-lg leading-relaxed mb-6">{content.description}</p>
+        {path === '/lp/smart-home-developers/' && <a href="#lead-form" class="mb-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-500 px-5 py-3 text-center font-extrabold text-white hover:bg-accent-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{content.action}</a>}
         <figure>
           <img src={content.image} alt={content.caption} class="w-full max-h-72 object-contain rounded-xl bg-white" />
           <figcaption class="text-sm text-brand-100 mt-2">{content.caption}</figcaption>

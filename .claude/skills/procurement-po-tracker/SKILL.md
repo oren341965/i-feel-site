@@ -20,6 +20,16 @@ description: |
 
 # 📦 Procurement PO Tracker — מעקב הזמנות רכש וחשבוניות חסרות
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `PROCUREMENT-TRACKER` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+
+
 ## מה הסקיל עושה
 
 מושך את כל **הזמנות הרכש** (הזמנת רכש NNNN) שיצאו מתיבת הרכש בטווח תאריכים,

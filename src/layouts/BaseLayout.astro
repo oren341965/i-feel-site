@@ -119,8 +119,8 @@ const siteIdentityJsonLd = JSON.stringify({
   foundingDate: '2008',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Imber 14',
-    addressLocality: 'Petah Tikva',
+    streetAddress: 'אימבר 14',
+    addressLocality: 'פתח תקווה',
     postalCode: '4951148',
     addressCountry: 'IL'
   },
@@ -128,6 +128,13 @@ const siteIdentityJsonLd = JSON.stringify({
     '@type': 'Country',
     name: 'Israel'
   },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+    opens: '09:00',
+    closes: '18:00'
+  },
+  hasMap: 'https://www.google.com/maps/search/?api=1&query=אימבר+14+פתח+תקווה',
   contactPoint: [
     {
       '@type': 'ContactPoint',
@@ -140,6 +147,7 @@ const siteIdentityJsonLd = JSON.stringify({
     {
       '@type': 'ContactPoint',
       contactType: 'customer service',
+      telephone: '+972-53-300-6239',
       email: 'support@i-feel.co.il',
       areaServed: 'IL',
       availableLanguage: ['he', 'en']

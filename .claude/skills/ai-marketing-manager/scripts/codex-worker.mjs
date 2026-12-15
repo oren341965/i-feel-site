@@ -5,6 +5,7 @@ import { hostname } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectRouteEvidence } from './worker-evidence.mjs';
+import {finalizeServiceClaims} from './monday-service-intake.mjs';
 import { runManagedMorning, reportManagedRun } from '../../ai-sales-manager/scripts/run-morning-managed.mjs';
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{3,127}$/u;
@@ -213,6 +214,7 @@ export async function runAssignedOfficeWorker({
         await persist();return response;
       },
     });
+    if(assignment.route==='V03'&&config.v03ServiceIntake?.enabled===true)await finalizeServiceClaims({config,assignmentId:assignment.id,receipt});
     return {...receipt,receiptPath};
   }catch(error){
     if(receipt.status!=='failed')receipt.status='requires_reconciliation';

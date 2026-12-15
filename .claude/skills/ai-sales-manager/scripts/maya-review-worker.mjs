@@ -60,6 +60,7 @@ async function nativeContext(input, now) {
 export function classifyMayaTelemetryFailure(stderr, exitCode) {
   const http = stderr.match(/Management System rejected telemetry with HTTP (\d{3})/);
   if (http) return 'MAYA_TELEMETRY_HTTP_' + http[1];
+  if (/CouldNotAutoloadMatchingModule|module could not be loaded/i.test(stderr)) return 'MAYA_TELEMETRY_POWERSHELL_MODULE_FAILED';
   if (/ConvertTo-SecureString|CryptographicException/.test(stderr)) return 'MAYA_TELEMETRY_DPAPI_FAILED';
   if (/credentials are not installed|MISSING_MANAGEMENT_SYSTEM_CREDENTIALS/.test(stderr)) return 'MAYA_TELEMETRY_CREDENTIALS_MISSING';
   if (/reporter is not installed/.test(stderr)) return 'MAYA_TELEMETRY_REPORTER_MISSING';
@@ -79,7 +80,8 @@ export async function invokeMayaTelemetry(commandPath, args, {
   return new Promise((ok, no) => {
     let child;
     try {child = spawnImpl('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-File',commandPath,...args],
-      {windowsHide: true, stdio: ['ignore','pipe','pipe']});}
+      {windowsHide: true, stdio: ['ignore','pipe','pipe'],
+        env: Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'psmodulepath'))});}
     catch {no(new Error('MAYA_TELEMETRY_START_FAILED')); return;}
     let output = '', stderr = '', done = false;
     const finish = (error, value) => {if (done) return; done = true; clearTimeout(timer); error ? no(error) : ok(value);};

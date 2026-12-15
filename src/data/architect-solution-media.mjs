@@ -7,7 +7,7 @@ export const architectSolutionMedia = {
     caption: 'צילום מהשטח שסיפק אורן: המפסק מותקן על הזכוכית, ללא תעלת חשמל גלויה אליו.',
     problemCue: 'קיר זכוכית בלי מסלול לחיווט המפסק', solutionCue: 'נקודת שליטה נגישה על הזכוכית',
     sourceLabel: 'צילום אמיתי · I FEEL',
-    secondaryVideo: { id: 'Y8EwY5k84hk', label: 'לסרטון ההסבר של I FEEL', note: 'סרטון שיווקי הכולל הדמיות וקריינות בקולו של אורן.' },
+    secondaryVideo: { id: 'Y8EwY5k84hk', label: 'לסרטון ההסבר של I FEEL', note: 'סרטון המציג את פתרונות I FEEL באמצעות הדמיות.' },
   },
   'projector-hidden-ceiling': {
     type: 'native-video', src: '/assets/architect-solutions/ifeel-projector-lift.webm',

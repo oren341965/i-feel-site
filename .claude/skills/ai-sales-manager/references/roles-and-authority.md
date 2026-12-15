@@ -1,5 +1,18 @@
 # Roles and authority
 
+## Shared communication policy — 2026-12-04
+
+Apply [Maya shared communication authority](../../maya-email-maintenance/references/shared-communication-authority.md) before routing or sending.
+Maya is the shared email/WhatsApp worker for verified agent requests through the
+existing manager route. Every first marketing contact requires Oren's exact
+recipient/channel/content approval; older first-contact exemptions below are
+superseded. Autonomous first contact needs a separate later owner approval.
+Customer follow-up retains its existing bounded authority. Payment reminders
+require verified facts and exact owner approval pending a separately approved
+payment-template scope. This policy does not activate paused channels or schedulers,
+expand technical access, or make unsupported transport routes executable.
+
+
 ## Oren
 
 - Business owner and final decision maker.

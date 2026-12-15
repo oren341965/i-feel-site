@@ -5,6 +5,16 @@ description: Reconcile I Feel project equipment requirements, orders, receipts, 
 
 # I Feel Project Equipment Control
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `EQUIPMENT-CONTROL` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+
+
 Build one evidence-backed equipment position per project without turning a general status label into a quantity. This worker is owned by `ai-operations-manager` and is maturity 0: it reads, reconciles, and reports. It does not edit Monday, inventory, purchase orders, delivery notes, Dropbox, technician summaries, or customer records.
 
 ## Source contract

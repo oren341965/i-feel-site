@@ -949,6 +949,18 @@ try {
         'Readiness failed: ' . implode(',', $readiness['failed'] ?? [])
     );
 
+    require_once $repositoryRoot . '/public/staff-expenses/_staff_documents.php';
+    $docOwner = ['email'=>'unit@example.invalid', 'name'=>'Example'];
+    $docUser = ['role'=>'employee','auth_method'=>'company_email_code','email'=>$docOwner['email']];
+    portal_test_expect(staff_doc_access($docUser,$docOwner), 'Owner can read');
+    portal_test_expect(!staff_doc_access($docUser,$docOwner,true), 'No employee writes');
+    portal_test_expect(!staff_doc_access(array_replace($docUser,['email'=>'other@example.invalid']),$docOwner), 'Cross-user access denied');
+    portal_test_expect(!staff_doc_access(array_replace($docUser,['auth_method'=>'']),$docOwner), 'Unverified login denied');
+    portal_test_expect(staff_doc_access(['role'=>'admin'],$docOwner,true), 'Admin upload allowed');
+    portal_test_expect(staff_doc_key($docOwner) !== staff_doc_key(array_replace($docOwner,['name'=>'Other'])), 'Reassigned account separated');
+    portal_test_expect(staff_doc_expiry(date('Y-m-d',strtotime('+30 days'))) !== '', '30-day reminder');
+    portal_test_expect(staff_doc_expiry(date('Y-m-d',strtotime('+31 days'))) === '', 'Outside reminder period');
+    portal_test_expect(staff_doc_expiry(date('Y-m-d',strtotime('-1 day'))) !== '', 'Expired warning');
     portal_remove_tree($storagePath);
     fwrite(STDOUT, "Staff expenses unit checks passed.\n");
 } catch (Throwable $error) {
