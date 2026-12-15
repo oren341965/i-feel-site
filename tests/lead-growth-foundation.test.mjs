@@ -95,3 +95,20 @@ test('sales manager reports AI discovery and newsletter growth but cannot send o
   assert.equal(result.newsletterGrowth.sendAllowed, false);
   assert.equal(result.newsletterGrowth.automaticCampaignAllowed, false);
 });
+
+test('Desigo project CTA opens the existing BMS enquiry form without submitting', async () => {
+  const [desigo, contact, enquiry] = await Promise.all([
+    read('src/page-html/siemens-desigo-bms.html'),
+    read('src/page-html/page-07.html'),
+    read('src/components/ProjectEnquiry.astro'),
+  ]);
+
+  const section = desigo.slice(desigo.indexOf('<section id="contact"'));
+  assert.match(section, /href="\/contactus\/\?intent=bms#contact-form-wrapper"/);
+  assert.match(section, /href="tel:\+972-3-508-9553"/);
+  assert.match(section, /href="https:\/\/wa\.me\//);
+  assert.match(contact, /id="contact-form-wrapper"/);
+  assert.match(enquiry, /bms:\s*\{\s*type:\s*'BMS \/ בקרת מבנה'/);
+  assert.match(enquiry, /#contact-form-wrapper form/);
+  assert.doesNotMatch(enquiry, /\.submit\s*\(/);
+});
