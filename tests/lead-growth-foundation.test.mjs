@@ -112,3 +112,21 @@ test('Desigo project CTA opens the existing BMS enquiry form without submitting'
   assert.match(enquiry, /#contact-form-wrapper form/);
   assert.doesNotMatch(enquiry, /\.submit\s*\(/);
 });
+
+test('Smart home price CTA opens the existing quote enquiry form', async () => {
+  const [price, contact, enquiry] = await Promise.all([
+    read('src/page-html/smart-home-price.html'),
+    read('src/page-html/page-07.html'),
+    read('src/components/ProjectEnquiry.astro'),
+  ]);
+  const quoteStart = price.indexOf('<section id="quote"');
+  assert.ok(quoteStart >= 0);
+  const quote = price.slice(quoteStart, price.indexOf('</section>', quoteStart));
+  const section = price.slice(price.indexOf('<section id="contact"'));
+  assert.match(quote, /href="\/contactus\/\?intent=quote#contact-form-wrapper"/);
+  assert.match(section, /href="\/contactus\/\?intent=quote#contact-form-wrapper"/);
+  assert.match(section, /href="tel:\+972-3-508-9553"/);
+  assert.match(section, /href="https:\/\/wa\.me\//);
+  assert.match(contact, /id="contact-form-wrapper"/);
+  assert.match(enquiry, /quote:\s*\{\s*type:\s*'לקוח פרטי',\s*subject:\s*'בקשת הצעה לבית חכם'/);
+});
