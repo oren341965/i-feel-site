@@ -18,6 +18,11 @@ const planningAnswers = [
     question: 'איך משווים שתי הצעות מחיר לבית חכם KNX?',
     answer: 'בקשו מכל ספק לענות על אותה רשימת חדרים ומעגלים. השוו את דגמי הלחצנים והבקרים, את היקף העמעום והמיזוג, את ההתקנה ואת תכנות התרחישים ב־ETS. בקשו לציין מה באחריות החשמלאי או ספק המיזוג, מה נבדק במסירה, אילו שרטוטים וקובץ פרויקט יימסרו ומה כלול בשירות לאחר האכלוס.',
   },
+  {
+    id: 'knx-decisions-before-plaster',
+    question: 'אפשר להכין תשתית KNX עכשיו ולהחליט על המפסקים והתרחישים אחרי הטיח?',
+    answer: 'כן, אם לפני הטיח סוגרים בתוכנית את מיקום נקודות השליטה, מסלולי התשתית, ההכנה בלוח וההתאמה הפיזית של הקופסאות והזנות הציוד. על צבע החזית, אייקונים ופעולות בתרחישים אפשר להחליט בהמשך, כל עוד הבחירה מתאימה להכנות ולציוד שאושרו. מסך שקוע או שינוי מיקום עלולים לדרוש הכנה שונה, ולכן לא דוחים אותם בלי בדיקה. I Feel מתאמת את התוכנית עם החשמלאי, משלבת רכיבי Siemens GAMMA KNX וממשקים מתאימים לפי האפיון, ובמסירה בודקת את התרחישים ומעבירה תיעוד לפי היקף העבודה שסוכם.',
+  },
 ];
 
 const meta = {
@@ -112,12 +117,21 @@ const meta = {
 <BaseLayout {...meta}>
   <Fragment set:html={content} />
   <section class="max-w-5xl mx-auto px-4 py-10" aria-labelledby="villa-knx-planning-questions">
-    <h2 id="villa-knx-planning-questions" class="text-2xl font-extrabold mb-5">שלוש שאלות לפני שסוגרים הצעת KNX לווילה</h2>
+    <h2 id="villa-knx-planning-questions" class="text-2xl font-extrabold mb-5">שאלות לפני שסוגרים תכנון והצעת KNX לווילה</h2>
     <div class="space-y-5">
       {planningAnswers.map(({ id, question, answer }) => (
         <div id={id}>
           <h3 class="text-lg font-bold mb-2">{question}</h3>
           <p class="leading-relaxed">{answer}</p>
+          {id === 'knx-decisions-before-plaster' && (
+            <div class="mt-2 space-y-2 text-sm leading-relaxed">
+              <p><strong>דוגמה:</strong> אם כבר יש נקודת שליטה בכניסה לסלון וכל מעגלי התאורה הדרושים הוגדרו, אפשר לבחור בהמשך אם הלחצן יפעיל תרחיש ״אירוח״ או ״ערב״, בכפוף ליכולות הציוד. אם רוצים להוסיף לחצן ליד היציאה לגינה או להחליף לחצן במסך שקוע, בקשו מ־I Feel ומהחשמלאי לאשר את המיקום וההכנה לפני הטיח.</p>
+              <p>
+              <a class="underline" href="https://sid.siemens.com/v/u/A6V14838947">מפרט משפחת Siemens GAMMA KNX</a>
+              {' · '}<a class="underline" href="/projects/smart-villa-caesarea/#brands">דוגמת שילוב של מפסקי Siemens KNX וממשק Control4 בווילה בקיסריה</a>
+              </p>
+            </div>
+          )}
         </div>
       ))}
     </div>
