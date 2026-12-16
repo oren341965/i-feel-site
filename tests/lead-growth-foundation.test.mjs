@@ -130,3 +130,12 @@ test('Smart home price CTA opens the existing quote enquiry form', async () => {
   assert.match(contact, /id="contact-form-wrapper"/);
   assert.match(enquiry, /quote:\s*\{\s*type:\s*'לקוח פרטי',\s*subject:\s*'בקשת הצעה לבית חכם'/);
 });
+
+test('Direct enquiry anchor clears the sticky site header', async () => {
+  const contact = await read('src/page-html/page-07.html');
+  const section = contact.match(/<section id="contact-form-wrapper" class="([^"]+)">/);
+  assert.ok(section, 'The existing form anchor must remain present');
+  assert.ok(section[1].split(/\s+/).includes('scroll-mt-28'),
+    'Use the same anchor offset as the project enquiry section');
+  assert.match(contact, /<form action="\/api\/lead\.php" method="post"/);
+});
