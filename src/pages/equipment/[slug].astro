@@ -11,7 +11,9 @@ const { product } = Astro.props;
 const canonical = `https://i-feel.co.il/equipment/${product.slug}/`;
 const title = `${product.title} | מפרט מוצר | i-feel`;
 const description = product.summary;
-const jsonLd = JSON.stringify({
+const floodFaq = [{"question":"איך אפשר למנוע נזקי הצפה בבית ולקבל חיווי בזמן אמת על נזילת מים?","answer":"I FEEL משלבת גלאי הצפה עם מערכת בית חכם או בקרת מבנה. כאשר הגלאי מזהה מים בנקודת ההתקנה, מערכת תומכת יכולה לשלוח התראה לנייד עם שם האזור. אם מותקן ברז מים חשמלי תואם והוגדר תרחיש מתאים, ניתן לסגור אוטומטית את אספקת המים לקו הרלוונטי ולצמצם את הנזק."},{"question":"האם גלאי הצפה מספיק כדי לעצור נזילה?","answer":"גלאי הצפה מזהה מים אך אינו סוגר אותם בעצמו. לקבלת חיווי נדרשת מערכת תומכת ותקשורת זמינה; לסגירה אוטומטית נדרש ברז חשמלי תואם ובקרה מוגדרת. ברז אינו עוצר חדירת מי גשם מבחוץ."},{"question":"היכן מתקינים גלאי הצפה והאם אפשר להוסיף אותם לבית קיים?","answer":"ממקמים גלאים ליד נקודות סיכון כגון כיורים, מדיח, מכונת כביסה, דוד, מרתף וחדר משאבות. ניתן לשלב גלאים חוטיים או אלחוטיים בבית חדש או קיים, בהתאם לתשתית, למערכת ולדגם. מומלץ לבדוק בפועל את ההתראה ואת פעולת הברז בעת ההתקנה."}];
+const floodVideo = {"@type":"VideoObject","name":"איך מגינים על הבית מפני נזקי הצפה? | I FEEL","description":"זיהוי מוקדם של נזילות והצפות באמצעות מערכת בית חכם של I FEEL.","uploadDate":"2026-12-05","duration":"PT43S","thumbnailUrl":"https://i.ytimg.com/vi/CydM4x_iy98/hqdefault.jpg","embedUrl":"https://www.youtube-nocookie.com/embed/CydM4x_iy98","contentUrl":"https://www.youtube.com/watch?v=CydM4x_iy98","inLanguage":"he-IL","publisher":{"@id":"https://i-feel.co.il/#business"}};
+const productSchema = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: product.title,
@@ -24,7 +26,8 @@ const jsonLd = JSON.stringify({
   } : {}),
   ...('image' in product ? { image: `https://i-feel.co.il${product.image}` } : {}),
   url: canonical,
-});
+};
+const jsonLd = JSON.stringify(product.slug === "abb-swm4-rn-water-leak-detector" ? [productSchema, { "@context": "https://schema.org", ...floodVideo }, {"@context":"https://schema.org","@type":"FAQPage",mainEntity:floodFaq.map(({question,answer})=>({"@type":"Question",name:question,acceptedAnswer:{"@type":"Answer",text:answer}}))}] : productSchema);
 ---
 <BaseLayout title={title} description={description} canonical={canonical} ogTitle={product.title} ogDescription={description} ogUrl={canonical} jsonLd={jsonLd}>
   <main dir="rtl" class="bg-white">
@@ -56,6 +59,14 @@ const jsonLd = JSON.stringify({
               allowfullscreen
             ></iframe>
             <a href="https://www.youtube.com/watch?v=mTmqreriE1E" class="mt-3 inline-block font-bold text-accent-700 underline">צפייה ביוטיוב</a>
+          </section>
+        )}
+        {product.slug === "abb-swm4-rn-water-leak-detector" && (
+          <section id="flood-protection" class="mb-9 space-y-4" aria-labelledby="flood-heading">
+            <h2 id="flood-heading" class="text-2xl font-bold text-brand-900">מניעת נזקי הצפה וקבלת חיווי בזמן אמת</h2>
+            {floodFaq.map(({question,answer}) => <div><h3 class="text-xl font-bold text-brand-900">{question}</h3><p class="leading-8 text-brand-700">{answer}</p></div>)}
+            <iframe class="aspect-[9/16] w-full max-w-xs rounded-xl" src="https://www.youtube-nocookie.com/embed/CydM4x_iy98" title="איך מגינים על הבית מפני נזקי הצפה? | I FEEL" loading="lazy" allowfullscreen></iframe>
+            <p><a class="font-bold text-accent-700 underline" href="https://www.youtube.com/watch?v=CydM4x_iy98">צפו בסרטון ביוטיוב</a> · <a class="underline" href="/articles/water-leak-sensors-smart-home/">מדריך חיישני הצפה בבית חכם</a></p>
           </section>
         )}
         <section aria-labelledby="spec-heading" class="mb-9">

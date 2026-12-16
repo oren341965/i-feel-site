@@ -5,6 +5,16 @@ description: Build, update, audit, and summarize the monthly i-feel expense file
 
 # קובץ הוצאות
 
+## Pinned role knowledge
+
+After the existing identity, owner and calendar gates, follow [role knowledge review](../ai-marketing-manager/references/role-knowledge-review.md)
+with the fixed role `ACCOUNTING` and this host's already configured private runtime.
+Read only a verified packet; preserve historical dates and uncertainty. Missing or
+disabled knowledge is a visible gap, never permission to substitute unpinned files.
+This reference step does not change the workflow, action authority or live-source
+requirements below. Report the actual reader status in the existing private handoff.
+
+
 נהל את קובץ Google Sheets הפעיל **הוצאות איי פיל**:
 `https://docs.google.com/spreadsheets/d/1_iPaxL7UEwwtoljJ1Y10hrFhNDcrhxcCEzZ3oJPN270`
 

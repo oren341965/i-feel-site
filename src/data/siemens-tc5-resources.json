@@ -1,0 +1,32 @@
+{
+  "id": "siemens-tc5",
+  "name": "Siemens TC5",
+  "topic": "KNX",
+  "agentRoutes": ["H01", "H04", "H05", "V01", "V02", "V04", "V06"],
+  "updated": "2026-12-07",
+  "url": "/siemens-tc5/",
+  "images": [
+    { "title": "TC5 לבן", "url": "/assets/knx-advisor/siemens-tc5.webp" },
+    { "title": "TC5 שחור", "url": "/assets/knx-advisor/siemens-tc5-official.jpg" },
+    { "title": "TC5 מותקן בפנטהאוז בירושלים", "url": "/assets/projects/jerusalem-penthouse/jerusalem-penthouse-05.webp" },
+    { "title": "TC5 בהתקנה בקו אפס", "url": "/assets/knx-advisor/tav-tc5-flush-installed.webp" },
+    { "title": "קופסת השקעה TAV TC5 והמסך לפני הרכבה", "url": "/assets/knx-advisor/tav-tc5-flush-box.webp" }
+  ],
+  "videos": [
+    { "title": "הדגמת מפסק טאץ׳ של I FEEL באינסטגרם", "url": "https://www.instagram.com/reel/DMXMuz5IfZ_/", "scope": "הדגמה כללית של מפסק טאץ׳" },
+    { "title": "מבחר מפסקי KNX — Siemens ומותגים נוספים", "url": "https://www.youtube.com/watch?v=puG0qeaD-oU", "scope": "סקירת מבחר מפסקי KNX" }
+  ],
+  "projects": [
+    { "title": "פנטהאוז חכם בירושלים — גלריית מפסקי TC5", "url": "/projects/jerusalem-penthouse/" }
+  ],
+  "tools": [
+    { "title": "בחירת מפסק והדגמת פעולות", "url": "/knx-switch-advisor/" },
+    { "title": "תכנון דפים ואייקונים למפסק", "url": "/knx-switch-configurator/" }
+  ],
+  "documents": [
+    { "title": "מדריך TC4 ו-TC5 בעברית", "url": "/assets/catalogs/siemens-touch-control-tc4-tc5-he.pdf#page=4" },
+    { "title": "קטלוג KNX — תמונת TC5 בלבן ובשחור", "url": "/assets/catalogs/knx-catalog-2025.pdf#page=8" },
+    { "title": "דף אייקונים למסכי המגע", "url": "/assets/catalogs/siemens-tc-button-icons.pdf" },
+    { "title": "מפרט Siemens הרשמי", "url": "https://cache.industry.siemens.com/dl/files/453/109959453/att_1270742/v1/A6V12259028.pdf" }
+  ]
+}

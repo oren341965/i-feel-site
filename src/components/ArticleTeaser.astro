@@ -1,0 +1,25 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  category?: string;
+  image?: { src: string; alt: string; fit?: 'cover' | 'contain' };
+}
+
+const { href, title, description, category, image } = Astro.props;
+---
+<article class="h-full min-w-0">
+  <a href={href} aria-label={title} class="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm transition hover:border-accent-600 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+    {image && (
+      <img src={image.src} alt={image.alt} width="640" height="360" loading="lazy" decoding="async"
+        class:list={["aspect-video w-full bg-brand-50", image.fit === 'contain' ? "object-contain p-2" : "object-cover"]} />
+    )}
+    <div class="flex flex-1 flex-col items-start gap-3 p-5 md:p-6">
+      {category && <p class="text-sm font-semibold text-accent-700">{category}</p>}
+      <h3 class="text-xl font-bold leading-snug text-brand-900 [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-4">{title}</h3>
+      <p class="mb-2 text-base leading-relaxed text-brand-700">{description}</p>
+      <span aria-hidden="true" class="mt-auto inline-block rounded-lg bg-brand-50 px-3 py-2 font-bold text-brand-900 group-hover:bg-brand-100">לקריאת הכתבה</span>
+    </div>
+  </a>
+</article>

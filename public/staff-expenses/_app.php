@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_ui.php';
 require_once __DIR__ . '/_email_auth.php';
+$staffDocsEnabled = is_file(__DIR__ . '/_staff_documents.php');
+if ($staffDocsEnabled) require_once __DIR__ . '/_staff_documents.php';
 require_once __DIR__ . '/_employees.php';
 require_once __DIR__ . '/_vehicles.php';
 require_once __DIR__ . '/_vehicle_portal.php';
@@ -19,6 +21,7 @@ require_once __DIR__ . '/_admin.php';
 require_once __DIR__ . '/_supervision.php';
 require_once __DIR__ . '/_readiness.php';
 require_once __DIR__ . '/_installation_closeout.php';
+require_once __DIR__ . '/_upgrade_quotes.php';
 
 function portal_render_maintenance_page(?string $requestId = null): never
 {
@@ -147,6 +150,10 @@ try {
     }
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        if ($staffDocsEnabled && portal_post('action', 60) === 'staff_doc_upload') staff_doc_handle($user, true);
+        if (in_array(portal_post('action', 60), ['upgrade_create', 'upgrade_price', 'upgrade_send', 'upgrade_self_test', 'upgrade_customer_approved', 'upgrade_payment_confirmed'], true)) {
+            portal_upgrade_handle_post($user);
+        }
         if (portal_post('action', 60) === 'submit_report' && $verifiedEmail !== null) {
             $_POST['employee_email'] = $verifiedEmail;
         }
@@ -169,6 +176,7 @@ try {
     }
 
     $action = trim((string) ($_GET['action'] ?? ''));
+    if ($staffDocsEnabled && $action === 'staff_doc_download') staff_doc_handle($user, false);
     if ($action === 'download') {
         portal_handle_download($user);
     }
@@ -189,10 +197,10 @@ try {
     }
 
     $tab = trim((string) ($_GET['tab'] ?? 'new'));
-    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle'], true)) {
+    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes'], true)) {
         $tab = 'new';
     }
-    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles'], true)) {
+    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes'], true)) {
         $tab = 'new';
     }
     if ($tab === 'my_vehicle' && portal_vehicles_for_employee($user) === []) {
@@ -207,6 +215,7 @@ try {
 
     $flash = portal_flash_take();
     $pageTitles = [
+        'quotes' => 'הצעות שדרוג לבית',
         'history' => 'ההוצאות שלי',
         'reports' => 'דיווחים',
         'employees' => 'פרטי עובדים וימי הולדת',
@@ -225,15 +234,19 @@ try {
     portal_render_birthday_banner($user);
     portal_render_profile_completion_notice($user, $tab);
 
-    if ($tab === 'new') {
+    if ($tab === 'quotes') {
+        portal_render_upgrade_quotes($user, $flash);
+    } elseif ($tab === 'new') {
         portal_render_new_form($user, $flash);
     } elseif ($tab === 'history') {
         portal_render_employee_history($user, $flash);
     } elseif ($tab === 'employees') {
+        if ($staffDocsEnabled) staff_doc_render($user, true);
         portal_render_employee_directory_admin($flash);
     } elseif ($tab === 'vehicles') {
         portal_render_vehicle_admin($flash);
     } elseif ($tab === 'profile') {
+        if ($staffDocsEnabled) staff_doc_render($user, false);
         portal_render_employee_profile_page($user, $flash);
     } elseif ($tab === 'my_vehicle') {
         portal_render_my_vehicle_page($user, $flash);

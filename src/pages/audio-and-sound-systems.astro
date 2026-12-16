@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeCinemaProjectVideo from '../components/HomeCinemaProjectVideo.astro';
+import { homeCinemaProjectVideoSchema } from '../data/home-cinema-project-video.mjs';
 import content from '../page-html/page-03.html?raw';
 
 const meta = {
@@ -13,6 +15,7 @@ const meta = {
   jsonLd: JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
+      homeCinemaProjectVideoSchema,
       {
         '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
         '@id': 'https://i-feel.co.il/#business',
@@ -65,6 +68,7 @@ const meta = {
 };
 ---
 <BaseLayout {...meta}>
+  <HomeCinemaProjectVideo />
   <section dir="rtl" class="bg-brand-50 py-10"><div class="mx-auto max-w-7xl px-4"><p class="font-bold text-accent-700">קטלוג AV</p><h2 class="mt-2 text-3xl font-extrabold text-brand-900">רמקולים וסאבוופרים Gallo Acoustics</h2><p class="mt-4 max-w-3xl text-lg leading-8 text-brand-700">Micro, Micro SE וסאבוופרים משלימים ב־37 גרסאות צבע וגימור. מחירים ליחידה כולל מע״מ, החל מ־1,090 ₪.</p><a href="/av/gallo-acoustics/" class="mt-6 inline-block rounded-lg bg-accent-500 px-6 py-3 font-bold text-white hover:bg-accent-600">לכל הדגמים והמחירים</a></div></section>
   <section dir="rtl" class="bg-white py-12" aria-labelledby="cabasse-alcyone-heading">
     <div class="mx-auto max-w-7xl px-4">

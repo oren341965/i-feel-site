@@ -66,6 +66,8 @@ jobs:
         with:
           php-version: '7.4'
           coverage: none
+          extensions: mbstring, gd
+          tools: composer:v2
 
       - name: Lint secure staff and external-installer portals
         run: |
@@ -75,6 +77,7 @@ jobs:
       - name: Test secure staff and external-installer portals
         run: |
           php -d upload_max_filesize=12M -d post_max_size=64M -d max_file_uploads=20 tests/staff-expenses/portal-unit.php
+          php tests/staff-expenses/upgrade-quotes-unit.php
           node --test tests/external-installer-portal.test.mjs
 
       - name: Lint and test I Feel customer portal
@@ -123,6 +126,18 @@ jobs:
 
       - name: Build and validate Astro site
         run: npm run build
+
+      - name: Build audited private proposal runtime
+        run: |
+          runtime="$RUNNER_TEMP/ifeel-upgrade-runtime"
+          mkdir -p "$runtime"
+          cp tools/staff-upgrade-pdf/composer.json tools/staff-upgrade-pdf/composer.lock "$runtime/"
+          composer --working-dir="$runtime" install --no-dev --no-plugins --no-scripts --no-interaction --prefer-dist
+          composer --working-dir="$runtime" audit --no-interaction
+          IFEEL_UPGRADE_TEST_VENDOR="$runtime/vendor" php tests/staff-expenses/upgrade-quotes-unit.php
+          tar -cf dist/staff-expenses/_upgrade-runtime.tar -C "$runtime" composer.json composer.lock vendor
+          php tools/staff-upgrade-pdf/package.php dist/staff-expenses
+          php tests/staff-expenses/upgrade-runtime-unit.php dist/staff-expenses
 
       - name: Verify patched MT-Law file is in dist
         run: |

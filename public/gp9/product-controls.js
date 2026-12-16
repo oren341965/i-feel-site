@@ -10,6 +10,13 @@ const heading = document.querySelector('.productInfo h1');
 const selection = document.getElementById('selection');
 const copy = document.getElementById('copy');
 const copyLabel = copy.textContent;
+const heroPhoto = document.getElementById('gp9HeroPhoto');
+const heroCaption = document.getElementById('gp9HeroCaption');
+const heroSamples = {
+  'שחור': { src: '/gp9/assets/gp9-retouched-05.jpg', alt: 'צילום התקנה אמיתי של מפסק Touchwand GP9 שחור על קיר אבן', caption: 'גימור שחור, צילום מתוך התקנה אמיתית. סמלי המגע משתנים לפי התצורה שהוזמנה.' },
+  'לבן': { src: '/gp9/assets/gp9-retouched-01.jpg', alt: 'צילום התקנה אמיתי של מפסק Touchwand GP9 לבן עם סמלי מגע כחולים', caption: 'גימור לבן, צילום מתוך התקנה אמיתית. סמלי המגע משתנים לפי התצורה שהוזמנה.' },
+};
+
 let chosenColor = colorButtons[0].dataset.color;
 let chosenConfig = configButtons[0].dataset.config;
 
@@ -22,6 +29,8 @@ function refreshSelection() {
   heading.textContent = 'מפסק זכוכית GP9 — ' + chosenConfig;
   selection.firstChild.textContent = 'בחירה: ' + chosenColor + ' · ' + chosenConfig;
   copy.textContent = copyLabel;
+  if (heroPhoto && heroSamples[chosenColor]) { heroPhoto.src = heroSamples[chosenColor].src; heroPhoto.alt = heroSamples[chosenColor].alt; }
+  if (heroCaption && heroSamples[chosenColor]) heroCaption.textContent = heroSamples[chosenColor].caption;
 }
 
 function selectFromHash() {
