@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 
 const DEFAULT_CONCURRENCY = 8;
 const REQUEST_TIMEOUT_MS = 45_000;
+const MAX_SAME_ORIGIN_REDIRECTS = 5;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 function decodeXmlEntities(value) {
   return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (entity, token) => {
@@ -67,19 +69,72 @@ function assertSameOriginResponse(response, expectedOrigin, label) {
   if (finalUrl.origin !== expectedOrigin) throw new Error(`${label}-redirected-cross-origin: ${response.url}`);
 }
 
+function validateRequestTarget(value, expectedOrigin, label) {
+  const target = new URL(value);
+  if (
+    target.protocol !== 'https:'
+    || target.origin !== expectedOrigin
+    || target.username !== ''
+    || target.password !== ''
+  ) {
+    throw new Error(`${label}-redirect-cross-origin: ${target.href}`);
+  }
+  return target;
+}
+
+async function fetchSameOrigin(url, { fetchImpl, expectedOrigin, label, options }) {
+  let current = validateRequestTarget(url, expectedOrigin, label);
+  const signal = options.signal || AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+
+  for (let redirectCount = 0; redirectCount <= MAX_SAME_ORIGIN_REDIRECTS; redirectCount += 1) {
+    const response = await fetchImpl(current.href, {
+      ...options,
+      signal,
+      redirect: 'manual',
+    });
+
+    if (!REDIRECT_STATUSES.has(response.status)) {
+      assertSameOriginResponse(response, expectedOrigin, label);
+      return response;
+    }
+
+    const location = response.headers?.get?.('location');
+    await cancelBody(response);
+    if (!location) throw new Error(`${label}-redirect-missing-location: ${current.href}`);
+    if (redirectCount >= MAX_SAME_ORIGIN_REDIRECTS) {
+      throw new Error(`${label}-too-many-redirects: ${current.href}`);
+    }
+
+    let next;
+    try {
+      next = new URL(location, current);
+    } catch {
+      throw new Error(`${label}-redirect-invalid-location: ${current.href}`);
+    }
+
+    // Validate the next hop before the runner sends any request to it.
+    current = validateRequestTarget(next.href, expectedOrigin, label);
+  }
+
+  throw new Error(`${label}-too-many-redirects: ${url}`);
+}
+
 async function fetchText(url, { fetchImpl, expectedOrigin, label }) {
-  const response = await fetchImpl(url, {
-    method: 'GET',
-    redirect: 'follow',
-    cache: 'no-store',
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    headers: {
-      'Cache-Control': 'no-cache',
-      'Pragma': 'no-cache',
-      'User-Agent': 'I-Feel-Sitemap-Verify/1.0',
+  const response = await fetchSameOrigin(url, {
+    fetchImpl,
+    expectedOrigin,
+    label,
+    options: {
+      method: 'GET',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'User-Agent': 'I-Feel-Sitemap-Verify/1.0',
+      },
     },
   });
-  assertSameOriginResponse(response, expectedOrigin, label);
   if (response.status !== 200) {
     await cancelBody(response);
     throw new Error(`${label}-http-${response.status}: ${url}`);
@@ -170,18 +225,21 @@ export async function verifySitemap({
       const url = urls[index];
       let response;
       try {
-        response = await fetchImpl(url, {
-          method: 'GET',
-          redirect: 'follow',
-          cache: 'no-store',
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-          headers: {
-            'Cache-Control': 'no-cache',
-            'Pragma': 'no-cache',
-            'User-Agent': 'I-Feel-Sitemap-Verify/1.0',
+        response = await fetchSameOrigin(url, {
+          fetchImpl,
+          expectedOrigin: base.origin,
+          label: 'sitemap-page',
+          options: {
+            method: 'GET',
+            cache: 'no-store',
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            headers: {
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache',
+              'User-Agent': 'I-Feel-Sitemap-Verify/1.0',
+            },
           },
         });
-        assertSameOriginResponse(response, base.origin, 'sitemap-page');
         if (response.status !== 200) failures.push({ url, status: response.status });
       } catch (error) {
         failures.push({ url, error: error?.message || String(error) });
