@@ -93,7 +93,7 @@ test('bounds sitemap file count and total page URL count', async () => {
     const value = String(url);
     if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/index.xml'), value);
     if (value.endsWith('/index.xml')) return response(200, indexXml, value);
-    return response(200, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/child-page/</loc></url></urlset>`, value);
+    return response(200, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/child-page-${value.match(/child-(\\d+)\\.xml/)?.[1] || 'x'}/</loc></url></urlset>`, value);
   };
   await assert.rejects(
     verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: fileLimitFetch }),
@@ -244,7 +244,7 @@ test('rejects cross-origin sitemap declarations and query/fragment sitemap page 
         ? response(200, robots('https://i-feel.co.il/sitemap.xml'))
         : response(200, withQuery),
     }),
-    /sitemap-url-has-query-or-fragment/
+    /sitemap-url-has-query-or-fragment-or-credentials/
   );
 });
 
