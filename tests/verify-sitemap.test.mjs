@@ -205,7 +205,7 @@ test('pre-deploy mode allows only the four known cross-sitemap duplicates, exact
   assert.equal(allowed.count, 1);
   assert.equal(allowed.duplicateCount, 1);
 
-  const thirdOccurrence = await assert.rejects(
+  await assert.rejects(
     verifySitemap({
       baseUrl: 'https://i-feel.co.il/',
       fetchImpl: fetchFor(['sitemap.xml', 'sitemap-knx.xml', 'sitemap-extra.xml']),
@@ -213,7 +213,6 @@ test('pre-deploy mode allows only the four known cross-sitemap duplicates, exact
     }),
     /sitemap-duplicate-urls-across-files/
   );
-  assert.ok(thirdOccurrence);
 });
 
 test('pre-deploy mode does not allow arbitrary cross-sitemap duplicates', async () => {
