@@ -168,7 +168,7 @@ jobs:
   deploy:
     name: Deploy production
     needs: validate
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on:
       - self-hosted
       - windows
@@ -184,8 +184,10 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      - name: Checkout deployment scripts
+      - name: Checkout approved event commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -260,7 +262,7 @@ jobs:
 
   report:
     name: Report production deployment status
-    if: always() && github.event_name != 'pull_request'
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs:
       - validate
       - deploy
