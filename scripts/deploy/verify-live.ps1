@@ -43,7 +43,6 @@ function Invoke-LiveRequest {
         $arguments = @(
             '--silent',
             '--show-error',
-            '--location',
             '--compressed',
             '--ssl-revoke-best-effort',
             '--header', 'Cache-Control: no-cache',
@@ -62,7 +61,7 @@ function Invoke-LiveRequest {
         $lastExitCode = $LASTEXITCODE
         $lastStatus = [string]$status
 
-        if ($lastExitCode -eq 0 -and [int]$lastStatus -ge 200 -and [int]$lastStatus -lt 400) {
+        if ($lastExitCode -eq 0 -and [int]$lastStatus -ge 200 -and [int]$lastStatus -lt 300) {
             Write-Host "OK $lastStatus $Url"
             return [int]$lastStatus
         }
@@ -128,7 +127,7 @@ function Invoke-MtLawPostRouteCheck {
     if ($LASTEXITCODE -ne 0) {
         throw "mt-law-post-request-failed exit=$LASTEXITCODE http=$status url=$base/mt-law/gate.php"
     }
-    if ([int]$status -lt 200 -or [int]$status -ge 400) {
+    if ([int]$status -lt 200 -or [int]$status -ge 300) {
         throw "mt-law-post-unexpected-http=$status url=$base/mt-law/gate.php"
     }
 
