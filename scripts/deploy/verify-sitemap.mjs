@@ -362,12 +362,18 @@ export async function verifySitemap({
   const failures = [];
   let failureCount = 0;
   let nextIndex = 0;
-  const workerCount = Math.max(1, Math.min(Number(concurrency) || DEFAULT_CONCURRENCY, urls.length));
+  const workerCount = Math.max(1, Math.min(Number(concurrency) || DEFAULT_CONCURRENCY, 16, urls.length));
   const workers = Array.from({ length: workerCount }, async () => {
     while (true) {
       if (Date.now() >= state.deadline) {
-        failureCount += 1;
-        if (failures.length < MAX_FAILURE_DETAILS) failures.push({ error: 'sitemap-total-timeout' });
+        const unprocessed = urls.length - nextIndex;
+        if (unprocessed > 0) {
+          nextIndex = urls.length;
+          failureCount += unprocessed;
+          if (failures.length < MAX_FAILURE_DETAILS) {
+            failures.push({ error: `sitemap-total-timeout; unprocessed=${unprocessed}` });
+          }
+        }
         return;
       }
       const index = nextIndex++;
