@@ -20,9 +20,77 @@ function robots(...sitemaps) {
 
 test('extracts sitemap page URLs and decodes XML entities', () => {
   const urls = extractSitemapUrls(
-    '<urlset><url><loc>https://i-feel.co.il/contactus/?intent=quote&amp;src=site</loc></url></urlset>'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/contactus/?intent=quote&amp;src=site</loc></url></urlset>'
   );
   assert.deepEqual(urls, ['https://i-feel.co.il/contactus/?intent=quote&src=site']);
+});
+
+
+test('uses namespace-aware XML parsing and ignores comment lookalikes', () => {
+  const xml = `<?xml version="1.0"?>
+    <!-- <url><loc>https://evil.example/comment-only</loc></url> -->
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://i-feel.co.il/real-page/</loc></url>
+    </urlset>`;
+  assert.deepEqual(extractSitemapUrls(xml), ['https://i-feel.co.il/real-page/']);
+});
+
+test('rejects namespace-smuggled loc entries, DTDs and malformed XML', () => {
+  const namespaceSmuggle = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="urn:attacker">
+    <url><loc>https://i-feel.co.il/</loc><x:loc>https://evil.example/</x:loc></url>
+  </urlset>`;
+  assert.throws(() => extractSitemapUrls(namespaceSmuggle), /exactly-one-standard-loc/);
+
+  const doctype = `<!DOCTYPE urlset [<!ENTITY target "https://evil.example/">]>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>&target;</loc></url></urlset>`;
+  assert.throws(() => extractSitemapUrls(doctype), /doctype-or-entity-declaration-not-allowed/);
+
+  const malformed = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</url></urlset>`;
+  assert.throws(() => extractSitemapUrls(malformed), /sitemap-xml-invalid/);
+});
+
+test('bounds robots response size before parsing', async () => {
+  const tooLargeRobots = 'x'.repeat(256 * 1024 + 1);
+  const fetchImpl = async (url) => response(
+    200,
+    tooLargeRobots,
+    String(url),
+    { 'content-length': String(tooLargeRobots.length) }
+  );
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl }),
+    /robots-response-too-large/
+  );
+});
+
+test('bounds sitemap file count and total page URL count', async () => {
+  const indexEntries = Array.from({ length: 10 }, (_, i) => (
+    `<sitemap><loc>https://i-feel.co.il/child-${i}.xml</loc></sitemap>`
+  )).join('');
+  const indexXml = `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${indexEntries}</sitemapindex>`;
+  const fileLimitFetch = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/index.xml'), value);
+    if (value.endsWith('/index.xml')) return response(200, indexXml, value);
+    return response(200, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/child-page/</loc></url></urlset>`, value);
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: fileLimitFetch }),
+    /sitemap-file-limit-exceeded/
+  );
+
+  const tooManyPages = Array.from({ length: 1001 }, (_, i) => (
+    `<url><loc>https://i-feel.co.il/page-${i}/</loc></url>`
+  )).join('');
+  const pageLimitFetch = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
+    return response(200, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${tooManyPages}</urlset>`, value);
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: pageLimitFetch }),
+    /sitemap-url-limit-exceeded/
+  );
 });
 
 test('extracts every same-origin sitemap declared by robots.txt', () => {
@@ -45,8 +113,8 @@ test('rejects empty robots data, missing sitemap declarations and duplicate decl
 
 test('rejects empty sitemaps and duplicate URLs within one sitemap', () => {
   assert.throws(() => extractSitemapUrls(''), /sitemap-empty-response/);
-  assert.throws(() => extractSitemapUrls('<urlset></urlset>'), /sitemap-contains-no-loc-entries/);
-  const duplicate = '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/</loc></url></urlset>';
+  assert.throws(() => extractSitemapUrls('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>'), /sitemap-contains-no-entries/);
+  const duplicate = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/</loc></url></urlset>';
   assert.throws(() => extractSitemapUrls(duplicate), /sitemap-duplicate-urls/);
 });
 
@@ -58,10 +126,10 @@ test('checks every robots-declared sitemap and every page in each sitemap', asyn
       return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'));
     }
     if (value.endsWith('/sitemap.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/smart-home/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/smart-home/</loc></url></urlset>');
     }
     if (value.endsWith('/sitemap-siemens-knx.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
     }
     checkedPages.push(value);
     return response(200);
@@ -82,10 +150,10 @@ test('follows sitemap indexes and checks their child sitemaps', async () => {
     const value = String(url);
     if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap-index.xml'));
     if (value.endsWith('/sitemap-index.xml')) {
-      return response(200, '<sitemapindex><sitemap><loc>https://i-feel.co.il/pages.xml</loc></sitemap></sitemapindex>');
+      return response(200, '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://i-feel.co.il/pages.xml</loc></sitemap></sitemapindex>');
     }
     if (value.endsWith('/pages.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url></urlset>');
     }
     return response(200);
   };
@@ -101,7 +169,7 @@ test('rejects duplicate page URLs across separate sitemap files', async () => {
       return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'));
     }
     if (value.endsWith('/sitemap.xml') || value.endsWith('/sitemap-siemens-knx.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
     }
     return response(200);
   };
@@ -120,10 +188,10 @@ test('preflight may warn on existing duplicate page URLs but still checks each u
       return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'));
     }
     if (value.endsWith('/sitemap.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
     }
     if (value.endsWith('/sitemap-siemens-knx.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url><url><loc>https://i-feel.co.il/knx-smart-home/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url><url><loc>https://i-feel.co.il/knx-smart-home/</loc></url></urlset>');
     }
     checkedPages.push(value);
     return response(200);
@@ -147,7 +215,7 @@ test('rejects cross-origin sitemap declarations and query/fragment sitemap page 
     /robots-sitemap-cross-origin/
   );
 
-  const withQuery = '<urlset><url><loc>https://i-feel.co.il/?q=1</loc></url></urlset>';
+  const withQuery = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/?q=1</loc></url></urlset>';
   await assert.rejects(
     verifySitemap({
       baseUrl: 'https://i-feel.co.il/',
@@ -199,7 +267,7 @@ test('blocks cross-origin redirects before sending a request to the redirect tar
     pageRequests.push(value);
     if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
     if (value.endsWith('/sitemap.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', value);
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url></urlset>', value);
     }
     return response(302, '', value, { location: 'http://127.0.0.1/admin' });
   };
@@ -229,7 +297,7 @@ test('follows only validated same-origin HTTPS redirects', async () => {
       return response(302, '', value, { location: '/sitemap-current.xml' });
     }
     if (value.endsWith('/sitemap-current.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', value);
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url></urlset>', value);
     }
     if (value === 'https://i-feel.co.il/') {
       return response(308, '', value, { location: '/home/' });
@@ -265,7 +333,7 @@ test('rejects redirect chains that exceed the bounded same-origin hop limit', as
 });
 
 test('requires every listed page to return HTTP 200', async () => {
-  const xml = '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/smart-home/</loc></url></urlset>';
+  const xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/smart-home/</loc></url></urlset>';
   const fetchImpl = async (url) => {
     const value = String(url);
     if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'));
@@ -284,7 +352,7 @@ test('passes when every page in all declared sitemaps returns HTTP 200', async (
     const value = String(url);
     if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'));
     if (value.endsWith('/sitemap.xml')) {
-      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/contactus/</loc></url></urlset>');
+      return response(200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/contactus/</loc></url></urlset>');
     }
     return response(200);
   };
@@ -311,6 +379,11 @@ test('production deployment checks the current live sitemap before FTPS upload',
   const verifyLive = readFileSync(new URL('../scripts/deploy/verify-live.ps1', import.meta.url), 'utf8');
   assert.match(verifyLive, /verify-sitemap\.mjs --base-url/);
   assert.doesNotMatch(verifyLive, /verify-sitemap\.mjs --allow-duplicates/);
+  const deployJob = workflow.slice(workflow.indexOf('  deploy:'), workflow.indexOf('  report:'));
+  assert.ok(deployJob.includes("if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"));
+  assert.ok(deployJob.includes('ref: ${{ github.sha }}'));
+  const reportJob = workflow.slice(workflow.indexOf('  report:'));
+  assert.ok(reportJob.includes("if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"));
   assert.doesNotMatch(verifyLive, /['"]--location['"]/);
   assert.ok(verifyLive.includes('[int]$lastStatus -lt 300'));
   assert.ok(verifyLive.includes('[int]$status -ge 300'));
