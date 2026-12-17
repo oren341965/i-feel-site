@@ -458,6 +458,8 @@ test('production deployment checks the current live sitemap before FTPS upload',
   assert.ok(seoValidator.includes("import { parseSitemapXml }"));
   assert.ok(!seoValidator.includes('matchAll(/<loc>'));
   assert.doesNotMatch(verifyLive, /['"]--location['"]/);
+  assert.ok(verifyLive.includes("'--disable',"));
+  assert.ok(verifyLive.includes("        --disable `"));
   assert.ok(verifyLive.includes('[int]$lastStatus -lt 300'));
   assert.ok(verifyLive.includes('[int]$status -ge 300'));
 });
