@@ -312,6 +312,6 @@ test('production deployment checks the current live sitemap before FTPS upload',
   assert.match(verifyLive, /verify-sitemap\.mjs --base-url/);
   assert.doesNotMatch(verifyLive, /verify-sitemap\.mjs --allow-duplicates/);
   assert.doesNotMatch(verifyLive, /['"]--location['"]/);
-  assert.match(verifyLive, /\\[int\\]\\$lastStatus -lt 300/);
-  assert.match(verifyLive, /\\[int\\]\\$status -ge 300/);
+  assert.ok(verifyLive.includes('[int]$lastStatus -lt 300'));
+  assert.ok(verifyLive.includes('[int]$status -ge 300'));
 });
