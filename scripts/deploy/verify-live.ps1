@@ -41,6 +41,7 @@ function Invoke-LiveRequest {
     for ($attempt = 1; $attempt -le [Math]::Max(1, $RetryCount); $attempt++) {
         Write-Host "CHECK attempt=$attempt url=$Url"
         $arguments = @(
+            '--disable',
             '--silent',
             '--show-error',
             '--compressed',
@@ -106,6 +107,7 @@ function Invoke-MtLawPostRouteCheck {
 
     Write-Host "CHECK method=POST url=$base/mt-law/gate.php"
     $status = & $curl.Source `
+        --disable `
         --silent `
         --show-error `
         --compressed `
