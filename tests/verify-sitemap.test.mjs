@@ -109,6 +109,33 @@ test('rejects duplicate page URLs across separate sitemap files', async () => {
   );
 });
 
+
+test('preflight may warn on existing duplicate page URLs but still checks each unique page', async () => {
+  const checkedPages = [];
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) {
+      return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'));
+    }
+    if (value.endsWith('/sitemap.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
+    }
+    if (value.endsWith('/sitemap-siemens-knx.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url><url><loc>https://i-feel.co.il/knx-smart-home/</loc></url></urlset>');
+    }
+    checkedPages.push(value);
+    return response(200);
+  };
+  const result = await verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl, allowDuplicateUrls: true });
+  assert.equal(result.count, 3);
+  assert.equal(result.duplicateCount, 1);
+  assert.deepEqual(checkedPages.sort(), [
+    'https://i-feel.co.il/',
+    'https://i-feel.co.il/knx-smart-home/',
+    'https://i-feel.co.il/siemens-knx-products/',
+  ]);
+});
+
 test('rejects cross-origin sitemap declarations and query/fragment sitemap page URLs', async () => {
   const crossOrigin = robots('https://evil.example/sitemap.xml');
   await assert.rejects(
@@ -212,5 +239,8 @@ test('production deployment checks the current live sitemap before FTPS upload',
   const upload = workflow.indexOf('Upload dist through persistent explicit FTPS');
   assert.ok(preflight >= 0, 'deploy workflow must include the sitemap preflight');
   assert.ok(upload > preflight, 'sitemap preflight must run before FTPS upload');
-  assert.match(workflow.slice(preflight, upload), /verify-sitemap\.mjs/);
+  assert.match(workflow.slice(preflight, upload), /verify-sitemap\.mjs --allow-duplicates/);
+  const verifyLive = readFileSync(new URL('../scripts/deploy/verify-live.ps1', import.meta.url), 'utf8');
+  assert.match(verifyLive, /verify-sitemap\.mjs --base-url/);
+  assert.doesNotMatch(verifyLive, /verify-sitemap\.mjs --allow-duplicates/);
 });
