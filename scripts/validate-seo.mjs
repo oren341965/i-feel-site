@@ -102,6 +102,7 @@ async function validateInternalReferences(html, route) {
   }
 }
 const sitemapPaths = new Set();
+const sitemapOwners = new Map();
 for (const name of ['sitemap.xml', 'sitemap-siemens-knx.xml']) {
   const xml = await readFile(path.join(root, name), 'utf8');
   const seen = new Set();
@@ -109,6 +110,11 @@ for (const name of ['sitemap.xml', 'sitemap-siemens-knx.xml']) {
     const url = new URL(value);
     if (url.origin !== 'https://i-feel.co.il' || url.search || url.hash) errors.push(`${name}: noncanonical URL ${value}`);
     if (seen.has(value)) errors.push(`${name}: duplicate ${value}`);
+    if (sitemapOwners.has(value) && sitemapOwners.get(value) !== name) {
+      errors.push(`${name}: duplicate across sitemap files (also in ${sitemapOwners.get(value)}): ${value}`);
+    } else {
+      sitemapOwners.set(value, name);
+    }
     seen.add(value);
     sitemapPaths.add(decodeURI(url.pathname));
   }

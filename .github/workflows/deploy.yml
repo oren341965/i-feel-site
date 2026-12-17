@@ -224,6 +224,10 @@ jobs:
           if not exist dist\staff-expenses\.htaccess exit /b 1
           echo Protected deployment files restored successfully.
 
+      - name: Verify current production sitemap before upload
+        shell: cmd
+        run: node scripts/deploy/verify-sitemap.mjs --base-url https://i-feel.co.il/
+
       - name: Upload dist through persistent explicit FTPS
         shell: cmd
         env:

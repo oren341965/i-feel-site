@@ -205,4 +205,6 @@ finally {
     Remove-Item -LiteralPath $cookiePath -Force -ErrorAction SilentlyContinue
 }
 
+node scripts/deploy/verify-sitemap.mjs --base-url $base
+
 Write-Host "Live smoke test completed successfully."

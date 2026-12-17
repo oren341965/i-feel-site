@@ -1,0 +1,216 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { extractRobotsSitemapUrls, extractSitemapUrls, verifySitemap } from '../scripts/deploy/verify-sitemap.mjs';
+
+function response(status, body = '', url = '') {
+  return {
+    status,
+    url,
+    body: { cancel: async () => {} },
+    text: async () => body,
+  };
+}
+
+function robots(...sitemaps) {
+  return sitemaps.map(url => `Sitemap: ${url}`).join('\n');
+}
+
+test('extracts sitemap page URLs and decodes XML entities', () => {
+  const urls = extractSitemapUrls(
+    '<urlset><url><loc>https://i-feel.co.il/contactus/?intent=quote&amp;src=site</loc></url></urlset>'
+  );
+  assert.deepEqual(urls, ['https://i-feel.co.il/contactus/?intent=quote&src=site']);
+});
+
+test('extracts every same-origin sitemap declared by robots.txt', () => {
+  const values = extractRobotsSitemapUrls(
+    robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'),
+    'https://i-feel.co.il/'
+  );
+  assert.deepEqual(values, [
+    'https://i-feel.co.il/sitemap.xml',
+    'https://i-feel.co.il/sitemap-siemens-knx.xml',
+  ]);
+});
+
+test('rejects empty robots data, missing sitemap declarations and duplicate declarations', () => {
+  assert.throws(() => extractRobotsSitemapUrls('', 'https://i-feel.co.il/'), /robots-empty-response/);
+  assert.throws(() => extractRobotsSitemapUrls('User-agent: *', 'https://i-feel.co.il/'), /robots-has-no-sitemap-directives/);
+  const duplicate = robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap.xml');
+  assert.throws(() => extractRobotsSitemapUrls(duplicate, 'https://i-feel.co.il/'), /robots-duplicate-sitemap/);
+});
+
+test('rejects empty sitemaps and duplicate URLs within one sitemap', () => {
+  assert.throws(() => extractSitemapUrls(''), /sitemap-empty-response/);
+  assert.throws(() => extractSitemapUrls('<urlset></urlset>'), /sitemap-contains-no-loc-entries/);
+  const duplicate = '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/</loc></url></urlset>';
+  assert.throws(() => extractSitemapUrls(duplicate), /sitemap-duplicate-urls/);
+});
+
+test('checks every robots-declared sitemap and every page in each sitemap', async () => {
+  const checkedPages = [];
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) {
+      return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'));
+    }
+    if (value.endsWith('/sitemap.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/smart-home/</loc></url></urlset>');
+    }
+    if (value.endsWith('/sitemap-siemens-knx.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
+    }
+    checkedPages.push(value);
+    return response(200);
+  };
+
+  const result = await verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl, concurrency: 2 });
+  assert.equal(result.sitemapCount, 2);
+  assert.equal(result.count, 3);
+  assert.deepEqual(checkedPages.sort(), [
+    'https://i-feel.co.il/',
+    'https://i-feel.co.il/siemens-knx-products/',
+    'https://i-feel.co.il/smart-home/',
+  ]);
+});
+
+test('follows sitemap indexes and checks their child sitemaps', async () => {
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap-index.xml'));
+    if (value.endsWith('/sitemap-index.xml')) {
+      return response(200, '<sitemapindex><sitemap><loc>https://i-feel.co.il/pages.xml</loc></sitemap></sitemapindex>');
+    }
+    if (value.endsWith('/pages.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>');
+    }
+    return response(200);
+  };
+  const result = await verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl });
+  assert.equal(result.sitemapCount, 2);
+  assert.equal(result.count, 1);
+});
+
+test('rejects duplicate page URLs across separate sitemap files', async () => {
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) {
+      return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-siemens-knx.xml'));
+    }
+    if (value.endsWith('/sitemap.xml') || value.endsWith('/sitemap-siemens-knx.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/siemens-knx-products/</loc></url></urlset>');
+    }
+    return response(200);
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl }),
+    /sitemap-duplicate-urls-across-files/
+  );
+});
+
+test('rejects cross-origin sitemap declarations and query/fragment sitemap page URLs', async () => {
+  const crossOrigin = robots('https://evil.example/sitemap.xml');
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: async (url) => (
+      String(url).endsWith('/robots.txt') ? response(200, crossOrigin) : response(200)
+    ) }),
+    /robots-sitemap-cross-origin/
+  );
+
+  const withQuery = '<urlset><url><loc>https://i-feel.co.il/?q=1</loc></url></urlset>';
+  await assert.rejects(
+    verifySitemap({
+      baseUrl: 'https://i-feel.co.il/',
+      fetchImpl: async (url) => String(url).endsWith('/robots.txt')
+        ? response(200, robots('https://i-feel.co.il/sitemap.xml'))
+        : response(200, withQuery),
+    }),
+    /sitemap-url-has-query-or-fragment/
+  );
+});
+
+test('requires robots and sitemap files to return HTTP 200', async () => {
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: async () => response(503) }),
+    /robots-http-503/
+  );
+  await assert.rejects(
+    verifySitemap({
+      baseUrl: 'https://i-feel.co.il/',
+      fetchImpl: async (url) => String(url).endsWith('/robots.txt')
+        ? response(200, robots('https://i-feel.co.il/sitemap.xml'))
+        : response(503),
+    }),
+    /sitemap-http-503/
+  );
+});
+
+test('rejects sitemap or page redirects outside the canonical origin', async () => {
+  await assert.rejects(
+    verifySitemap({
+      baseUrl: 'https://i-feel.co.il/',
+      fetchImpl: async (url) => String(url).endsWith('/robots.txt')
+        ? response(200, robots('https://i-feel.co.il/sitemap.xml'))
+        : response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', 'https://evil.example/sitemap.xml'),
+    }),
+    /sitemap-redirected-cross-origin/
+  );
+
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'));
+    if (value.endsWith('/sitemap.xml')) return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', 'https://i-feel.co.il/sitemap.xml');
+    return response(200, '', 'https://evil.example/');
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl }),
+    /sitemap-page-redirected-cross-origin/
+  );
+});
+
+test('requires every listed page to return HTTP 200', async () => {
+  const xml = '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/smart-home/</loc></url></urlset>';
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'));
+    if (value.endsWith('/sitemap.xml')) return response(200, xml);
+    return response(value.endsWith('/smart-home/') ? 404 : 200);
+  };
+
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl, concurrency: 2 }),
+    /sitemap-integrity-failed count=1\/2: HTTP 404 https:\/\/i-feel.co.il\/smart-home\//
+  );
+});
+
+test('passes when every page in all declared sitemaps returns HTTP 200', async () => {
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'));
+    if (value.endsWith('/sitemap.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url><url><loc>https://i-feel.co.il/contactus/</loc></url></urlset>');
+    }
+    return response(200);
+  };
+  const result = await verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl, concurrency: 2 });
+  assert.equal(result.sitemapCount, 1);
+  assert.equal(result.count, 2);
+});
+
+test('production verify-live invokes the sitemap gate before reporting success', () => {
+  const verifyLive = readFileSync(new URL('../scripts/deploy/verify-live.ps1', import.meta.url), 'utf8');
+  const sitemapCheck = verifyLive.indexOf('node scripts/deploy/verify-sitemap.mjs --base-url $base');
+  const successMessage = verifyLive.indexOf('Live smoke test completed successfully.');
+  assert.ok(sitemapCheck >= 0, 'verify-live must invoke the sitemap verifier');
+  assert.ok(successMessage > sitemapCheck, 'verify-live must not report success before the sitemap check');
+});
+
+test('production deployment checks the current live sitemap before FTPS upload', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const preflight = workflow.indexOf('Verify current production sitemap before upload');
+  const upload = workflow.indexOf('Upload dist through persistent explicit FTPS');
+  assert.ok(preflight >= 0, 'deploy workflow must include the sitemap preflight');
+  assert.ok(upload > preflight, 'sitemap preflight must run before FTPS upload');
+  assert.match(workflow.slice(preflight, upload), /verify-sitemap\.mjs/);
+});
