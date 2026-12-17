@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { extractRobotsSitemapUrls, extractSitemapUrls, verifySitemap } from '../scripts/deploy/verify-sitemap.mjs';
 
-function response(status, body = '', url = '') {
+function response(status, body = '', url = '', headers = {}) {
+  const normalizedHeaders = new Map(Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]));
   return {
     status,
     url,
+    headers: { get: (name) => normalizedHeaders.get(String(name).toLowerCase()) ?? null },
     body: { cancel: async () => {} },
     text: async () => body,
   };
@@ -173,26 +175,92 @@ test('requires robots and sitemap files to return HTTP 200', async () => {
   );
 });
 
-test('rejects sitemap or page redirects outside the canonical origin', async () => {
-  await assert.rejects(
-    verifySitemap({
-      baseUrl: 'https://i-feel.co.il/',
-      fetchImpl: async (url) => String(url).endsWith('/robots.txt')
-        ? response(200, robots('https://i-feel.co.il/sitemap.xml'))
-        : response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', 'https://evil.example/sitemap.xml'),
-    }),
-    /sitemap-redirected-cross-origin/
-  );
+test('blocks cross-origin redirects before sending a request to the redirect target', async () => {
+  const sitemapRequests = [];
+  const sitemapFetch = async (url) => {
+    const value = String(url);
+    sitemapRequests.push(value);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
+    return response(302, '', value, { location: 'https://evil.example/sitemap.xml' });
+  };
 
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: sitemapFetch }),
+    /sitemap-redirect-cross-origin/
+  );
+  assert.deepEqual(sitemapRequests, [
+    'https://i-feel.co.il/robots.txt',
+    'https://i-feel.co.il/sitemap.xml',
+  ]);
+
+  const pageRequests = [];
+  const pageFetch = async (url) => {
+    const value = String(url);
+    pageRequests.push(value);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
+    if (value.endsWith('/sitemap.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', value);
+    }
+    return response(302, '', value, { location: 'http://127.0.0.1/admin' });
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl: pageFetch }),
+    /sitemap-page-redirect-cross-origin/
+  );
+  assert.deepEqual(pageRequests, [
+    'https://i-feel.co.il/robots.txt',
+    'https://i-feel.co.il/sitemap.xml',
+    'https://i-feel.co.il/',
+  ]);
+});
+
+test('follows only validated same-origin HTTPS redirects', async () => {
+  const requested = [];
+  const fetchImpl = async (url, options = {}) => {
+    const value = String(url);
+    requested.push({ url: value, redirect: options.redirect });
+    if (value.endsWith('/robots.txt')) {
+      return response(301, '', value, { location: '/robots-current.txt' });
+    }
+    if (value.endsWith('/robots-current.txt')) {
+      return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
+    }
+    if (value.endsWith('/sitemap.xml')) {
+      return response(302, '', value, { location: '/sitemap-current.xml' });
+    }
+    if (value.endsWith('/sitemap-current.xml')) {
+      return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', value);
+    }
+    if (value === 'https://i-feel.co.il/') {
+      return response(308, '', value, { location: '/home/' });
+    }
+    if (value.endsWith('/home/')) return response(200, '', value);
+    return response(404, '', value);
+  };
+
+  const result = await verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl });
+  assert.equal(result.count, 1);
+  assert.deepEqual(requested.map(item => item.url), [
+    'https://i-feel.co.il/robots.txt',
+    'https://i-feel.co.il/robots-current.txt',
+    'https://i-feel.co.il/sitemap.xml',
+    'https://i-feel.co.il/sitemap-current.xml',
+    'https://i-feel.co.il/',
+    'https://i-feel.co.il/home/',
+  ]);
+  assert.ok(requested.every(item => item.redirect === 'manual'));
+});
+
+test('rejects redirect chains that exceed the bounded same-origin hop limit', async () => {
   const fetchImpl = async (url) => {
     const value = String(url);
-    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'));
-    if (value.endsWith('/sitemap.xml')) return response(200, '<urlset><url><loc>https://i-feel.co.il/</loc></url></urlset>', 'https://i-feel.co.il/sitemap.xml');
-    return response(200, '', 'https://evil.example/');
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
+    const count = Number(value.match(/hop-(\d+)/)?.[1] || 0);
+    return response(302, '', value, { location: `/hop-${count + 1}` });
   };
   await assert.rejects(
     verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl }),
-    /sitemap-page-redirected-cross-origin/
+    /sitemap-too-many-redirects/
   );
 });
 
@@ -243,4 +311,7 @@ test('production deployment checks the current live sitemap before FTPS upload',
   const verifyLive = readFileSync(new URL('../scripts/deploy/verify-live.ps1', import.meta.url), 'utf8');
   assert.match(verifyLive, /verify-sitemap\.mjs --base-url/);
   assert.doesNotMatch(verifyLive, /verify-sitemap\.mjs --allow-duplicates/);
+  assert.doesNotMatch(verifyLive, /['"]--location['"]/);
+  assert.match(verifyLive, /\\[int\\]\\$lastStatus -lt 300/);
+  assert.match(verifyLive, /\\[int\\]\\$status -ge 300/);
 });
