@@ -15,6 +15,12 @@ const MAX_SITEMAP_FILES = 10;
 const MAX_SITEMAP_DEPTH = 3;
 const MAX_SITEMAP_URLS = 1_000;
 const MAX_FAILURE_DETAILS = 20;
+const PRE_DEPLOY_DUPLICATE_URLS = new Set([
+  'https://i-feel.co.il/siemens-knx-products/',
+  'https://i-feel.co.il/siemens-bms-knowledge-center/',
+  'https://i-feel.co.il/siemens-desigo-pxc4-pxc5-pxc7-system-specification/',
+  'https://i-feel.co.il/siemens-desigo-cc-system-specification/',
+]);
 
 function elementChildren(node) {
   return Array.from(node.childNodes || []).filter((child) => child.nodeType === 1);
@@ -80,26 +86,23 @@ export function parseSitemapXml(xml) {
   return { kind, urls };
 }
 
-function applyDuplicatePolicy(urls, { allowDuplicates = false, onDuplicate = null } = {}) {
+function applyDuplicatePolicy(urls) {
   const seen = new Set();
   const duplicates = [];
   for (const url of urls) {
     if (seen.has(url)) duplicates.push(url);
     seen.add(url);
   }
-  if (duplicates.length > 0 && !allowDuplicates) {
+  if (duplicates.length > 0) {
     throw new Error(`sitemap-duplicate-urls: ${duplicates.join(', ')}`);
-  }
-  if (typeof onDuplicate === 'function') {
-    for (const url of duplicates) onDuplicate(url);
   }
   return urls;
 }
 
-export function extractSitemapUrls(xml, options = {}) {
+export function extractSitemapUrls(xml) {
   const parsed = parseSitemapXml(xml);
   if (parsed.kind !== 'urlset') throw new Error('sitemap-urlset-required');
-  return applyDuplicatePolicy(parsed.urls, options);
+  return applyDuplicatePolicy(parsed.urls);
 }
 
 export function extractRobotsSitemapUrls(robotsText, baseUrl) {
@@ -299,10 +302,7 @@ async function collectSitemapPages(sitemapUrl, state, depth = 0) {
   }
 
   if (parsed.kind !== 'urlset') throw new Error(`sitemap-root-kind-invalid: ${normalized}`);
-  const urls = applyDuplicatePolicy(parsed.urls, {
-    allowDuplicates: state.allowDuplicateUrls,
-    onDuplicate: (value) => state.duplicatePageUrls.add(value),
-  });
+  const urls = applyDuplicatePolicy(parsed.urls);
 
   for (const value of urls) {
     const url = new URL(value);
@@ -312,14 +312,22 @@ async function collectSitemapPages(sitemapUrl, state, depth = 0) {
     if (url.search || url.hash || url.username || url.password) {
       throw new Error(`sitemap-url-has-query-or-fragment-or-credentials: ${value}`);
     }
-    if (state.pageUrls.has(url.href)) {
-      if (!state.allowDuplicateUrls) throw new Error(`sitemap-duplicate-urls-across-files: ${url.href}`);
+
+    const previousCount = state.pageUrlCounts.get(url.href) || 0;
+    if (previousCount > 0) {
+      if (
+        !state.allowDuplicateUrls
+        || !PRE_DEPLOY_DUPLICATE_URLS.has(url.href)
+        || previousCount >= 2
+      ) {
+        throw new Error(`sitemap-duplicate-urls-across-files: ${url.href}`);
+      }
       state.duplicatePageUrls.add(url.href);
-      continue;
-    }
-    if (state.pageUrls.size >= MAX_SITEMAP_URLS) {
+    } else if (state.pageUrls.size >= MAX_SITEMAP_URLS) {
       throw new Error(`sitemap-url-limit-exceeded: max=${MAX_SITEMAP_URLS}`);
     }
+
+    state.pageUrlCounts.set(url.href, previousCount + 1);
     state.pageUrls.add(url.href);
   }
 }
@@ -341,6 +349,7 @@ export async function verifySitemap({
     fetchImpl,
     visitedSitemaps: new Set(),
     pageUrls: new Set(),
+    pageUrlCounts: new Map(),
     duplicatePageUrls: new Set(),
     allowDuplicateUrls,
     sitemapCount: 0,
