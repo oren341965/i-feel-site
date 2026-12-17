@@ -24,7 +24,7 @@ function nodeLocalName(node) {
   return node.localName || String(node.nodeName || '').split(':').pop();
 }
 
-function parseSitemapXml(xml) {
+export function parseSitemapXml(xml) {
   if (typeof xml !== 'string' || xml.trim() === '') throw new Error('sitemap-empty-response');
   // Sitemap feeds have no need for DTDs or declared entities. Reject them before parsing.
   if (xml.includes('<!DOCTYPE') || xml.includes('<!ENTITY')) {
