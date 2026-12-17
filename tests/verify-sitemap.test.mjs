@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { extractRobotsSitemapUrls, extractSitemapUrls, verifySitemap } from '../scripts/deploy/verify-sitemap.mjs';
+import { extractRobotsSitemapUrls, extractSitemapUrls, parseSitemapXml, verifySitemap } from '../scripts/deploy/verify-sitemap.mjs';
 
 function response(status, body = '', url = '', headers = {}) {
   const normalizedHeaders = new Map(Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]));
@@ -61,6 +61,27 @@ test('bounds robots response size before parsing', async () => {
     verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl }),
     /robots-response-too-large/
   );
+});
+
+test('bounds sitemap response size before XML parsing', async () => {
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) return response(200, robots('https://i-feel.co.il/sitemap.xml'), value);
+    return response(200, '<urlset/>', value, { 'content-length': String(5 * 1024 * 1024 + 1) });
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl }),
+    /sitemap-response-too-large/
+  );
+});
+
+test('parses both checked-in source sitemaps as strict XML and keeps them globally unique', async () => {
+  const main = parseSitemapXml(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8'));
+  const knx = parseSitemapXml(readFileSync(new URL('../public/sitemap-siemens-knx.xml', import.meta.url), 'utf8'));
+  assert.equal(main.kind, 'urlset');
+  assert.equal(knx.kind, 'urlset');
+  const combined = [...main.urls, ...knx.urls];
+  assert.equal(new Set(combined).size, combined.length);
 });
 
 test('bounds sitemap file count and total page URL count', async () => {
@@ -384,6 +405,11 @@ test('production deployment checks the current live sitemap before FTPS upload',
   assert.ok(deployJob.includes('ref: ${{ github.sha }}'));
   const reportJob = workflow.slice(workflow.indexOf('  report:'));
   assert.ok(reportJob.includes("if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"));
+  assert.ok(verifyLive.includes('[int]$lastStatus -lt 300'));
+  assert.ok(verifyLive.includes('[int]$status -ge 300'));
+  const seoValidator = readFileSync(new URL('../scripts/validate-seo.mjs', import.meta.url), 'utf8');
+  assert.ok(seoValidator.includes("import { parseSitemapXml }"));
+  assert.doesNotMatch(seoValidator, /matchAll\\(\\/<loc>/);
   assert.doesNotMatch(verifyLive, /['"]--location['"]/);
   assert.ok(verifyLive.includes('[int]$lastStatus -lt 300'));
   assert.ok(verifyLive.includes('[int]$status -ge 300'));
