@@ -306,8 +306,11 @@ async function collectSitemapPages(sitemapUrl, state, depth = 0) {
 
   for (const value of urls) {
     const url = new URL(value);
-    if (url.origin !== state.base.origin || url.protocol !== 'https:' || url.search || url.hash || url.username || url.password) {
-      throw new Error(`sitemap-page-noncanonical-url: ${value}`);
+    if (url.origin !== state.base.origin || url.protocol !== 'https:') {
+      throw new Error(`sitemap-page-cross-origin: ${value}`);
+    }
+    if (url.search || url.hash || url.username || url.password) {
+      throw new Error(`sitemap-url-has-query-or-fragment-or-credentials: ${value}`);
     }
     if (state.pageUrls.has(url.href)) {
       if (!state.allowDuplicateUrls) throw new Error(`sitemap-duplicate-urls-across-files: ${url.href}`);
