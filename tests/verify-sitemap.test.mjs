@@ -184,6 +184,53 @@ test('follows sitemap indexes and checks their child sitemaps', async () => {
   assert.equal(result.count, 1);
 });
 
+test('pre-deploy mode allows only the four known cross-sitemap duplicates, exactly twice', async () => {
+  const known = 'https://i-feel.co.il/siemens-knx-products/';
+  const fetchFor = (urls) => async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) {
+      return response(200, robots(...urls.map(name => `https://i-feel.co.il/${name}`)), value);
+    }
+    if (value.endsWith('/sitemap.xml') || value.endsWith('/sitemap-knx.xml') || value.endsWith('/sitemap-extra.xml')) {
+      return response(200, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${known}</loc></url></urlset>`, value);
+    }
+    return response(200, '', value);
+  };
+
+  const allowed = await verifySitemap({
+    baseUrl: 'https://i-feel.co.il/',
+    fetchImpl: fetchFor(['sitemap.xml', 'sitemap-knx.xml']),
+    allowDuplicateUrls: true,
+  });
+  assert.equal(allowed.count, 1);
+  assert.equal(allowed.duplicateCount, 1);
+
+  const thirdOccurrence = await assert.rejects(
+    verifySitemap({
+      baseUrl: 'https://i-feel.co.il/',
+      fetchImpl: fetchFor(['sitemap.xml', 'sitemap-knx.xml', 'sitemap-extra.xml']),
+      allowDuplicateUrls: true,
+    }),
+    /sitemap-duplicate-urls-across-files/
+  );
+  assert.ok(thirdOccurrence);
+});
+
+test('pre-deploy mode does not allow arbitrary cross-sitemap duplicates', async () => {
+  const unknown = 'https://i-feel.co.il/not-in-predeploy-allowlist/';
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.endsWith('/robots.txt')) {
+      return response(200, robots('https://i-feel.co.il/sitemap.xml', 'https://i-feel.co.il/sitemap-knx.xml'), value);
+    }
+    return response(200, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${unknown}</loc></url></urlset>`, value);
+  };
+  await assert.rejects(
+    verifySitemap({ baseUrl: 'https://i-feel.co.il/', fetchImpl, allowDuplicateUrls: true }),
+    /sitemap-duplicate-urls-across-files/
+  );
+});
+
 test('rejects duplicate page URLs across separate sitemap files', async () => {
   const fetchImpl = async (url) => {
     const value = String(url);
