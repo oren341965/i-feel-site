@@ -92,3 +92,15 @@ The remediation is fail-closed:
 - Regression tests prove that redirects to an external host and `127.0.0.1` are rejected without requesting those destinations, same-origin HTTPS redirects still work, redirect loops are bounded, and the PowerShell verifier contains no automatic-follow flag and rejects 3xx.
 
 The finding remains open until an independent scoped rescan of the exact final commit confirms that the unsafe redirect-follow path is removed. Do not merge or deploy before that result is reviewed.
+
+
+## Expanded security review and hardening — 17 December 2026
+
+A scoped independent review of the release-gate implementation at revision `a3f15f97bbc9c63ba23dc3629283da029327401e` reported four findings. They are distinct from the 13 repository-wide baseline findings:
+
+1. **High — manual dispatch could deploy a non-main ref on the self-hosted production runner with FTPS secrets.** The deploy and report jobs are now restricted to `refs/heads/main` and the `push` / `workflow_dispatch` events; the deploy checkout is pinned to the event's immutable `github.sha`. A feature-branch dispatch can still run hosted validation but cannot schedule the production runner.
+2. **High — blind SSRF through redirects.** The Node verifier now uses manual redirect handling and validates every redirect target before sending a request: HTTPS, exact same-origin, no credentials, maximum five hops. The PowerShell smoke verifier no longer follows redirects and fails on 3xx.
+3. **Medium — unbounded sitemap input and work.** The verifier now enforces 256 KiB for robots.txt, 5 MiB per sitemap, at most 10 sitemap files, depth 3, 1,000 page URLs, 1,200 network requests, a five-minute total deadline, 15-second request timeout, concurrency capped at 16, and at most 20 retained failure details.
+4. **Low — regex XML parsing could misread comments or namespace-smuggled loc entries.** Both the live verifier and build-time SEO validator now share the namespace-aware `@xmldom/xmldom@0.9.12` parser, with strict parse errors, standard sitemap namespace/root/entry checks, exactly one standard `loc` per entry, text-only loc content, and DTD/entity declarations rejected before parsing. The dependency has no runtime dependencies and is locked with its registry integrity.
+
+Regression tests now cover non-main deployment gating, same-origin versus cross-origin/loopback redirects, redirect bounds, malformed/namespace-smuggled XML, DTD rejection, response and sitemap count limits, cross-file duplicates, and the checked-in sitemap files. The first CI run exposed two test-fixture issues (duplicate child-page fixtures and an outdated expected error code); both fixtures/assertions were corrected. The latest final-head CI and a fresh independent scoped security scan must pass before release. The earlier four-finding scan is not evidence that these fixes are complete.
