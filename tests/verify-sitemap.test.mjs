@@ -409,7 +409,7 @@ test('production deployment checks the current live sitemap before FTPS upload',
   assert.ok(verifyLive.includes('[int]$status -ge 300'));
   const seoValidator = readFileSync(new URL('../scripts/validate-seo.mjs', import.meta.url), 'utf8');
   assert.ok(seoValidator.includes("import { parseSitemapXml }"));
-  assert.doesNotMatch(seoValidator, /matchAll\\(\\/<loc>/);
+  assert.ok(!seoValidator.includes('matchAll(/<loc>'));
   assert.doesNotMatch(verifyLive, /['"]--location['"]/);
   assert.ok(verifyLive.includes('[int]$lastStatus -lt 300'));
   assert.ok(verifyLive.includes('[int]$status -ge 300'));
