@@ -80,3 +80,15 @@ The scoped scan confirms that the fallback is restricted to the eight named sale
 The production workflow runs `scripts/deploy/verify-sitemap.mjs` before FTPS upload against the current live site with `--allow-duplicates`, then runs it again from `verify-live.ps1` after deployment in strict mode. Both passes read every `Sitemap:` directive in live `robots.txt`, fetch each declared sitemap (including sitemap indexes), reject empty/off-origin/query/fragment URLs and cross-origin redirects, then check every unique listed page with a GET request and require the final HTTP status to be exactly 200. The preflight records duplicate URL entries as warnings because this PR removes four known cross-file duplicates; it still checks every unique URL and blocks on any HTTP failure. The post-deploy pass rejects all within-file and cross-file duplicates. The check uses bounded concurrency (8), no-store requests and a 45-second timeout per request. Any failed URL blocks the production deploy job.
 
 The source declares two sitemaps: `sitemap.xml` (241 URLs) and `sitemap-siemens-knx.xml` (12 URLs). Four duplicate landing-page URLs were removed from the Siemens-specific sitemap because they already appear in the main sitemap. The resulting source set contains 253 unique canonical URLs, including all eight sales pages. `scripts/validate-seo.mjs` now rejects duplicates across sitemap files during build. This is source-level evidence only; both live sitemap files and all 253 live routes must still pass preflight and post-deploy verification.
+
+
+## Redirect validation hardening — 17 December 2026
+
+A scoped independent security review identified a medium-confidence/high-confidence SSRF primitive in the production verifier: the self-hosted office runner followed redirects from the public production origin before validating the next destination. The issue was found in both curl `--location` in `verify-live.ps1` and Node fetch `redirect: 'follow'` in `verify-sitemap.mjs`.
+
+The remediation is fail-closed:
+- The PowerShell smoke verifier no longer follows redirects automatically. It accepts only 2xx responses; any 3xx response fails the deployment verification instead of causing another request.
+- The Node sitemap verifier uses `redirect: 'manual'`. Before each subsequent request it validates the `Location` target as HTTPS, exact same-origin, and without URL credentials. It allows at most five validated same-origin hops. Cross-origin, HTTP, credential-bearing, malformed, and excessive redirects are rejected before the next request is sent.
+- Regression tests prove that redirects to an external host and `127.0.0.1` are rejected without requesting those destinations, same-origin HTTPS redirects still work, redirect loops are bounded, and the PowerShell verifier contains no automatic-follow flag and rejects 3xx.
+
+The finding remains open until an independent scoped rescan of the exact final commit confirms that the unsafe redirect-follow path is removed. Do not merge or deploy before that result is reviewed.
