@@ -18,7 +18,7 @@ function decodeXmlEntities(value) {
   });
 }
 
-export function extractSitemapUrls(xml) {
+export function extractSitemapUrls(xml, { allowDuplicates = false, onDuplicate = null } = {}) {
   if (typeof xml !== 'string' || xml.trim() === '') throw new Error('sitemap-empty-response');
   const urls = [...xml.matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/gi)]
     .map((match) => decodeXmlEntities(match[1].trim()))
@@ -31,7 +31,8 @@ export function extractSitemapUrls(xml) {
     if (seen.has(url)) duplicates.push(url);
     seen.add(url);
   }
-  if (duplicates.length > 0) throw new Error(`sitemap-duplicate-urls: ${duplicates.join(', ')}`);
+  if (duplicates.length > 0 && !allowDuplicates) throw new Error(`sitemap-duplicate-urls: ${duplicates.join(', ')}`);
+  if (typeof onDuplicate === 'function') for (const url of duplicates) onDuplicate(url);
   return urls;
 }
 
@@ -111,12 +112,19 @@ async function collectSitemapPages(sitemapUrl, state) {
   }
 
   if (!/<urlset\b/i.test(xml)) throw new Error(`sitemap-unknown-root: ${normalized}`);
-  const urls = extractSitemapUrls(xml);
+  const urls = extractSitemapUrls(xml, {
+    allowDuplicates: state.allowDuplicateUrls,
+    onDuplicate: (value) => state.duplicatePageUrls.add(value),
+  });
   for (const value of urls) {
     const url = new URL(value);
     if (url.origin !== state.base.origin) throw new Error(`sitemap-cross-origin-url: ${value}`);
     if (url.search || url.hash) throw new Error(`sitemap-url-has-query-or-fragment: ${value}`);
-    if (state.pageUrls.has(url.href)) throw new Error(`sitemap-duplicate-urls-across-files: ${url.href}`);
+    if (state.pageUrls.has(url.href)) {
+      if (!state.allowDuplicateUrls) throw new Error(`sitemap-duplicate-urls-across-files: ${url.href}`);
+      state.duplicatePageUrls.add(url.href);
+      continue;
+    }
     state.pageUrls.add(url.href);
   }
 }
@@ -125,6 +133,7 @@ export async function verifySitemap({
   baseUrl,
   fetchImpl = globalThis.fetch,
   concurrency = DEFAULT_CONCURRENCY,
+  allowDuplicateUrls = false,
 } = {}) {
   if (typeof fetchImpl !== 'function') throw new Error('fetch-unavailable');
   const base = new URL(baseUrl || 'https://i-feel.co.il/');
@@ -142,6 +151,8 @@ export async function verifySitemap({
     fetchImpl,
     visitedSitemaps: new Set(),
     pageUrls: new Set(),
+    duplicatePageUrls: new Set(),
+    allowDuplicateUrls,
     sitemapCount: 0,
   };
 
@@ -195,6 +206,8 @@ export async function verifySitemap({
     sitemapUrls: [...state.visitedSitemaps],
     count: urls.length,
     urls,
+    duplicateCount: state.duplicatePageUrls.size,
+    duplicates: [...state.duplicatePageUrls],
   };
 }
 
@@ -202,8 +215,9 @@ async function main() {
   const args = process.argv.slice(2);
   const baseIndex = args.indexOf('--base-url');
   const baseUrl = baseIndex >= 0 ? args[baseIndex + 1] : 'https://i-feel.co.il/';
-  const result = await verifySitemap({ baseUrl });
-  console.log(`SITEMAP_OK sitemaps=${result.sitemapCount} urls=${result.count} base=${new URL(baseUrl).origin}`);
+  const allowDuplicateUrls = args.includes('--allow-duplicates');
+  const result = await verifySitemap({ baseUrl, allowDuplicateUrls });
+  console.log(`SITEMAP_OK sitemaps=${result.sitemapCount} urls=${result.count} duplicate_warnings=${result.duplicateCount} base=${new URL(baseUrl).origin}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
