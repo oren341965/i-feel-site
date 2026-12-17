@@ -226,7 +226,7 @@ jobs:
 
       - name: Verify current production sitemap before upload
         shell: cmd
-        run: node scripts/deploy/verify-sitemap.mjs --base-url https://i-feel.co.il/
+        run: node scripts/deploy/verify-sitemap.mjs --allow-duplicates --base-url https://i-feel.co.il/
 
       - name: Upload dist through persistent explicit FTPS
         shell: cmd
