@@ -6,8 +6,8 @@ export const campaignLandings = {
     leadType: 'BMS / בקרת מבנה',
     action: 'בקשו שיחת אפיון לבקרת המבנה',
     prompt: 'סוג המבנה, שלב הפרויקט והמערכות שתרצו לנהל',
-    image: '/structure-control/projects/iscar/iscar-siemens-control-panel.jpeg',
-    caption: 'מסוף Siemens Desigo בפרויקט ISCAR',
+    image: '/assets/structure-projects/img/cat-amazon-sarona.jpg',
+    caption: 'משרדי Amazon בשרונה, פרויקט בקרת מבנה של I FEEL',
     points: [
       ['תחזוקה ממסך אחד', 'הגדירו אילו התראות ומצבי ציוד צוות האחזקה צריך לראות, ומי מטפל בהם.'],
       ['צריכת חשמל לפי שעות פעילות', 'מפו מיזוג ותאורה שפועלים בשעות ללא תפוסה ובחרו נקודות מדידה להשוואה לפני ואחרי שינוי.'],
@@ -38,8 +38,8 @@ export const campaignLandings = {
     leadType: 'לקוח פרטי',
     action: 'בקשו בדיקת התאמה למעבר',
     prompt: 'סוג המערכת, מה דורש טיפול ואילו קבצים או הרשאות יש לכם',
-    image: '/projects/knx-smart-home-central-moshav/07-knx-touch-panel-display.jpg',
-    caption: 'מסך KNX בפרויקט I Feel במושב במרכז',
+    image: '/projects/smart-villa-ramot-hashavim/ramot-hashavim-touch-panel.jpg',
+    caption: 'מערכת שליטה בבית חכם ברמות השבים, דוגמה מפרויקט I FEEL',
     points: [
       ['מזהים את הציוד והגישה', 'מתחילים מסוג הבקרים, מצב התקשורת והזמינות של הרשאות וקובצי הפרויקט.'],
       ['בודקים מה אפשר לשמר', 'לפי התאימות אפשר לבחון תחזוקה, תיקון, שדרוג חלקי או מעבר מסודר.'],
@@ -86,8 +86,8 @@ export const campaignLandings = {
     leadType: 'קבלן חשמל',
     action: 'בקשו בדיקת כתב כמויות',
     prompt: 'סוג הפרויקט, מועד היעד והסיוע הנדרש בציוד, בלוחות או בהרצה',
-    image: '/projects/knx-smart-home-central-moshav/10-knx-control-station-hvac.jpg',
-    caption: 'בקר מיזוג, מסך ומפסק KNX בהתקנה של I Feel',
+    image: '/assets/knx-dimmers/siemens-n14114.jpg',
+    caption: 'דוגמה לציוד Siemens KNX ממאגר הציוד באתר I FEEL',
     points: [
       ['מתאמים ציוד וזמינות', 'עוברים על כתב הכמויות, המק״טים, הציוד החסר והחלופות האפשריות.'],
       ['מגדירים אחריות בלוח ובשטח', 'קובעים מי אחראי לאספקה, לתשתיות, לחיווט ולבדיקות לפני ההפעלה.'],

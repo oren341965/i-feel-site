@@ -1,6 +1,7 @@
 ---
 import LandingLayout from '../../layouts/LandingLayout.astro';
 import LeadForm from '../../components/LeadForm.astro';
+import LandingHeroMedia from '../../components/LandingHeroMedia.astro';
 
 const page = '/lp/knx-smart-home/';
 ---
@@ -11,7 +12,7 @@ const page = '/lp/knx-smart-home/';
 >
   <!-- HERO + FORM -->
   <section class="hero-gradient text-white">
-    <div class="max-w-6xl mx-auto px-4 py-10 lg:py-16 grid lg:grid-cols-2 gap-10 items-start">
+    <div class="max-w-6xl mx-auto px-4 py-7 lg:py-12 grid lg:grid-cols-2 gap-8 items-start">
       <div>
         <p class="inline-flex flex-wrap gap-2 text-xs font-bold mb-4">
           <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1">פועלים מאז 2008</span>
@@ -25,6 +26,9 @@ const page = '/lp/knx-smart-home/';
           KNX הוא התקן העולמי הפתוח לבתים ומבנים חכמים: מאות יצרנים, אלפי מוצרים, ותשתית קווית שלא תלויה
           ב-WiFi, בענן או ביצרן אחד. i-feel מתכננת ומתקינה מערכות KNX מאז 2008 — מהדירה ועד הווילה.
         </p>
+        <p class="text-sm leading-relaxed text-brand-100 mb-4">I FEEL מייבאת ומשווקת מוצרי Siemens בישראל. <a href="/license/" class="font-bold underline text-accent-300">לאישור השותפות בתחום בקרת המבנה</a>.</p>
+        <a href="#lead-form" class="mb-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-500 px-5 py-3 text-center font-extrabold text-white hover:bg-accent-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">בקשו שיחת אפיון לבית חכם KNX</a>
+        <LandingHeroMedia src="/assets/projects/villa-knx-electrical.jpg" alt="בית פרטי בפרויקט KNX של I FEEL" caption="בית חכם KNX בפרויקט I FEEL" href="/knx-smart-home/" width={1600} height={1199} />
         <ul class="space-y-3 text-brand-50 mb-8">
           <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> עובד גם בלי אינטרנט — המערכת יציבה, מהירה ועצמאית</li>
           <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> תקן פתוח: חופש בחירה בין מאות יצרנים, היום ובעוד 20 שנה</li>
