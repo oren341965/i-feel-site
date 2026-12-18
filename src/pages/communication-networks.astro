@@ -3,11 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../page-html/page-06.html?raw';
 
 const meta = {
-  title: "רשתות תקשורת ומתח נמוך | כבילה מובנית, Fiber | i-feel",
-  description: "רשתות תקשורת מקצועיות — מתח נמוך, כבילה מובנית, fiber optic, רשתות מחשבים, אינטרקום וטלפוניה. תכנון, התקנה, וסיווג Cat6/Cat6a/Cat7. i-feel — פתח תקווה.",
+  title: "תכנון והתקנת רשתות תקשורת לבית ולעסק | I FEEL",
+  description: "תכנון והתקנת רשתות Wi-Fi ותקשורת בבתים, משרדים ומבנים. נקודות גישה Aruba Instant On, מתגי PoE, כבילה Cat6/Cat6a, סיבים אופטיים ושדרוג רשת קיימת.",
   canonical: "https://i-feel.co.il/communication-networks/",
   ogTitle: "רשתות תקשורת | i-feel",
-  ogDescription: "",
+  ogDescription: "תכנון רשת תקשורת מותאמת לבית ולעסק, כולל כיסוי Wi-Fi, כבילה, מתגי PoE וציוד Aruba Instant On.",
   ogUrl: "https://i-feel.co.il/communication-networks/",
   ogImage: "https://i-feel.co.il/assets/og-cover.jpg",
   jsonLd: JSON.stringify({
@@ -34,6 +34,44 @@ const meta = {
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'דף הבית', item: 'https://i-feel.co.il/' },
           { '@type': 'ListItem', position: 2, name: 'רשתות תקשורת', item: 'https://i-feel.co.il/communication-networks/' }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://i-feel.co.il/communication-networks/#network-faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "כמה נקודות גישה ל-Wi-Fi צריך בבית או במשרד?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "אין מספר אחיד. הכמות והמיקום נקבעים לפי שטח, מספר קומות, קירות, אזורי חוץ, מספר מכשירים ודרישות הכיסוי. ב-I FEEL מתכננים את מיקום נקודות הגישה על בסיס תוכניות המבנה ובדיקת הכיסוי."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "מה ההבדל בין מתג רשת PoE למתג רגיל?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "מתג PoE יכול להעביר גם נתונים וגם חשמל לציוד תואם דרך כבל הרשת. מתג רגיל מעביר נתונים בלבד. בבחירת מתג PoE בודקים את מספר הפורטים, דרישות ההספק של הציוד ותקציב ההספק הכולל."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "מתי כדאי לתכנן רשת תקשורת בפרויקט חדש?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כדאי להתחיל לפני סגירת הקירות, כדי לתכנן נקודות רשת, מסלולי כבילה, ארון תקשורת, מיקום נקודות גישה וחיבורי מצלמות ואינטרקום. אפשר גם לשדרג רשת קיימת לאחר בדיקת התשתית."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "האם I FEEL מתכננת רשת גם לעסקים ולבתים קיימים?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כן. I FEEL מתכננת ומתקינה רשתות תקשורת בבתים פרטיים, משרדים ומבנים. אפשר לשלב ציוד קיים לאחר בדיקת התאמה, ולתכנן הרחבה לפי הצורך."
+            }
+          }
         ]
       },
       {
