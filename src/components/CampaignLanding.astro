@@ -1,6 +1,7 @@
 ---
 import LandingLayout from '../layouts/LandingLayout.astro';
 import LeadForm from './LeadForm.astro';
+import LandingHeroMedia from './LandingHeroMedia.astro';
 import type { campaignLandings } from '../data/campaign-landings';
 
 interface Props {
@@ -9,19 +10,27 @@ interface Props {
 }
 
 const { path, content } = Astro.props;
+const faq = 'faq' in content ? content.faq : undefined;
+const faqJsonLd = faq ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([question, answer]) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+}) : undefined;
 ---
 <LandingLayout title={`${content.title} | i-feel`} description={content.description} canonical={`https://i-feel.co.il${path}`} indexable>
   <section class="hero-gradient text-white">
-    <div class="max-w-6xl mx-auto px-4 py-10 lg:py-16 grid lg:grid-cols-2 gap-8 items-start">
+    <div class="max-w-6xl mx-auto px-4 py-7 lg:py-12 grid lg:grid-cols-2 gap-8 items-start">
       <div>
         <p class="font-bold text-accent-300 mb-4">{content.audience}</p>
         <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4">{content.title}</h1>
         <p class="text-lg leading-relaxed mb-6">{content.description}</p>
-        {path === '/lp/smart-home-developers/' && <a href="#lead-form" class="mb-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-500 px-5 py-3 text-center font-extrabold text-white hover:bg-accent-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{content.action}</a>}
-        <figure>
-          <img src={content.image} alt={content.caption} class="w-full max-h-72 object-contain rounded-xl bg-white" />
-          <figcaption class="text-sm text-brand-100 mt-2">{content.caption}</figcaption>
-        </figure>
+        {(path === '/lp/office-bms/' || path === '/lp/ddc-consultant-support/' || path === '/lp/knx-electrical-contractors/' || path === '/lp/knx-consultant-support/') && <p class="text-sm leading-relaxed text-brand-100 mb-4">I FEEL מייבאת ומשווקת מוצרי Siemens בישראל. <a href="/license/" class="font-bold underline text-accent-300">לאישור השותפות בתחום בקרת המבנה</a>.</p>}
+        <a href="#lead-form" class="mb-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-600 px-5 py-3 text-center font-extrabold text-white hover:bg-accent-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{content.action}</a>
+        <LandingHeroMedia src={content.image} alt={content.caption} caption={content.caption} contain={path === '/lp/knx-consultant-support/' || path === '/lp/knx-electrical-contractors/'} />
       </div>
       <LeadForm leadType={content.leadType} subject={content.audience} sourcePage={path} heading={content.action} buttonText={content.action} messagePlaceholder={content.prompt} />
     </div>
@@ -37,10 +46,24 @@ const { path, content } = Astro.props;
         </div>
       ))}
     </div>
+    {faq && (
+      <section class="mt-10" aria-labelledby="campaign-faq-title">
+        <h2 id="campaign-faq-title" class="text-2xl font-extrabold mb-5">שאלות נפוצות על שדרוג המערכת</h2>
+        <div class="grid md:grid-cols-2 gap-5">
+          {faq.map(([question, answer]) => (
+            <article class="rounded-xl border border-brand-100 bg-brand-50 p-5">
+              <h3 class="font-extrabold text-brand-900 mb-2">{question}</h3>
+              <p class="text-brand-700 leading-relaxed">{answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
     <h2 class="text-2xl font-extrabold mt-10 mb-4">מפרטים, סרטונים ודוגמאות מהשטח</h2>
     <ul class="flex flex-wrap gap-x-6 gap-y-3">
       {content.links.map(([label, url]) => <li><a href={url} class="text-accent-700 underline font-bold">{label}</a></li>)}
     </ul>
-    <a href="#lead-form" class="inline-flex mt-8 bg-accent-500 text-white px-6 py-3 rounded-lg font-bold">{content.action}</a>
+    <a href="#lead-form" class="inline-flex mt-8 bg-accent-600 hover:bg-accent-700 text-white px-6 py-3 rounded-lg font-bold">{content.action}</a>
   </section>
+  {faqJsonLd && <script type="application/ld+json" set:html={faqJsonLd} />}
 </LandingLayout>

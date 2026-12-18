@@ -1,6 +1,7 @@
 ---
 import LandingLayout from '../../layouts/LandingLayout.astro';
 import LeadForm from '../../components/LeadForm.astro';
+import LandingHeroMedia from '../../components/LandingHeroMedia.astro';
 
 const page = '/lp/smart-home/';
 ---
@@ -11,7 +12,7 @@ const page = '/lp/smart-home/';
 >
   <!-- HERO + FORM -->
   <section class="hero-gradient text-white">
-    <div class="max-w-6xl mx-auto px-4 py-10 lg:py-16 grid lg:grid-cols-2 gap-10 items-start">
+    <div class="max-w-6xl mx-auto px-4 py-7 lg:py-12 grid lg:grid-cols-2 gap-8 items-start">
       <div>
         <p class="inline-flex flex-wrap gap-2 text-xs font-bold mb-4">
           <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1">פועלים מאז 2008</span>
@@ -25,6 +26,9 @@ const page = '/lp/smart-home/';
           תאורה, תריסים, מיזוג, אודיו ואבטחה — הכול באפליקציה אחת ובלחיצה אחת.
           צוות i-feel מלווה אתכם משלב התוכניות ועד ההדרכה בבית, עם שירות ישראלי שנשאר אחרי ההתקנה.
         </p>
+        <p class="text-sm leading-relaxed text-brand-100 mb-4">פתרונות קוויים עם Siemens, לצד מפסקי <a href="/gp9/" class="font-bold underline text-accent-300">Touchwand GP9</a> בתכנון ופיתוח ישראלי, בהתאם לצורכי הבית.</p>
+        <a href="#lead-form" class="mb-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-600 px-5 py-3 text-center font-extrabold text-white hover:bg-accent-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">בקשו שיחת אפיון לבית שלכם</a>
+        <LandingHeroMedia src="/projects/smart-villa-ramot-hashavim/ramot-hashavim-living-room.jpg" alt="סלון עם תאורה מעומעמת בבית חכם ברמות השבים" caption="בית חכם ברמות השבים: תאורה, הצללה ושליטה" href="/projects/smart-villa-ramot-hashavim/" width={1600} height={1200} />
         <ul class="space-y-3 text-brand-50 mb-8">
           <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> תכנון אישי לפי הבית והתקציב שלכם — משדרוג נקודתי ועד בית מלא</li>
           <li class="flex items-start gap-3"><span class="text-accent-400 font-extrabold mt-0.5">✓</span> טכנולוגיה קווית אמינה (KNX) לצד פתרונות אלחוטיים מתקדמים</li>
