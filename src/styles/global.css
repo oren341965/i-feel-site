@@ -75,3 +75,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .prose-he a.bg-accent-500.text-white { color: #0f1f36; }
 .prose-he a.bg-accent-500.text-white:hover { color: white; }
 .bg-accent-500 .text-white\/80 { color: #0f1f36; }
+
+/* Manufacturer and representation: real business credentials, kept close to the primary content. */
+.home-positioning { display:grid; gap:.65rem; margin-top:1.1rem; }
+.home-positioning > div { border-inline-start:3px solid #285183; padding:.5rem .8rem; background:#fff; border-radius:.35rem; }
+.home-positioning strong { font-size:.96rem; font-weight:800; color:#142e50; }
+.home-positioning p { font-size:.88rem; line-height:1.55; margin:.1rem 0; color:#29415f; }
+.home-positioning a { display:inline-block; font-size:.85rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; color:#255785; padding:.18rem 0; }
+.ifeel-partner-line { margin:0 0 1rem; max-width:55rem; border-inline-start:3px solid #d4a544; padding:.45rem .85rem; background:rgba(255,255,255,.07); border-radius:.3rem; font-size:1rem; line-height:1.65; }
+.ifeel-partner-line a { color:#f5d594; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.ifeel-partner-line strong { color:#fff; }
+.ifeel-partner-light { padding:.65rem .9rem; border-inline-start:3px solid #285183; background:#f0f5fa; border-radius:.35rem; color:#1e3e66; line-height:1.65; margin:.7rem 0; }
+.ifeel-partner-light a { text-decoration:underline; text-underline-offset:3px; }
+@media (min-width:901px) { .home-positioning { grid-template-columns:1fr 1fr; } }
+@media (max-width:900px) { .home-intro-description { margin:1rem 0 1.25rem; font-size:1.03rem; } .home-intro-copy { padding-top:1.5rem; } .home-intro-eyebrow { margin-bottom:.9rem; } .home-positioning { gap:.45rem; } .home-positioning > div { padding:.35rem .7rem; } }
