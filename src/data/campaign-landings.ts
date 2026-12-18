@@ -6,8 +6,8 @@ export const campaignLandings = {
     leadType: 'BMS / בקרת מבנה',
     action: 'בקשו שיחת אפיון לבקרת המבנה',
     prompt: 'סוג המבנה, שלב הפרויקט והמערכות שתרצו לנהל',
-    image: '/assets/structure-projects/img/cat-amazon-sarona.jpg',
-    caption: 'משרדי Amazon בשרונה, פרויקט בקרת מבנה של I FEEL',
+    image: '/structure-control/projects/iscar/iscar-siemens-control-panel.jpeg',
+    caption: 'לוח בקרת Siemens בפרויקט ISCAR שביצעה I FEEL',
     points: [
       ['תחזוקה ממסך אחד', 'הגדירו אילו התראות ומצבי ציוד צוות האחזקה צריך לראות, ומי מטפל בהם.'],
       ['צריכת חשמל לפי שעות פעילות', 'מפו מיזוג ותאורה שפועלים בשעות ללא תפוסה ובחרו נקודות מדידה להשוואה לפני ואחרי שינוי.'],
@@ -39,7 +39,7 @@ export const campaignLandings = {
     action: 'בדיקת התאמה לשדרוג המערכת',
     prompt: 'איזו מערכת קיימת, אילו תקלות חוזרות, ומה ידוע על הלוח, החיווט וקופסאות המפסקים',
     image: '/projects/smart-villa-ramot-hashavim/ramot-hashavim-touch-panel.jpg',
-    caption: 'מערכת שליטה בבית חכם ברמות השבים, דוגמה מפרויקט I FEEL',
+    caption: 'סלון ותאורת תלייה בבית חכם ברמות השבים, דוגמה מפרויקט I FEEL',
     points: [
       ['אבחון לפני החלפה', 'בודקים את מצב הלוח, החיווט, קופסאות המפסקים, העומסים, התקשורת ומה ניתן לשמר מהמערכת הקיימת.'],
       ['מסלול אלחוטי מקצועי', 'כשאין תשתית קווית מתאימה, בוחנים שדרוג אלחוטי לפי הכיסוי, התאימות, אפשרויות השירות וצרכי הבית.'],
@@ -58,7 +58,7 @@ export const campaignLandings = {
     leadType: 'BMS / בקרת מבנה',
     action: 'בקשו בדיקת מפרט DDC',
     prompt: 'סוג המבנה, שלב התכנון והשאלה לגבי רשימת נקודות, רצפים או ממשקים',
-    image: '/assets/structure-projects/img/image4.png',
+    image: '/assets/structure-projects/img/caesarea-rail-campus-card.jpg',
     caption: 'קמפוס הרכבת בקיסריה, פרויקט Siemens Desigo ו־DDC',
     points: [
       ['רשימת נקודות', 'בדקו אילו נתונים ובקרות נדרשים לכל מערכת ואילו נקודות יגיעו דרך ממשק תקשורת.'],
