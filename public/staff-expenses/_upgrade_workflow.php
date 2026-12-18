@@ -27,7 +27,7 @@ function portal_upgrade_month_phase(string $month, ?string $effective): string
 
 function portal_upgrade_commission_rates(): array
 {
-    return ['scene_change' => 25, 'controller_scene' => 20, 'gp9' => 15, 'product' => 10, 'glass_frame' => 15, 'noncommissionable' => 0];
+    return ['scene_change' => 25, 'controller_scene' => 20, 'remote_programming' => 10, 'gp9' => 15, 'product' => 10, 'glass_frame' => 15, 'noncommissionable' => 0];
 }
 
 function portal_upgrade_product_category(string $id): string
@@ -100,12 +100,16 @@ function portal_upgrade_manage(string $id, array $user, string $action, array $d
             if (!in_array($status, ['internal_request', 'priced_for_review'], true)) { throw new RuntimeException('לא ניתן לשנות הצעה לאחר ניסיון שליחה.'); }
             $p = $data['pricing'];
             $scenes = $p['scene_lines'] ?? [];
-            $baseline = $scenes !== [] ? portal_upgrade_reference($data['baseline']) : '';
+            $requiresBaseline = array_filter($scenes, static function (array $line): bool { return $line['basis'] !== 'remote_intervention'; });
+            $baseline = $requiresBaseline !== [] ? portal_upgrade_reference($data['baseline']) : '';
             $rows = [];
             foreach ($p['lines'] as $line) {
                 $rows[] = ['category' => portal_upgrade_product_category($line['id']), 'cents' => $line['total_cents']];
             }
-            foreach ($scenes as $line) { $rows[] = ['category' => $line['basis'] === 'controller_hour' ? 'controller_scene' : 'scene_change', 'cents' => $line['total_cents']]; }
+            foreach ($scenes as $line) {
+                $category = ['controller_hour' => 'controller_scene', 'remote_intervention' => 'remote_programming'][$line['basis']] ?? 'scene_change';
+                $rows[] = ['category' => $category, 'cents' => $line['total_cents']];
+            }
             if ($p['labor_cents'] > 0) { $rows[] = ['category' => 'noncommissionable', 'cents' => $p['labor_cents']]; }
             $q['pricing'] = $p;
             $q['scope'] = $data['scope'];
