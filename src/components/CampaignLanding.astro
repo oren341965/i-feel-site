@@ -10,6 +10,16 @@ interface Props {
 }
 
 const { path, content } = Astro.props;
+const faq = 'faq' in content ? content.faq : undefined;
+const faqJsonLd = faq ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([question, answer]) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+}) : undefined;
 ---
 <LandingLayout title={`${content.title} | i-feel`} description={content.description} canonical={`https://i-feel.co.il${path}`} indexable>
   <section class="hero-gradient text-white">
@@ -36,6 +46,19 @@ const { path, content } = Astro.props;
         </div>
       ))}
     </div>
+    {faq && (
+      <section class="mt-10" aria-labelledby="campaign-faq-title">
+        <h2 id="campaign-faq-title" class="text-2xl font-extrabold mb-5">שאלות נפוצות על שדרוג המערכת</h2>
+        <div class="grid md:grid-cols-2 gap-5">
+          {faq.map(([question, answer]) => (
+            <article class="rounded-xl border border-brand-100 bg-brand-50 p-5">
+              <h3 class="font-extrabold text-brand-900 mb-2">{question}</h3>
+              <p class="text-brand-700 leading-relaxed">{answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
     <h2 class="text-2xl font-extrabold mt-10 mb-4">מפרטים, סרטונים ודוגמאות מהשטח</h2>
     <ul class="flex flex-wrap gap-x-6 gap-y-3">
       {content.links.map(([label, url]) => <li><a href={url} class="text-accent-700 underline font-bold">{label}</a></li>)}
@@ -43,3 +66,4 @@ const { path, content } = Astro.props;
     <a href="#lead-form" class="inline-flex mt-8 bg-accent-500 text-white px-6 py-3 rounded-lg font-bold">{content.action}</a>
   </section>
 </LandingLayout>
+{faqJsonLd && <script type="application/ld+json" set:html={faqJsonLd} />}
