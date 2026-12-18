@@ -2,6 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import content from '../page-html/page-06.html?raw';
 
+const equipmentMarker = '<section class="max-w-4xl mx-auto px-4 py-12" aria-labelledby="network-equipment-title">';
+const [primaryContent, equipmentTail] = content.split(equipmentMarker);
+const equipmentContent = equipmentTail ? `${equipmentMarker}${equipmentTail}` : '';
+
 const meta = {
   title: "תכנון והתקנת רשתות תקשורת לבית ולעסק | I FEEL",
   description: "תכנון והתקנת רשתות Wi-Fi ותקשורת בבתים, משרדים ומבנים. נקודות גישה Aruba Instant On, מתגי PoE, כבילה Cat6/Cat6a, סיבים אופטיים ושדרוג רשת קיימת.",
@@ -91,7 +95,7 @@ const meta = {
 };
 ---
 <BaseLayout {...meta}>
-  <Fragment set:html={content} />
+  <Fragment set:html={primaryContent} />
   <section id="smart-lock-video" class="py-12 lg:py-16 scroll-mt-32" aria-labelledby="smart-lock-video-title">
     <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-[minmax(0,320px)_1fr] gap-8 items-center">
       <div class="bg-brand-900 rounded-2xl border border-brand-800 shadow-lg flex justify-center p-4">
@@ -132,4 +136,5 @@ const meta = {
     </div>
   </section>
   <section class="bg-brand-50 border-y border-brand-100 py-8"><div class="max-w-4xl mx-auto px-4"><h2 class="text-2xl font-bold mb-3">רוצים לבדוק התאמה לפרויקט שלכם?</h2><p class="text-brand-700">ציינו יישוב, שלב בנייה והמערכות הרצויות. <a class="text-accent-700 underline font-bold" href="/contactus/#project-enquiry">בקשת הצעה, שליחת תכניות DWG / PDF ובקשה לתיאום פגישה</a>.</p></div></section>
+  <Fragment set:html={equipmentContent} />
 </BaseLayout>
