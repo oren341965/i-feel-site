@@ -6,7 +6,6 @@ const configRoutes = new Map([
 ]);
 const colorButtons = [...document.querySelectorAll('[data-color]')];
 const configButtons = [...document.querySelectorAll('[data-config]')];
-const heading = document.querySelector('.productInfo h1');
 const selection = document.getElementById('selection');
 const copy = document.getElementById('copy');
 const copyLabel = copy.textContent;
@@ -17,6 +16,8 @@ const heroSamples = {
   'לבן': { src: '/gp9/assets/gp9-retouched-01.jpg', alt: 'צילום התקנה אמיתי של מפסק Touchwand GP9 לבן עם סמלי מגע כחולים', caption: 'גימור לבן, צילום מתוך התקנה אמיתית. סמלי המגע משתנים לפי התצורה שהוזמנה.' },
 };
 
+heroPhoto?.addEventListener('error', () => heroPhoto.parentElement.classList.add('missing'));
+
 let chosenColor = colorButtons[0].dataset.color;
 let chosenConfig = configButtons[0].dataset.config;
 
@@ -26,10 +27,9 @@ function refreshSelection() {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  heading.textContent = 'מפסק זכוכית GP9 — ' + chosenConfig;
   selection.firstChild.textContent = 'בחירה: ' + chosenColor + ' · ' + chosenConfig;
   copy.textContent = copyLabel;
-  if (heroPhoto && heroSamples[chosenColor]) { heroPhoto.src = heroSamples[chosenColor].src; heroPhoto.alt = heroSamples[chosenColor].alt; }
+  if (heroPhoto && heroSamples[chosenColor]) { heroPhoto.parentElement.classList.remove('missing'); heroPhoto.src = heroSamples[chosenColor].src; heroPhoto.alt = heroSamples[chosenColor].alt; }
   if (heroCaption && heroSamples[chosenColor]) heroCaption.textContent = heroSamples[chosenColor].caption;
 }
 
