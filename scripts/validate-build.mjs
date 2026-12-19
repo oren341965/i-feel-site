@@ -77,7 +77,10 @@ for (const expected of ['D-CITY', 'קמפוס רכבת קיסריה', 'הדסה 
 }
 const structureSchemas = [...structure.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((match) => JSON.parse(match[1]));
 const faqNode = structureSchemas.flatMap((schema) => schema['@graph'] ?? [schema]).find((node) => node['@type'] === 'FAQPage');
-if (!faqNode || faqNode.mainEntity?.length !== 14) errors.push(`structure-control: expected 14 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
+if (!faqNode || faqNode.mainEntity?.length !== 15) errors.push(`structure-control: expected 15 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
+const bmsIntakeQuestion = 'מי צריך להשתתף בשיחת אפיון ראשונה של מערכת בקרת מבנה?';
+if (!structure.includes(bmsIntakeQuestion)) errors.push('structure-control: BMS intake team question is missing from visible HTML');
+if (!faqNode?.mainEntity?.some((entry) => entry.name === bmsIntakeQuestion)) errors.push('structure-control: BMS intake team question is missing from FAQ schema');
 
 const contractorPage = await readFile(path.join(distRoot, 'contractor-customer-care/index.html'), 'utf8');
 if (!contractorPage.includes('href="/lp/smart-home-developers/"')) {
