@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readBrownMayaEvidence } from './maya-worker-evidence.mjs';
 import { readManagedJournal } from '../../ai-sales-manager/scripts/managed-telemetry.mjs';
 import { WORKER_ROLES } from './worker-roster.mjs';
+import { resolveCodexExecutable } from './codex-executable.mjs';
 import { buildBusinessWorkPlan, assignmentBusinessContract } from './business-work-plan.mjs';
 const selfRoot=fileURLToPath(new URL('.',import.meta.url));
 const sha=x=>createHash('sha256').update(x).digest('hex');
@@ -83,6 +84,7 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
    !['manual_acceptance','existing_morning_runtime'].includes(trigger))throw new Error('BROWN_CYCLE_CONFIG_INVALID');
  const calendar=await calendarChecker({now});
  if(calendar.allowed!==true)return {status:'CALENDAR_HELD',calendar,workerResults:[],externalWrites:0,externalSends:0};
+ const executable=await resolveCodexExecutable(cfg.executable);
  const policy=await readFile(join(selfRoot,'../references/growth-and-sales-leadership.md'),'utf8');
  const sourceRef='Existing Brown route plan 5760457045 and issue 700; internal route review only; no customer reassignment';
  const root=join(config.runtimeRoot,'state','assignment-inputs');await mkdir(root,{recursive:true});
@@ -101,7 +103,7 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
        catch(error){if(error.code!=='EEXIST')throw error;const existing=JSON.parse(await readFile(assignmentPath,'utf8'));if(existing.id!==assignment.id||existing.route!==role.route||existing.executorId!==assignment.executorId)throw new Error('BROWN_ASSIGNMENT_BINDING_MISMATCH');assignment=existing;}
        let existing=false;
        try{await readFile(receiptPath);existing=true;}catch(error){if(error.code!=='ENOENT')throw error;}
-       if(!existing)await workerSpawner({assignmentPath,configPath,executable:cfg.executable,telemetryCommandPath:cfg.telemetryCommandPath,trigger});
+       if(!existing)await workerSpawner({assignmentPath,configPath,executable,telemetryCommandPath:cfg.telemetryCommandPath,trigger});
        workerResults.push(await receiptVerifier({receiptPath,assignment,telemetryCommandPath:cfg.telemetryCommandPath}));
      }catch{workerResults.push({route:role.route,assignmentId:assignment.id,status:'RECONCILIATION_REQUIRED'});}
    }
