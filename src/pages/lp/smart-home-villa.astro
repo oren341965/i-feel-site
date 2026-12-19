@@ -3,6 +3,22 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import LeadForm from '../../components/LeadForm.astro';
 
 const page = '/lp/smart-home-villa/';
+const villaCostVideoSchema = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "@id": "https://i-feel.co.il/video/#villa-smart-home-cost-video",
+  "name": "מה קובע את מחיר הבית החכם שלכם? | I FEEL",
+  "description": "כמות מעגלי התאורה, התריסים, המיזוג וסוג המערכת משפיעים על עלות בית חכם. בונים או משפצים וילה? שלחו את תוכנית הבית לתכנון מותאם.",
+  "uploadDate": "2026-12-19",
+  "duration": "PT18S",
+  "thumbnailUrl": "https://i.ytimg.com/vi/370oAff6Ngs/hqdefault.jpg",
+  "contentUrl": "https://www.youtube.com/watch?v=370oAff6Ngs",
+  "embedUrl": "https://www.youtube-nocookie.com/embed/370oAff6Ngs",
+  "inLanguage": "he-IL",
+  "publisher": {
+    "@id": "https://i-feel.co.il/#business"
+  }
+};
 ---
 <LandingLayout
   title="בית חכם לווילה | תכנון ואומדן לפי הפרויקט | i-feel"
@@ -43,6 +59,14 @@ const page = '/lp/smart-home-villa/';
       />
     </div>
   </section>
+
+  <section id="villa-smart-home-cost-video" class="py-10 bg-brand-50 border-y border-brand-100 scroll-mt-32">
+    <div class="max-w-5xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">
+      <div><h2 class="text-2xl md:text-3xl font-extrabold text-brand-900 mb-4">מה קובע את מחיר הבית החכם שלכם?</h2><p class="text-brand-700 leading-relaxed mb-5">כמות מעגלי התאורה, התריסים, המיזוג וסוג המערכת משפיעים על עלות בית חכם. בונים או משפצים וילה? שלחו את תוכנית הבית לתכנון מותאם.</p><a href="#lead-form" class="inline-flex min-h-12 items-center rounded-lg bg-accent-600 px-5 py-3 font-extrabold text-white hover:bg-accent-700">לתיאום שיחת תכנון</a></div>
+      <div class="w-full max-w-[300px] mx-auto bg-brand-900 rounded-xl overflow-hidden shadow-lg" style="aspect-ratio:9/16;"><iframe loading="lazy" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/370oAff6Ngs" title="מה קובע את מחיר הבית החכם שלכם? | I FEEL" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    </div>
+  </section>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(villaCostVideoSchema)}></script>
 
   <!-- PROOF STRIP -->
   <section class="py-10 bg-white">
