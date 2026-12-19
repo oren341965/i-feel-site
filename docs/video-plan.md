@@ -74,6 +74,8 @@
 
 ## הוכן לפרסום — ממתין למיזוג
 
+- 2026-12-19: מה קובע את מחיר הבית החכם שלכם? | I FEEL; YouTube ID `370oAff6Ngs`; גרסה 2. הטמעות: /video/#villa-smart-home-cost-video ו-/lp/smart-home-villa/#villa-smart-home-cost-video; ממתין לפריסה ואימות חי.
+
 | נושא | קטגוריה | YouTube ID | עמודים מקושרים |
 |---|---|---|---|
 | משרד עורכי דין חכם בתל אביב | סרטוני שיווק למשרדים | `Nv1y7cjCAr8` | /smart-office/, /bms-offices/, /smart-solutions-business/, /communication-networks/, /control4-meeting-rooms/ |
