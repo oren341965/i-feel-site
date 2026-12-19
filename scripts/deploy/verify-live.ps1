@@ -41,9 +41,9 @@ function Invoke-LiveRequest {
     for ($attempt = 1; $attempt -le [Math]::Max(1, $RetryCount); $attempt++) {
         Write-Host "CHECK attempt=$attempt url=$Url"
         $arguments = @(
+            '--disable',
             '--silent',
             '--show-error',
-            '--location',
             '--compressed',
             '--ssl-revoke-best-effort',
             '--header', 'Cache-Control: no-cache',
@@ -62,7 +62,7 @@ function Invoke-LiveRequest {
         $lastExitCode = $LASTEXITCODE
         $lastStatus = [string]$status
 
-        if ($lastExitCode -eq 0 -and [int]$lastStatus -ge 200 -and [int]$lastStatus -lt 400) {
+        if ($lastExitCode -eq 0 -and [int]$lastStatus -ge 200 -and [int]$lastStatus -lt 300) {
             Write-Host "OK $lastStatus $Url"
             return [int]$lastStatus
         }
@@ -107,6 +107,7 @@ function Invoke-MtLawPostRouteCheck {
 
     Write-Host "CHECK method=POST url=$base/mt-law/gate.php"
     $status = & $curl.Source `
+        --disable `
         --silent `
         --show-error `
         --compressed `
@@ -128,7 +129,7 @@ function Invoke-MtLawPostRouteCheck {
     if ($LASTEXITCODE -ne 0) {
         throw "mt-law-post-request-failed exit=$LASTEXITCODE http=$status url=$base/mt-law/gate.php"
     }
-    if ([int]$status -lt 200 -or [int]$status -ge 400) {
+    if ([int]$status -lt 200 -or [int]$status -ge 300) {
         throw "mt-law-post-unexpected-http=$status url=$base/mt-law/gate.php"
     }
 
@@ -204,5 +205,7 @@ finally {
     Remove-Item -LiteralPath $postBodyPath -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $cookiePath -Force -ErrorAction SilentlyContinue
 }
+
+node scripts/deploy/verify-sitemap.mjs --base-url $base
 
 Write-Host "Live smoke test completed successfully."
