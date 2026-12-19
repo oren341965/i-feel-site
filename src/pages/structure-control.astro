@@ -109,7 +109,7 @@ const jsonLd = {
       description:
         'עמוד שירות ומדריך לבחירת חברת BMS בישראל, כולל תכנון DDC, אינטגרציית Siemens Desigo, BACnet, Modbus, KNX, DALI, commissioning ושירות.',
       inLanguage: 'he-IL',
-      dateModified: '2026-12-17',
+      dateModified: '2026-12-19',
       isPartOf: { '@id': 'https://i-feel.co.il/#website' },
       about: { '@id': `${pageUrl}#service` },
       mainEntity: { '@id': `${pageUrl}#service` },
@@ -118,6 +118,14 @@ const jsonLd = {
       '@type': 'FAQPage',
       '@id': `${pageUrl}#faq`,
       mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'מי צריך להשתתף בשיחת אפיון ראשונה של מערכת בקרת מבנה?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'מומלץ לצרף נציג בעלים או יזם, מנהל אחזקה או תפעול, יועץ מיזוג או חשמל לפי המערכות, ואינטגרטור BMS. אפשר להתחיל בהרכב מצומצם עם מי שמכיר את יעדי התפעול, התקלות והציוד הקיים, בלי להמתין שכל התוכניות יהיו סופיות. בהמשך מצרפים את המתכננים והקבלנים הרלוונטיים כדי לאשר רשימת נקודות, ממשקי תקשורת, רצפי פעולה ובדיקות מסירה.',
+          },
+        },
         {
           '@type': 'Question',
           name: 'איך בודקים במסירת מערכת בקרת מבנה מאיזה בניין הגיעה התראה?',
