@@ -146,7 +146,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -164,7 +164,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/smart-home/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -263,7 +263,7 @@
   <url><loc>https://i-feel.co.il/answers/what-is-bacnet/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://i-feel.co.il/answers/bms-for-hotels/</loc><lastmod>2026-10-07</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://i-feel.co.il/answers/developer-smart-home/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://i-feel.co.il/answers/knx-for-contractor-apartments/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://i-feel.co.il/answers/knx-for-contractor-apartments/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://i-feel.co.il/answers/bms-vrf-integration/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url>
     <loc>https://i-feel.co.il/answers/bms-building-cost/</loc>
@@ -297,13 +297,13 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/knx-smart-home/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://i-feel.co.il/knx-presence-motion-detectors/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -337,13 +337,13 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/wireless-smart-home-existing-apartment/</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://i-feel.co.il/siemens-desigo-bms/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -373,7 +373,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/structure-control/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -433,7 +433,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/license/</loc>
-    <lastmod>2026-05-23</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -481,13 +481,13 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/communication-networks/</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://i-feel.co.il/architects-smart-home-planning/</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -517,7 +517,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/gallery/home-cinema-room/</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -680,7 +680,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/bms-hotels/</loc>
-    <lastmod>2026-06-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -716,7 +716,7 @@
   </url>
   <url>
     <loc>https://i-feel.co.il/bms-industry/</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -753,6 +753,12 @@
   <url>
     <loc>https://i-feel.co.il/projects/smart-villa-caesarea/</loc>
     <lastmod>2026-06-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://i-feel.co.il/projects/smart-home-petah-tikva/</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1075,14 +1081,14 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url><loc>https://i-feel.co.il/siemens-knx-products/</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://i-feel.co.il/siemens-knx-products/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url>
     <loc>https://i-feel.co.il/dmx-home-lighting/</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url><loc>https://i-feel.co.il/lp/smart-home-developers/</loc></url>
+  <url><loc>https://i-feel.co.il/lp/smart-home-developers/</loc><lastmod>2026-12-18</lastmod></url>
 <url><loc>https://i-feel.co.il/equipment/hikvision-ds-2cd1347g2-luf/</loc><lastmod>2026-10-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://i-feel.co.il/equipment/hikvision-ds-2cd2347g2h-lisu-sl/</loc><lastmod>2026-10-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://i-feel.co.il/equipment/hikvision-ds-2cd2047g2h-liu/</loc><lastmod>2026-10-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -1092,7 +1098,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-<url><loc>https://i-feel.co.il/articles/matrix-headquarters-knx-building-control/</loc><lastmod>2026-10-12</lastmod></url>
+<url><loc>https://i-feel.co.il/articles/matrix-headquarters-knx-building-control/</loc><lastmod>2026-12-18</lastmod></url>
 <url><loc>https://i-feel.co.il/structure-control/beit-halochem-ashdod/</loc><lastmod>2026-10-12</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://i-feel.co.il/articles/knx-indoor-air-quality-co2-bms/</loc><lastmod>2026-10-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url>
@@ -1134,16 +1140,16 @@
   <url><loc>https://i-feel.co.il/av/gallo-acoustics/</loc><lastmod>2026-10-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url>
     <loc>https://i-feel.co.il/gp9/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url><loc>https://i-feel.co.il/en/beam-detector-knx-integration/</loc><lastmod>2026-11-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://i-feel.co.il/lp/office-bms/</loc></url>
-  <url><loc>https://i-feel.co.il/lp/smart-home-provider-switch/</loc></url>
-  <url><loc>https://i-feel.co.il/lp/ddc-consultant-support/</loc></url>
-  <url><loc>https://i-feel.co.il/lp/knx-consultant-support/</loc></url>
-  <url><loc>https://i-feel.co.il/lp/knx-electrical-contractors/</loc></url>
+  <url><loc>https://i-feel.co.il/lp/office-bms/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://i-feel.co.il/lp/smart-home-provider-switch/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://i-feel.co.il/lp/ddc-consultant-support/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://i-feel.co.il/lp/knx-consultant-support/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://i-feel.co.il/lp/knx-electrical-contractors/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://i-feel.co.il/general-terms/</loc></url>
   <url><loc>https://i-feel.co.il/general-terms-docs/knx/</loc></url>
   <url><loc>https://i-feel.co.il/general-terms-docs/low-voltage/</loc></url>
@@ -1163,5 +1169,8 @@
   </url>
   <url><loc>https://i-feel.co.il/articles/touchwand-inwand-zwave-switch-module/</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://i-feel.co.il/abb-hf-knx-presence-detector/</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://i-feel.co.il/siemens-tc5/</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://i-feel.co.il/siemens-tc5/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://i-feel.co.il/zooz-zen53/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://i-feel.co.il/en/zooz-zen53/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://i-feel.co.il/ar/zooz-zen53/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

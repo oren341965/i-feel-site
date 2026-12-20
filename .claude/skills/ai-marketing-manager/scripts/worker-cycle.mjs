@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir,readFile,writeFile,readdir } from 'node:fs/promises';
+import { mkdir,readFile,writeFile,readdir,stat } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { join,isAbsolute,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readBrownMayaEvidence } from './maya-worker-evidence.mjs';
 import { readManagedJournal } from '../../ai-sales-manager/scripts/managed-telemetry.mjs';
 import { WORKER_ROLES } from './worker-roster.mjs';
+import { resolveCodexExecutable } from './codex-executable.mjs';
 import { buildBusinessWorkPlan, assignmentBusinessContract } from './business-work-plan.mjs';
 const selfRoot=fileURLToPath(new URL('.',import.meta.url));
 const sha=x=>createHash('sha256').update(x).digest('hex');
@@ -74,6 +75,29 @@ export function spawnOfficeWorker({assignmentPath,configPath,executable,telemetr
    child.once('close',code=>done(code===0?null:new Error('BROWN_CHILD_FAILED')));
  });
 }
+/** Previous-cycle results affect ordering only, never authorization or proof.
+ * A malformed/missing log preserves the canonical roster. Only the native
+ * existing morning cycle participates; manual acceptance keeps roster order.
+ */
+export async function prioritizeDeferredRoles({runtimeRoot,now,trigger,roles=WORKER_ROLES}) {
+ if(trigger!=='existing_morning_runtime')return [...roles];
+ const date=israelClock(now).date;const directory=join(runtimeRoot,'logs','brown-workers');
+ try{
+   const files=(await readdir(directory)).filter(f=>/^cycle-\d{4}-\d{2}-\d{2}-existing_morning_runtime\.json$/u.test(f)&&f.slice(6,16)<date).sort();
+   if(!files.length)return [...roles];
+   const file=files.at(-1);const path=join(directory,file);
+   if((await stat(path)).size>256*1024)return [...roles];
+   const last=JSON.parse(await readFile(path,'utf8'));
+   if(last.status!=='CYCLE_RECONCILED'||last.trigger!==trigger||last.calendar?.localDate!==file.slice(6,16)||!Array.isArray(last.workerResults)||last.workerResults.length!==roles.length+1)return [...roles];
+   const routeSet=new Set([...roles.map(r=>r.route),'H03']);
+   const rows=new Map(last.workerResults.map(r=>[r?.route,r?.status]));
+   if(rows.size!==routeSet.size||[...routeSet].some(r=>typeof rows.get(r)!=='string'))return [...roles];
+   // Previously unstarted routes come first, then previously blocked routes;
+   // other roles keep stable canonical order. Prior claim checks still apply.
+   const priority=r=>rows.get(r.route)==='DEFERRED_CYCLE_BUDGET'?0:['RECONCILIATION_REQUIRED','RECONCILE_PRIOR_ATTEMPT','failed'].includes(rows.get(r.route))?1:2;
+   return [...roles].sort((a,b)=>priority(a)-priority(b));
+ }catch{return [...roles];}
+}
 export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='manual_acceptance',calendarChecker=checkBrownCalendar,workerSpawner=spawnOfficeWorker,receiptVerifier=verifyLocalWorkerReceipt,mayaReader=readBrownMayaEvidence,host=hostname().toLowerCase(),clock=Date.now}={}) {
  const cycleStarted=clock();
  const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/u,''));const cfg=config.brownWorkers;
@@ -83,13 +107,14 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
    !['manual_acceptance','existing_morning_runtime'].includes(trigger))throw new Error('BROWN_CYCLE_CONFIG_INVALID');
  const calendar=await calendarChecker({now});
  if(calendar.allowed!==true)return {status:'CALENDAR_HELD',calendar,workerResults:[],externalWrites:0,externalSends:0};
+ const executable=await resolveCodexExecutable(cfg.executable);
  const policy=await readFile(join(selfRoot,'../references/growth-and-sales-leadership.md'),'utf8');
  const sourceRef='Existing Brown route plan 5760457045 and issue 700; internal route review only; no customer reassignment';
  const root=join(config.runtimeRoot,'state','assignment-inputs');await mkdir(root,{recursive:true});
- const workerResults=[];let next=0;
+ const workerResults=[];let next=0;const orderedRoles=await prioritizeDeferredRoles({runtimeRoot:config.runtimeRoot,now,trigger});
  const pump=async()=>{
-   while(next<WORKER_ROLES.length){
-     const role=WORKER_ROLES[next++];
+   while(next<orderedRoles.length){
+     const role=orderedRoles[next++];
      if(clock()-cycleStarted>=15*60000){workerResults.push({route:role.route,status:'DEFERRED_CYCLE_BUDGET'});continue;}
      let assignment=makeInternalAssignment({role,now,policy,sourceRef,cycle:trigger==='manual_acceptance'?'worker-acceptance':'daily'});
      const assignmentPath=join(root,assignment.id+'.json');
@@ -101,7 +126,7 @@ export async function runBrownWorkerCycle({configPath,now=new Date(),trigger='ma
        catch(error){if(error.code!=='EEXIST')throw error;const existing=JSON.parse(await readFile(assignmentPath,'utf8'));if(existing.id!==assignment.id||existing.route!==role.route||existing.executorId!==assignment.executorId)throw new Error('BROWN_ASSIGNMENT_BINDING_MISMATCH');assignment=existing;}
        let existing=false;
        try{await readFile(receiptPath);existing=true;}catch(error){if(error.code!=='ENOENT')throw error;}
-       if(!existing)await workerSpawner({assignmentPath,configPath,executable:cfg.executable,telemetryCommandPath:cfg.telemetryCommandPath,trigger});
+       if(!existing)await workerSpawner({assignmentPath,configPath,executable,telemetryCommandPath:cfg.telemetryCommandPath,trigger});
        workerResults.push(await receiptVerifier({receiptPath,assignment,telemetryCommandPath:cfg.telemetryCommandPath}));
      }catch{workerResults.push({route:role.route,assignmentId:assignment.id,status:'RECONCILIATION_REQUIRED'});}
    }

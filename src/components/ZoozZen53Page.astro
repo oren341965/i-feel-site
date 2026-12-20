@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+type Lang = 'he' | 'en' | 'ar';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const urls = {
+  he: '/zooz-zen53/',
+  en: '/en/zooz-zen53/',
+  ar: '/ar/zooz-zen53/',
+};
+const photo = '/assets/zooz/zen53-product.png';
+const diagram = '/assets/zooz/zen53-wiring.png';
+const manual = 'https://www.support.getzooz.com/kb/article/2388-zen53-dc-motor-controller-product-manual/';
+const faq = 'https://www.support.getzooz.com/kb/article/1316-zen53-dc-motor-controller-faqs/';
+const specs = 'https://www.support.getzooz.com/kb/article/1293-zen53-dc-motor-controller-specs/';
+const copy = {
+  he: {
+    title: 'Zooz ZEN53 LR | בקר Z-Wave לצלון 24V DC',
+    description: 'בקר Zooz ZEN53 LR לצלונים ותריסים עם מנוע 24V DC בהיפוך קוטביות. תמונת המוצר, תרשים חיבורים מקורי, צבעי המוליכים והנחיות התאמה.',
+    intro: 'משדרגים צלון ממונע קיים לשליטה חכמה, בלי לוותר על הלחצנים בקיר. הבקר הקומפקטי Zooz ZEN53 LR שולט במנוע DC דו-כיווני תואם ומתחבר לרכזת Z-Wave תואמת.',
+    benefits: 'שליטה נוחה בהצללה', items: ['שליטה מקומית באמצעות לחצני עלייה וירידה קפיציים.', 'פתיחה, סגירה ועצירה דרך רכזת Z-Wave תואמת.', 'מצב תריס ומצב צלון ונציאני, עם כיול מהלך בהתאם למנוע.'],
+    applications: 'תכנון והתקנה', application: 'מתאים לצלונים, וילונות גלילה ומסכי הצללה עם מנוע DC בהיפוך קוטביות. צוות I FEEL בודק את סוג המנוע, ספק הכוח, הלחצנים והתאמת הרכזת לפני בחירת הבקר.',
+    contact: 'ייעוץ והתאמה לפרויקט', technical: 'מפרט טכני ותרשים חיבורים', power: 'מתח הזנה', load: 'זרם מנוע מרבי', device: 'סוג מנוע', motor: 'DC דו-גידי בהיפוך קוטביות', switch: 'מפסק קיר', switchType: 'לחצנים קפיציים בלבד', environment: 'סביבת התקנה', indoor: 'פנים המבנה בלבד',
+    safety: 'יש לנתק את כל מקורות המתח לפני העבודה. אין לחבר מתח רשת או מנוע AC לבקר. חשמלאי מוסמך יבדוק את זרם העבודה וההתנעה, את מגבלות המנוע ואת התאמת ספק הכוח. יש לוודא גרסת תדר Z-Wave המתאימה לרכזת ולדרישות בישראל.',
+    diagramCaption: 'תרשים החיבורים המקורי של Zooz למנוע DC ולמפסק קפיצי אופציונלי. לחצו להגדלה.',
+    columns: ['צבע חוט', 'סימון', 'חיבור'], colors: ['אדום','שחור','לבן','כחול','צהוב','חום'],
+    connections: ['פלוס ספק 24V DC','מינוס ספק 24V DC','מוליך מנוע ראשון','מוליך מנוע שני','לחצן כיוון ראשון','לחצן כיוון שני'],
+    note: 'למפסק קפיצי תואם: המגע המשותף מחובר לפלוס ספק ה-DC, והיציאות ל-S1 ול-S2, לפי תרשים היצרן. כיוון הפעולה נקבע לפי חיבור המנוע. לאחר ההתקנה יש לבצע כיול לפי המדריך ולוודא את גבולות התנועה.',
+    docs: 'מסמכי יצרן', manualLabel: 'מדריך התקנה וכיול', faqLabel: 'תפקידי המוליכים ושאלות נפוצות', specsLabel: 'מפרט חשמלי', photoCaption: 'תמונת Zooz ZEN53 מתוך שילוב Zooz ב-Homey.', home: 'בית חכם אלחוטי',
+  },
+  en: {
+    title: 'Zooz ZEN53 LR | 24V DC blind motor controller',
+    description: 'Zooz ZEN53 LR Z-Wave controller for reverse-polarity 24V DC blinds and shades. Product photo, original wiring diagram, wire colors and installation requirements.',
+    intro: 'Bring smart control to an existing motorized blind while retaining local wall-button operation. The compact Zooz ZEN53 LR controls a compatible bidirectional DC motor and integrates with a compatible Z-Wave hub.',
+    benefits: 'Convenient shading control', items: ['Local operation using momentary up and down buttons.', 'Open, close and stop through a compatible Z-Wave hub.', 'Shutter and Venetian blind modes, with travel calibration to suit the motor.'],
+    applications: 'Planning and installation', application: 'Suitable for shades, roller blinds and motorized screens with reverse-polarity DC motors. I FEEL checks the motor, power supply, wall buttons and hub compatibility before selecting the controller.',
+    contact: 'Request project advice', technical: 'Technical specifications and wiring diagram', power: 'Supply voltage', load: 'Maximum motor load', device: 'Motor type', motor: 'Two-wire reverse-polarity DC', switch: 'Wall switch', switchType: 'Momentary buttons only', environment: 'Installation', indoor: 'Indoor use only',
+    safety: 'Disconnect all power sources before working. Never connect mains voltage or an AC motor to the controller. A qualified electrician must check operating and startup current, motor travel limits and the power supply. Verify the Z-Wave frequency version against the hub and Israeli requirements.',
+    diagramCaption: 'Original Zooz wiring diagram for a DC motor and optional momentary wall switch. Select to enlarge.',
+    columns: ['Wire color', 'Label', 'Connection'], colors: ['Red','Black','White','Blue','Yellow','Brown'],
+    connections: ['24V DC supply positive','24V DC supply negative','First motor lead','Second motor lead','First direction button','Second direction button'],
+    note: 'For a compatible momentary wall switch, connect the common terminal to the positive DC supply and the switched terminals to S1 and S2 as shown in the manufacturer’s diagram. Motor lead orientation determines travel direction. Calibrate after installation and verify the travel limits.',
+    docs: 'Manufacturer documentation', manualLabel: 'Installation and calibration manual', faqLabel: 'Wire functions and FAQs', specsLabel: 'Electrical specifications', photoCaption: 'Zooz ZEN53 product image from the Zooz integration in Homey.', home: 'Wireless smart home',
+  },
+  ar: {
+    title: 'Zooz ZEN53 LR | وحدة تحكم Z-Wave للستائر بمحرك 24V DC',
+    description: 'وحدة Zooz ZEN53 LR للتحكم بالستائر ذات محركات 24 فولت تيار مستمر بعكس القطبية. صورة المنتج ومخطط التوصيل الأصلي وألوان الأسلاك ومتطلبات التركيب.',
+    intro: 'أضف التحكم الذكي إلى الستائر الكهربائية الموجودة مع الحفاظ على إمكانية التحكم من أزرار الحائط. تتحكم وحدة Zooz ZEN53 LR المدمجة بمحرك تيار مستمر متوافق ثنائي الاتجاه، وتتكامل مع وحدة تحكم مركزية متوافقة مع Z-Wave.',
+    benefits: 'تحكم مريح بالتظليل', items: ['تحكم محلي بأزرار ضغط لحظية للصعود والنزول.', 'فتح وإغلاق وإيقاف عبر وحدة تحكم مركزية متوافقة مع Z-Wave.', 'وضع الستائر ووضع الستائر ذات الشرائح، مع معايرة مسافة الحركة بما يناسب المحرك.'],
+    applications: 'التخطيط والتركيب', application: 'تصلح للستائر الدوارة وستائر الشرائح وشاشات التظليل التي تعمل بمحركات تيار مستمر بعكس القطبية. يتحقق فريق I FEEL من المحرك ومزود الطاقة وأزرار الحائط وتوافق وحدة التحكم قبل اختيار المنتج.',
+    contact: 'اطلب استشارة لمشروعك', technical: 'المواصفات الفنية ومخطط التوصيل', power: 'جهد التغذية', load: 'أقصى تيار للمحرك', device: 'نوع المحرك', motor: 'تيار مستمر بسلكين وعكس القطبية', switch: 'مفتاح الحائط', switchType: 'أزرار ضغط لحظية فقط', environment: 'مكان التركيب', indoor: 'للاستخدام الداخلي فقط',
+    safety: 'افصل جميع مصادر التغذية قبل العمل. يُمنع توصيل جهد الشبكة الكهربائية أو محرك تيار متردد بهذه الوحدة. يجب على كهربائي مؤهل التحقق من تيار التشغيل والإقلاع وحدود حركة المحرك ومزود الطاقة. تحقق من إصدار تردد Z-Wave وتوافقه مع وحدة التحكم والمتطلبات المعمول بها في إسرائيل.',
+    diagramCaption: 'مخطط التوصيل الأصلي من Zooz لمحرك تيار مستمر وزر حائط لحظي اختياري. اضغط على الصورة لتكبيرها.',
+    columns: ['لون السلك', 'الرمز', 'التوصيل'], colors: ['أحمر','أسود','أبيض','أزرق','أصفر','بني'],
+    connections: ['القطب الموجب لمزود 24V DC','القطب السالب لمزود 24V DC','السلك الأول للمحرك','السلك الثاني للمحرك','زر الاتجاه الأول','زر الاتجاه الثاني'],
+    note: 'عند استخدام مفتاح لحظي متوافق، صِل طرفه المشترك بالقطب الموجب لمزود التيار المستمر، وطرفي التحكم بـ S1 وS2 وفق مخطط الشركة المصنّعة. يحدد ترتيب سلكي المحرك اتجاه الحركة. بعد التركيب، قم بالمعايرة وفق الدليل وتحقق من حدود الحركة.',
+    docs: 'مستندات الشركة المصنّعة', manualLabel: 'دليل التركيب والمعايرة', faqLabel: 'وظائف الأسلاك والأسئلة الشائعة', specsLabel: 'المواصفات الكهربائية', photoCaption: 'صورة منتج Zooz ZEN53 من تكامل Zooz في Homey.', home: 'المنزل الذكي اللاسلكي',
+  }
+};
+const c = copy[lang];
+const dir = lang === 'en' ? 'ltr' : 'rtl';
+const canonical = new URL(urls[lang], 'https://i-feel.co.il').href;
+const imageUrl = new URL(photo, canonical).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'WebPage',
+  name: c.title, description: c.description, url: canonical, inLanguage: lang,
+  dateModified: '2026-12-17', primaryImageOfPage: imageUrl,
+  mainEntity: { '@type': 'Product', name: 'Zooz ZEN53 LR', model: 'ZEN53 LR', brand: {'@type':'Brand', name:'Zooz'}, image: imageUrl, description: c.description },
+});
+const labels = ['VDC+', 'GND-', 'OUT+', 'OUT-', 'S1', 'S2'];
+const swatches = ['#dc2626','#1f2937','#ffffff','#2563eb','#eab308','#795548'];
+---
+<BaseLayout title={c.title + ' | I FEEL'} description={c.description} {canonical} {jsonLd} {lang} {dir}>
+  <Fragment slot="head">
+    {Object.entries(urls).map(([code, url]) => <link rel="alternate" hreflang={code} href={new URL(url, canonical).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(urls.he, canonical).href} />
+  </Fragment>
+  <article class="zen53-page" dir={dir}>
+    <nav class="language-nav" aria-label="Languages">
+      <a href="/wireless-smart-home-existing-apartment/">{c.home}</a>
+      <div><a lang="he" href={urls.he} aria-current={lang === 'he' ? 'page' : undefined}>עברית</a><a lang="en" href={urls.en} aria-current={lang === 'en' ? 'page' : undefined}>English</a><a lang="ar" href={urls.ar} aria-current={lang === 'ar' ? 'page' : undefined}>العربية</a></div>
+    </nav>
+    <header class="product-hero">
+      <div><h1>{c.title}</h1><p class="intro">{c.intro}</p><a class="jump" href="#wiring">{c.technical}</a></div>
+      <figure><a href={photo}><img src={photo} width="500" height="500" alt={c.photoCaption} /></a><figcaption>{c.photoCaption}</figcaption></figure>
+    </header>
+    <section><h2>{c.benefits}</h2><ul>{c.items.map(item => <li>{item}</li>)}</ul></section>
+    <section><h2>{c.applications}</h2><p>{c.application}</p><a class="cta" href="/contactus/?intent=quote#contact-form-wrapper">{c.contact}</a></section>
+    <section id="wiring">
+      <h2>{c.technical}</h2>
+      <dl class="specs">
+        {[[c.power, '6–32 V DC'], [c.load, '1.5 A'], [c.device, c.motor], [c.switch, c.switchType], [c.environment, c.indoor]].map(([key,value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <p class="safety">{c.safety}</p>
+      <figure class="diagram"><a href={diagram}><img src={diagram} width="367" height="352" alt={c.diagramCaption} loading="lazy" /></a><figcaption>{c.diagramCaption}</figcaption></figure>
+      <div class="table-wrap"><table><thead><tr>{c.columns.map(col => <th scope="col">{col}</th>)}</tr></thead><tbody>{labels.map((label,i) => <tr><td><span class="swatch" style={'background:'+swatches[i]} aria-hidden="true"></span>{c.colors[i]}</td><td dir="ltr">{label}</td><td>{c.connections[i]}</td></tr>)}</tbody></table></div>
+      <p>{c.note}</p>
+      <h3>{c.docs}</h3>
+      <ul><li><a href={manual}>{c.manualLabel}</a></li><li><a href={faq}>{c.faqLabel}</a></li><li><a href={specs}>{c.specsLabel}</a></li></ul>
+    </section>
+  </article>
+</BaseLayout>
+<style>
+  .zen53-page { max-width: 70rem; margin: auto; padding: 1.5rem 1.25rem 4rem; line-height: 1.8; color: #17395b; }
+  .language-nav, .language-nav div { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; }
+  .language-nav { padding: .5rem 0 1.5rem; border-bottom: 1px solid #dce7ef; } .language-nav a[aria-current] { font-weight: 800; }
+  .product-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 2.5rem 0; }
+  h1 { font-size: clamp(2rem, 4vw, 3.3rem); font-weight: 800; line-height: 1.25; margin-bottom: 1rem; } .intro { font-size: 1.2rem; }
+  h2 { font-size: 1.65rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.4; } h3 { font-size: 1.2rem; font-weight: 800; margin: 1.25rem 0 .5rem; }
+  section { border-top: 1px solid #dce7ef; padding: 1.75rem 0; scroll-margin-top: 7rem; }
+  a { color: #075b8f; text-decoration: underline; text-underline-offset: .2rem; } .jump { display: inline-block; margin-top: 1rem; }
+  figure { padding: 1rem; border: 1px solid #dce7ef; border-radius: .8rem; background: white; margin: 0; } img { width: 100%; height: auto; object-fit: contain; }
+  .product-hero img { max-width: 350px; margin: auto; } figcaption { font-size: .9rem; margin-top: .75rem; }
+  .diagram { max-width: 34rem; margin: 1.25rem auto; } .diagram img { max-width: 100%; }
+  ul { list-style: disc; padding-inline-start: 1.5rem; margin: .75rem 0; } li { margin-bottom: .4rem; }
+  .cta { display: inline-block; background: #075b8f; color: white; border-radius: .5rem; padding: .65rem 1.2rem; font-weight: 700; margin-top: 1rem; text-decoration: none; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: .75rem; } .specs div { background: #f2f7fa; padding: .85rem; border-radius: .5rem; } dt { font-size: .9rem; } dd { font-weight: 800; }
+  .safety { background: #fff7e6; border-inline-start: 4px solid #ba7212; padding: 1rem; margin-top: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #dce7ef; padding: .65rem .85rem; text-align: start; } th { background: #f2f7fa; } .swatch { display: inline-block; height: .9rem; width: .9rem; border: 1px solid #7b8b9c; border-radius: 50%; margin-inline-end: .5rem; vertical-align: middle; }
+  @media(max-width: 640px) { .product-hero { grid-template-columns: 1fr; gap: 1rem; } }
+</style>

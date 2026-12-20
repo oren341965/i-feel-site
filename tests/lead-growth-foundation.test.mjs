@@ -95,3 +95,47 @@ test('sales manager reports AI discovery and newsletter growth but cannot send o
   assert.equal(result.newsletterGrowth.sendAllowed, false);
   assert.equal(result.newsletterGrowth.automaticCampaignAllowed, false);
 });
+
+test('Desigo project CTA opens the existing BMS enquiry form without submitting', async () => {
+  const [desigo, contact, enquiry] = await Promise.all([
+    read('src/page-html/siemens-desigo-bms.html'),
+    read('src/page-html/page-07.html'),
+    read('src/components/ProjectEnquiry.astro'),
+  ]);
+
+  const section = desigo.slice(desigo.indexOf('<section id="contact"'));
+  assert.match(section, /href="\/contactus\/\?intent=bms#contact-form-wrapper"/);
+  assert.match(section, /href="tel:\+972-3-508-9553"/);
+  assert.match(section, /href="https:\/\/wa\.me\//);
+  assert.match(contact, /id="contact-form-wrapper"/);
+  assert.match(enquiry, /bms:\s*\{\s*type:\s*'BMS \/ בקרת מבנה'/);
+  assert.match(enquiry, /#contact-form-wrapper form/);
+  assert.doesNotMatch(enquiry, /\.submit\s*\(/);
+});
+
+test('Smart home price CTA opens the existing quote enquiry form', async () => {
+  const [price, contact, enquiry] = await Promise.all([
+    read('src/page-html/smart-home-price.html'),
+    read('src/page-html/page-07.html'),
+    read('src/components/ProjectEnquiry.astro'),
+  ]);
+  const quoteStart = price.indexOf('<section id="quote"');
+  assert.ok(quoteStart >= 0);
+  const quote = price.slice(quoteStart, price.indexOf('</section>', quoteStart));
+  const section = price.slice(price.indexOf('<section id="contact"'));
+  assert.match(quote, /href="\/contactus\/\?intent=quote#contact-form-wrapper"/);
+  assert.match(section, /href="\/contactus\/\?intent=quote#contact-form-wrapper"/);
+  assert.match(section, /href="tel:\+972-3-508-9553"/);
+  assert.match(section, /href="https:\/\/wa\.me\//);
+  assert.match(contact, /id="contact-form-wrapper"/);
+  assert.match(enquiry, /quote:\s*\{\s*type:\s*'לקוח פרטי',\s*subject:\s*'בקשת הצעה לבית חכם'/);
+});
+
+test('Direct enquiry anchor clears the sticky site header', async () => {
+  const contact = await read('src/page-html/page-07.html');
+  const section = contact.match(/<section id="contact-form-wrapper" class="([^"]+)">/);
+  assert.ok(section, 'The existing form anchor must remain present');
+  assert.ok(section[1].split(/\s+/).includes('scroll-mt-28'),
+    'Use the same anchor offset as the project enquiry section');
+  assert.match(contact, /<form action="\/api\/lead\.php" method="post"/);
+});

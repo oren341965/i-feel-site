@@ -70,3 +70,6 @@ Before invoking a command, read [deterministic entrypoints](references/determini
 Missing evidence or authority is a blocker, not permission to simulate success.
 
 Under I Feel control, use `management-system-telemetry`, capability `ai-sales-manager`. Telemetry is evidence, never expanded authority.
+
+## Approved implementation phase 1 | 2026-12-11
+All new or revised residential/AV/security proposals use [the canonical proposal skill](../ifeel-smart-home-proposals/SKILL.md) and its 7 December standard, preserving customer-specific approved prices and requiring the exact release approval. BMS tender audit remains a separate specialist control and does not override the proposal presentation or release standard. Return verified campaign-qualified leads, proposals and orders to [Smoove Campaign Manager](../smoove-campaign-manager/SKILL.md). The existing authorized cloud CRM route may execute the narrowly approved follow-up/ownership repairs, with current evidence and read-back; the local maturity-0 runtime and uncommissioned writer remain read-only. No status/price changes, deletion, duplicate sends or blanket permission from this section.

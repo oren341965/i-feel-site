@@ -1,0 +1,20 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  caption: string;
+  href?: string;
+  width?: number;
+  height?: number;
+  contain?: boolean;
+}
+const { src, alt, caption, href, width, height, contain = false } = Astro.props;
+---
+<figure class="mb-6 overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-md">
+  <div class:list={["aspect-video w-full overflow-hidden", contain ? "bg-white" : "bg-brand-800"]}>
+    <img src={src} alt={alt} width={width} height={height} class:list={["h-full w-full", contain ? "object-contain p-3" : "object-cover"]} loading="eager" decoding="async" fetchpriority="high" />
+  </div>
+  <figcaption class="px-4 py-3 text-sm leading-relaxed text-brand-100">
+    {href ? <a href={href} class="font-semibold underline hover:text-white">{caption}</a> : caption}
+  </figcaption>
+</figure>
