@@ -109,7 +109,7 @@ const jsonLd = {
       description:
         'עמוד שירות ומדריך לבחירת חברת BMS בישראל, כולל תכנון DDC, אינטגרציית Siemens Desigo, BACnet, Modbus, KNX, DALI, commissioning ושירות.',
       inLanguage: 'he-IL',
-      dateModified: '2026-12-19',
+      dateModified: '2026-12-21',
       isPartOf: { '@id': 'https://i-feel.co.il/#website' },
       about: { '@id': `${pageUrl}#service` },
       mainEntity: { '@id': `${pageUrl}#service` },
@@ -118,6 +118,14 @@ const jsonLd = {
       '@type': 'FAQPage',
       '@id': `${pageUrl}#faq`,
       mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'מה כולל סקר אתר לפני התקנת מערכת בקרת מבנה?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'סקר אתר ממפה את הציוד הקיים, נקודות הבקרה וממשקי התקשורת לפני שקובעים ארכיטקטורה והצעת מחיר. בודקים לוחות ובקרים, מערכות מיזוג, חשמל ותאורה, חיישנים, התראות וממשקי BACnet, Modbus או KNX כאשר הם זמינים ומתועדים. בסיום מרכזים רשימת נקודות, פערים, שלבי ביצוע ובדיקות מסירה. אפשר להתחיל שיחת אפיון גם בלי תוכניות סופיות, והסקר משלים את המידע החסר בשטח.',
+          },
+        },
         {
           '@type': 'Question',
           name: 'מי צריך להשתתף בשיחת אפיון ראשונה של מערכת בקרת מבנה?',
