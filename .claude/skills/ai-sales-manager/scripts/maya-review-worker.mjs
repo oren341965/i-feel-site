@@ -31,6 +31,13 @@ export function verifyNativeScheduledTurn(text, turnId, now = new Date()) {
     startedAt: new Date(current.timestamp).toISOString(), eventDigest: sha(JSON.stringify(current))};
 }
 
+// The byte window may begin inside a multibyte character or JSON record.
+// Discard that incomplete record before decoding; U+FFFD would expand its size.
+export function decodeOwnerRolloutWindow(buffer, offset = 0) {
+  const bytes = offset > 0 ? buffer.subarray(buffer.indexOf(10) < 0 ? buffer.length : buffer.indexOf(10) + 1) : buffer;
+  return new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+}
+
 async function readOwnerRollout(input) {
   const directory = await realpath(join(homedir(), '.codex', 'sessions'));
   const path = await realpath(resolve(input.rolloutPath ?? ''));
@@ -41,7 +48,7 @@ async function readOwnerRollout(input) {
   try {
     const size = (await handle.stat()).size, length = Math.min(size, 6 * 1024 * 1024);
     const buffer = Buffer.alloc(length); const result = await handle.read(buffer, 0, length, size - length);
-    text = buffer.subarray(0, result.bytesRead).toString('utf8');
+    text = decodeOwnerRolloutWindow(buffer.subarray(0, result.bytesRead), size - length);
   } finally {await handle.close();}
   return text;
 }
