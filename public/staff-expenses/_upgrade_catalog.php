@@ -16,7 +16,7 @@ function portal_upgrade_catalog(): array
     ];
 }
 
-function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0, string $sceneButtons = '', string $sceneSwitches = '', string $controllerHours = '0', bool $controllerContractVerified = false): array
+function portal_upgrade_calculate(array $quantities, string $hours, string $mode, bool $contractVerified, string $frameQuantity = '0', int $frameUnit = 0, int $discount = 0, string $sceneButtons = '', string $sceneSwitches = '', string $controllerHours = '0', bool $controllerContractVerified = false, bool $remoteProgramming = false): array
 {
     if (!preg_match('/^[0-9]{1,2}$/D', $hours) || (int) $hours > 16) {
         throw new InvalidArgumentException('יש לבחור 0 עד 16 שעות שלמות. חלקי שעה דורשים תמחור נפרד מאושר.');
@@ -40,6 +40,20 @@ function portal_upgrade_calculate(array $quantities, string $hours, string $mode
         $sceneLines[] = ['basis' => 'controller_hour', 'location' => '', 'quantity' => (int) $controllerHours,
             'unit_list_cents' => $rate, 'unit_net_cents' => $unitNet, 'total_cents' => $unitNet * (int) $controllerHours,
             'contract_verified' => $controllerContractVerified];
+    }
+    if ($remoteProgramming) {
+        foreach ($quantities as $quantity) {
+            if (!is_scalar($quantity) || !preg_match('/^(?:0|00)$/D', (string) $quantity)) {
+                throw new InvalidArgumentException('תכנות מרחוק הוא התערבות אחת בהצעה נפרדת, ללא ציוד.');
+            }
+        }
+        if ($sceneLines !== [] || (int) $hours !== 0 || (int) $frameQuantity !== 0 || $frameUnit !== 0 || $mode !== 'standard') {
+            throw new InvalidArgumentException('תכנות מרחוק מתומחר פעם אחת בהצעה נפרדת, ללא תכנות אחר או שעות עבודה.');
+        }
+        $rate = portal_upgrade_remote_intervention_cents();
+        $unitNet = intdiv($rate * (100 - $discount) + 50, 100);
+        $sceneLines[] = ['basis' => 'remote_intervention', 'location' => '', 'quantity' => 1,
+            'unit_list_cents' => $rate, 'unit_net_cents' => $unitNet, 'total_cents' => $unitNet];
     }
     if ($sceneLines !== [] && ((int) $hours !== 0 || $mode !== 'standard')) {
         throw new InvalidArgumentException('אין להוסיף שעות עבודה להצעה עם שורות תכנות תרחישים. עבודה נפרדת דורשת הצעה נפרדת.');
@@ -114,4 +128,10 @@ function portal_upgrade_controller_hour_cents(bool $contractVerified): int
 {
     // Independent owner-approved controller programming rate, not regular labor.
     return $contractVerified ? 25000 : 39800;
+}
+
+
+function portal_upgrade_remote_intervention_cents(): int
+{
+    return 25000; // Owner-approved flat price for one remote programming intervention.
 }

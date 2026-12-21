@@ -149,6 +149,19 @@ $controllerPriced = portal_upgrade_manage($sceneQ['id'], $arik, 'upgrade_price',
 expect_quote($controllerPriced['pricing']['net_cents'] === 40000 && portal_upgrade_commission($controllerPriced, $paid['payment_month'])['cents'] === 8000, 'Two verified-agreement controller hours after 20% discount yield 80 ILS commission');
 rejects_quote(static function () { portal_upgrade_calculate([], '0', 'standard', false, '0', 0, 0, 'One | 1', '', '1'); });
 rejects_quote(static function () { portal_upgrade_calculate([], '1', 'standard', false, '0', 0, 0, '', '', '1'); });
+$remote = ['pricing' => portal_upgrade_calculate([], '0', 'standard', false, '0', 0, 0, '', '', '0', false, true), 'scope' => 'התערבות סינתטית מרחוק', 'baseline' => ''];
+$remotePriced = portal_upgrade_manage($sceneQ['id'], $arik, 'upgrade_price', $remote);
+expect_quote($remotePriced['pricing']['net_cents'] === 25000 && $remotePriced['pricing']['total_cents'] === 29500, 'Standalone remote intervention = 250 ILS ex VAT');
+$remoteEarned = portal_upgrade_commission($remotePriced, $paid['payment_month']);
+expect_quote($remoteEarned['details'][0]['category'] === 'remote_programming' && $remoteEarned['cents'] === 2500, 'Remote earns 10%, not controller 20%');
+expect_quote(strpos(portal_upgrade_document($remotePriced), 'תכנות מרחוק — התערבות אחת') !== false, 'Remote intervention is shown as its own service on PDF');
+$remote['pricing'] = portal_upgrade_calculate([], '0', 'standard', false, '0', 0, 20, '', '', '0', false, true);
+$remotePriced = portal_upgrade_manage($sceneQ['id'], $arik, 'upgrade_price', $remote);
+expect_quote(portal_upgrade_commission($remotePriced, $paid['payment_month'])['cents'] === 2000, 'Discounted 200 ILS remote intervention earns 20 ILS');
+rejects_quote(static function () { portal_upgrade_calculate([], '0', 'standard', false, '0', 0, 0, '', '', '1', true, true); });
+rejects_quote(static function () { portal_upgrade_calculate([], '0', 'standard', false, '0', 0, 0, 'hall | 1', '', '0', false, true); });
+rejects_quote(static function () { portal_upgrade_calculate([], '1', 'standard', false, '0', 0, 0, '', '', '0', false, true); });
+rejects_quote(static function () { portal_upgrade_calculate(['gp9' => 1], '0', 'standard', false, '0', 0, 0, '', '', '0', false, true); });
 expect_quote(portal_upgrade_commission($example, '2000-01') === null, 'No commission before configured effective month');
 putenv('IFEEL_UPGRADE_COMMISSION_APPROVED_EFFECTIVE_MONTH=2000-01');
 expect_quote(portal_upgrade_commission($example, $paid['payment_month'])['phase'] === 'standard', 'Later month commission is not marked pilot');
@@ -181,7 +194,7 @@ if ($vendor !== '') {
     $scene['scope'] = 'שינוי תרחישי יציאה ולילה';
     $equipment = $q;
     $equipment['scope'] = 'התקנה והגדרת תרחישים בהתאם לבקשת הדייר';
-    foreach (['equipment' => $equipment, 'scenes' => $scene] as $name => $sample) {
+    foreach (['equipment' => $equipment, 'scenes' => $scene, 'remote' => $remotePriced] as $name => $sample) {
         $sample['resident']['name'] = 'דייר לדוגמה';
         $sample['resident']['project_title'] = 'פרויקט לדוגמה';
         $actual = portal_upgrade_render_pdf($sample);
