@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LeadForm from '../components/LeadForm.astro';
 import { beitHalochemVideoSchema } from '../data/beit-halochem-video-schema.mjs';
 import BeitHalochemVideo from '../components/BeitHalochemVideo.astro';
 import DesigoVideo from '../components/DesigoVideo.astro';
@@ -349,6 +350,8 @@ const enhancedContent = content
   .replace('<section id="case-studies"', `${directBmsCompanyBlock}${featuredCaseStudiesBlock}<section id="case-studies"`)
   .replace('</div></article>', `${daliBmsBlock}</div></article>`);
 
+const heroEnd = enhancedContent.indexOf('</section>') + '</section>'.length;
+
 const meta = {
   title: 'בקרת מבנה (BMS) בישראל | תכנון והטמעה | I FEEL',
   description:
@@ -383,7 +386,30 @@ eilatVideoGraph["@graph"].push(beitHalochemVideoSchema("https://i-feel.co.il/str
 meta.jsonLd = JSON.stringify(eilatVideoGraph);
 ---
 <BaseLayout {...meta}>
-  <Fragment set:html={enhancedContent} />
+  <Fragment set:html={enhancedContent.slice(0, heroEnd)} />
+  <section id="bms-lead-form" class="scroll-mt-28 bg-brand-50 border-y border-brand-100 py-12" dir="rtl" aria-labelledby="bms-direct-enquiry-title">
+    <div class="max-w-6xl mx-auto px-4 grid gap-8 lg:grid-cols-2 items-start">
+      <div>
+        <p class="text-sm font-bold text-accent-700 mb-2">שיחת אפיון לפרויקט BMS</p>
+        <h2 id="bms-direct-enquiry-title" class="text-2xl md:text-3xl font-extrabold text-brand-900 mb-4">נבדוק יחד את המבנה ואת מערכות הבקרה</h2>
+        <p class="text-brand-700 leading-relaxed mb-5">אפשר להתחיל גם בלי כתב כמויות מלא. נברר את סוג המבנה, שלב הפרויקט, המערכות הקיימות ומה נדרש לבדוק לפני אפיון והצעה.</p>
+        <ul class="list-disc space-y-2 ps-5 text-brand-800">
+          <li>מיזוג, תאורה, מונים והתראות שצריך לחבר או לנטר.</li>
+          <li>בקרי DDC, Siemens Desigo וממשקי BACnet או Modbus קיימים.</li>
+          <li>מפרט, רשימת נקודות I/O או תכניות, אם זמינים.</li>
+        </ul>
+      </div>
+      <LeadForm
+        leadType="BMS / בקרת מבנה"
+        subject="פניית BMS - עמוד בקרת מבנה"
+        sourcePage="/structure-control/"
+        heading="בואו נבדוק את הפרויקט"
+        buttonText="לתיאום שיחת אפיון BMS"
+        messagePlaceholder="סוג המבנה, שלב הפרויקט, מערכות קיימות, מפרט או רשימת נקודות"
+      />
+    </div>
+  </section>
+  <Fragment set:html={enhancedContent.slice(heroEnd)} />
   <section class="bg-brand-50 border-y border-brand-100 py-10" dir="rtl" aria-labelledby="bms-building-x">
     <div class="max-w-4xl mx-auto px-4">
       <p class="text-sm font-bold text-brand-700 mb-2">מדריך · ניהול אנרגיה ובקרת מבנה</p>
