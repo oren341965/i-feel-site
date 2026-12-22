@@ -77,10 +77,15 @@ for (const expected of ['D-CITY', 'קמפוס רכבת קיסריה', 'הדסה 
 }
 const structureSchemas = [...structure.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((match) => JSON.parse(match[1]));
 const faqNode = structureSchemas.flatMap((schema) => schema['@graph'] ?? [schema]).find((node) => node['@type'] === 'FAQPage');
-if (!faqNode || faqNode.mainEntity?.length !== 16) errors.push(`structure-control: expected 16 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
+if (!faqNode || faqNode.mainEntity?.length !== 17) errors.push(`structure-control: expected 17 FAQ schema questions, found ${faqNode?.mainEntity?.length ?? 0}`);
 const bmsIntakeQuestion = 'מי צריך להשתתף בשיחת אפיון ראשונה של מערכת בקרת מבנה?';
 if (!structure.includes(bmsIntakeQuestion)) errors.push('structure-control: BMS intake team question is missing from visible HTML');
 if (!faqNode?.mainEntity?.some((entry) => entry.name === bmsIntakeQuestion)) errors.push('structure-control: BMS intake team question is missing from FAQ schema');
+const alarmFaq = faqNode?.mainEntity?.find((entry) => entry.name === "איך מצמצמים התראות שווא חוזרות במערכת בקרת מבנה?");
+const alarmHtml = structure.match(/<details\b[^>]*\bid=["']bms-nuisance-alarms["'][^>]*>[\s\S]*?<summary[^>]*>([\s\S]*?)<\/summary>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>[\s\S]*?<\/details>/i);
+if (!alarmFaq || !alarmHtml || alarmHtml[1].trim() !== alarmFaq.name || alarmHtml[2].trim() !== alarmFaq.acceptedAnswer?.text) {
+  errors.push('structure-control: BMS alarm visible question and answer must match FAQ schema');
+}
 const siteSurveyFaq = faqNode?.mainEntity?.find((entry) => entry.name === 'מה כולל סקר אתר לפני התקנת מערכת בקרת מבנה?');
 const siteSurveyHtml = structure.match(/<details\b[^>]*\bid=["']bms-site-survey["'][^>]*>[\s\S]*?<summary[^>]*>([\s\S]*?)<\/summary>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>[\s\S]*?<\/details>/i);
 if (!siteSurveyFaq || !siteSurveyHtml || siteSurveyHtml[1].trim() !== siteSurveyFaq.name || siteSurveyHtml[2].trim() !== siteSurveyFaq.acceptedAnswer?.text) {
