@@ -30,6 +30,7 @@ test('developer page provides a direct developer form and all primary CTAs point
   assert.match(page, /sourcePage="\/contractor-customer-care\/"/);
   assert.match(page, /subject="פניית יזם בנייה - עמוד יזמים"/);
   assert.match(html, /href="#developer-lead-form"/);
+  assert.match(page, /href="\/lp\/smart-home-developers\//);
   assert.doesNotMatch(html, /href="#contact"[^>]*>צרו קשר/);
 });
 
