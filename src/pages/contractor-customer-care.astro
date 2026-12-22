@@ -1,6 +1,7 @@
 ---
 import { residentTopics, residentFaq } from '../data/resident-smart-home-faq';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LeadForm from '../components/LeadForm.astro';
 import content from '../page-html/page-08.html?raw';
 
 const developerAnswer = `
@@ -14,7 +15,7 @@ const developerAnswer = `
       <p><strong>בשלב המסירה:</strong> מתקינים, מתכנתים, מדריכים את הדייר ומרכזים את השירות מול גורם אחד גם לאחר האכלוס.</p>
     </div>
     <p class="mt-6 text-brand-700">ראו <a href="/contractor-customer-care/projects/" class="text-accent-600 font-semibold hover:underline">פרויקטי יזמי בנייה שבוצעו</a>, או את <a href="/siemens-desigo-bms/" class="text-accent-600 font-semibold hover:underline">Siemens Desigo BMS</a> כאשר נדרשת גם בקרת מבנה לשטחים המשותפים ולמערכות הבניין.</p>
-    <p class="mt-4 text-brand-700"><a href="/lp/smart-home-developers/" class="text-accent-600 font-semibold hover:underline">השאירו פרטי פרויקט לשיחת אפיון</a> בטופס קצר המיועד ליזמים, קבלנים ומנהלי פרויקטים.</p>
+    <p class="mt-4 text-brand-700"><a href="#developer-lead-form" class="text-accent-600 font-semibold hover:underline">השאירו פרטי פרויקט לשיחת אפיון</a> בטופס המיועד ליזמים, קבלנים ומנהלי פרויקטים.</p>
     <div class="mt-6 space-y-3">
       <details class="bg-white border border-brand-100 rounded-lg p-4"><summary class="font-bold text-brand-900 cursor-pointer">מה כולל פתרון בית חכם ליזמי בנייה?</summary><p class="mt-3 text-brand-700 leading-7">הפתרון כולל מפרט בית חכם אחיד לדירות, מסלולי שדרוג לדיירים, תיאום מול קבלן החשמל, התקנה, תכנות, הדרכת דייר ושירות לאחר האכלוס.</p></details>
       <details class="bg-white border border-brand-100 rounded-lg p-4"><summary class="font-bold text-brand-900 cursor-pointer">איזו מערכת בית חכם מתאימה לפרויקט בנייה רוויה?</summary><p class="mt-3 text-brand-700 leading-7">הטכנולוגיה נקבעת לפי סוג הפרויקט, שלב התכנון, התשתית והתקציב. המטרה היא חבילת דירה שניתנת לביצוע אחיד בקנה מידה של הפרויקט, לצד אפשרות לשדרוגים בדירות מיוחדות.</p></details>
@@ -43,6 +44,8 @@ const pageContent = content
     'דיירים פוטנציאליים חותמים מהר יותר כשהדירה כוללת ערך מוסף ברור — בלי שעלות הבנייה עולה משמעותית.',
     'מפרט בית חכם ברור נותן ליזם רכיב טכנולוגי מוחשי להצגה מול רוכשים, כאשר העלות והיקף המערכת נקבעים לפי מפרט הפרויקט.'
   );
+
+const heroEnd = pageContent.indexOf('</section>') + '</section>'.length;
 
 
 
@@ -88,7 +91,7 @@ const meta = {
         "url": "https://i-feel.co.il/contractor-customer-care/",
         "name": "בית חכם ליזמי בנייה בישראל",
         "description": "פתרון בית חכם לפרויקטי בנייה רוויה והתחדשות עירונית, כולל מפרט דירה, שדרוגי דיירים, תיאום חשמל ושירות לאחר המסירה.",
-        "dateModified": "2026-12-04",
+        "dateModified": "2026-12-22",
         "about": { "@id": "https://i-feel.co.il/contractor-customer-care/#service" },
         "publisher": { "@id": "https://i-feel.co.il/#business" },
         "inLanguage": "he-IL"
@@ -134,6 +137,29 @@ const meta = {
 };
 ---
 <BaseLayout {...meta}>
-  <Fragment set:html={pageContent} />
+  <Fragment set:html={pageContent.slice(0, heroEnd)} />
+  <section id="developer-lead-form" class="bg-brand-50 border-y border-brand-100 py-12" dir="rtl" aria-labelledby="developer-direct-enquiry-title">
+    <div class="max-w-6xl mx-auto px-4 grid gap-8 lg:grid-cols-2 items-start">
+      <div>
+        <p class="text-sm font-bold text-accent-700 mb-2">פנייה ליזמי בנייה ומנהלי פרויקטים</p>
+        <h2 id="developer-direct-enquiry-title" class="text-2xl md:text-3xl font-extrabold text-brand-900 mb-4">נבנה יחד מפרט שמתאים לפרויקט ולדיירים</h2>
+        <p class="text-brand-700 leading-relaxed mb-5">השאירו פרטים בסיסיים ונבדוק את היקף הפרויקט, חבילת הבית החכם, אפשרויות השדרוג לדיירים ותהליך התיאום והמסירה.</p>
+        <ul class="list-disc space-y-2 ps-5 text-brand-800">
+          <li>מספר יחידות, מיקום הפרויקט ושלב הביצוע.</li>
+          <li>מפרט בסיס לדירות ואפשרויות שדרוג לדיירים.</li>
+          <li>תיאום מול הקבלן, החשמלאי ומחלקת שינויי הדיירים.</li>
+        </ul>
+      </div>
+      <LeadForm
+        leadType="יזם בנייה"
+        subject="פניית יזם בנייה - עמוד יזמים"
+        sourcePage="/contractor-customer-care/"
+        heading="בואו נדבר על הפרויקט שלכם"
+        buttonText="לתיאום פגישת אפיון ליזם"
+        messagePlaceholder="מספר דירות, עיר, שלב הבנייה ומועד מסירה מתוכנן"
+      />
+    </div>
+  </section>
+  <Fragment set:html={pageContent.slice(heroEnd)} />
   <Fragment set:html={residentFaq} />
 </BaseLayout>
