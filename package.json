@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "test:site-search": "node --test tests/site-search.test.mjs",
+    "test:sales-page-cta": "node --test tests/sales-page-cta.test.mjs",
+    "test:verify-sitemap": "node --test tests/verify-sitemap.test.mjs",
     "check:content-freshness": "node scripts/check-content-freshness.mjs",
     "check:build": "node scripts/validate-build.mjs && node scripts/validate-seo.mjs",
     "test:youtube": "node --test tests/youtube-uploader.test.mjs",
@@ -19,7 +21,7 @@
     "audit:management-sync": "node .claude/skills/management-system-telemetry/scripts/audit-source-sync.mjs",
     "youtube:verify": "node --use-system-ca scripts/youtube-uploader.mjs --verify-channel",
     "youtube:upload": "node --use-system-ca scripts/youtube-uploader.mjs --upload",
-    "build": "npm run test:site-search && node scripts/check-content-freshness.mjs && astro build && node scripts/generate-og-images.mjs && node scripts/validate-build.mjs && node scripts/validate-seo.mjs",
+    "build": "npm run test:site-search && npm run test:sales-page-cta && npm run test:verify-sitemap && node scripts/check-content-freshness.mjs && astro build && node scripts/generate-og-images.mjs && node scripts/validate-build.mjs && node scripts/validate-seo.mjs",
     "preview": "astro preview",
     "test:webmcp": "node --test tests/customer-commerce.test.mjs tests/webmcp-customer-portal.test.mjs tests/webmcp-agent-contact.test.mjs"
   },
@@ -30,6 +32,7 @@
     "lenis": "^1.3.27",
     "pdfjs-dist": "5.4.624",
     "sharp": "^0.33.5",
-    "tailwindcss": "^3.4.19"
+    "tailwindcss": "^3.4.19",
+    "@xmldom/xmldom": "0.9.12"
   }
 }

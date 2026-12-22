@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { parseSitemapXml } from './deploy/verify-sitemap.mjs';
 
 // Validate the rendered artifact, including public/ legacy pages, not just Astro sources.
 const root = path.resolve('dist');
@@ -102,13 +103,38 @@ async function validateInternalReferences(html, route) {
   }
 }
 const sitemapPaths = new Set();
+const sitemapOwners = new Map();
 for (const name of ['sitemap.xml', 'sitemap-siemens-knx.xml']) {
   const xml = await readFile(path.join(root, name), 'utf8');
+  let parsed;
+  try {
+    parsed = parseSitemapXml(xml);
+  } catch (error) {
+    errors.push(`${name}: invalid XML sitemap (${error?.message || String(error)})`);
+    continue;
+  }
+  if (parsed.kind !== 'urlset') {
+    errors.push(`${name}: expected a sitemap urlset, received ${parsed.kind}`);
+    continue;
+  }
   const seen = new Set();
-  for (const [, value] of xml.matchAll(/<loc>(.*?)<\/loc>/g)) {
-    const url = new URL(value);
-    if (url.origin !== 'https://i-feel.co.il' || url.search || url.hash) errors.push(`${name}: noncanonical URL ${value}`);
+  for (const value of parsed.urls) {
+    let url;
+    try {
+      url = new URL(value);
+    } catch {
+      errors.push(`${name}: invalid URL ${value}`);
+      continue;
+    }
+    if (url.origin !== 'https://i-feel.co.il' || url.protocol !== 'https:' || url.search || url.hash || url.username || url.password) {
+      errors.push(`${name}: noncanonical URL ${value}`);
+    }
     if (seen.has(value)) errors.push(`${name}: duplicate ${value}`);
+    if (sitemapOwners.has(value) && sitemapOwners.get(value) !== name) {
+      errors.push(`${name}: duplicate across sitemap files (also in ${sitemapOwners.get(value)}): ${value}`);
+    } else {
+      sitemapOwners.set(value, name);
+    }
     seen.add(value);
     sitemapPaths.add(decodeURI(url.pathname));
   }
