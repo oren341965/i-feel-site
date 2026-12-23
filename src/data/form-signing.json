@@ -20,16 +20,18 @@
     "path": "/general-terms-docs/knx/",
     "copyEmail": "admin@i-feel.co.il",
     "templateId": "6dc0adb8-c288-4eb2-9c6f-ae4c5275c566",
-    "powerFormUrl": "https://na4.docusign.net/Member/PowerFormSigning.aspx?PowerFormId=af1328ca-781c-421e-96d6-027ef8b79411&env=na4&acct=d33f11e7-4759-4d3e-bde6-c163ed1ec11c&v=2",
-    "completionDeliveryVerified": true
+    "powerFormUrl": "",
+    "senderPrepared": true,
+    "completionDeliveryVerified": false
   },
   "zwave": {
     "title": "תנאים כלליים למערכת Z-Wave",
     "path": "/general-terms-docs/zwave/",
     "copyEmail": "admin@i-feel.co.il",
     "templateId": "78fdeec6-1cb1-4a5e-8e02-e9262fd17860",
-    "powerFormUrl": "https://na4.docusign.net/Member/PowerFormSigning.aspx?PowerFormId=c499d8c8-7480-4163-9ffc-9e2adcb75c10&env=na4&acct=d33f11e7-4759-4d3e-bde6-c163ed1ec11c&v=2",
-    "completionDeliveryVerified": true
+    "powerFormUrl": "",
+    "senderPrepared": true,
+    "completionDeliveryVerified": false
   },
   "low-voltage": {
     "title": "תנאים כלליים למערכות מתח נמוך",

@@ -16,9 +16,11 @@ test('company copy destinations and activation match the verified forms', async 
  const config=JSON.parse(await readFile(new URL('../src/data/form-signing.json',import.meta.url),'utf8'));
  for(const [id,entry] of Object.entries(config)) {
   assert.equal(entry.copyEmail, id.startsWith('service') ? 'support@i-feel.co.il' : 'admin@i-feel.co.il');
-  const enabled = ['knx', 'zwave'].includes(id);
-  assert.equal(Boolean(getSigningUrl(entry)), enabled);
-  assert.equal(entry.completionDeliveryVerified, enabled);
+  const personal = ['knx', 'zwave', 'low-voltage'].includes(id);
+  assert.equal(Boolean(entry.senderPrepared), personal);
+  if (personal) assert.equal(entry.powerFormUrl, '');
+  assert.equal(Boolean(getSigningUrl(entry)), false);
+  assert.equal(entry.completionDeliveryVerified, false);
  }
 });
 
