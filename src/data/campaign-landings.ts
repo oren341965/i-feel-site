@@ -6,8 +6,8 @@ export const campaignLandings = {
     leadType: 'BMS / בקרת מבנה',
     action: 'בקשו שיחת אפיון לבקרת המבנה',
     prompt: 'סוג המבנה, שלב הפרויקט והמערכות שתרצו לנהל',
-    image: '/assets/structure-projects/img/cat-amazon-sarona.jpg',
-    caption: 'משרדי Amazon בשרונה, פרויקט בקרת מבנה של I FEEL',
+    image: '/structure-control/projects/iscar/iscar-siemens-control-panel.jpeg',
+    caption: 'מסך שליטה בפרויקט ISCAR שביצעה I FEEL',
     points: [
       ['תחזוקה ממסך אחד', 'הגדירו אילו התראות ומצבי ציוד צוות האחזקה צריך לראות, ומי מטפל בהם.'],
       ['צריכת חשמל לפי שעות פעילות', 'מפו מיזוג ותאורה שפועלים בשעות ללא תפוסה ובחרו נקודות מדידה להשוואה לפני ואחרי שינוי.'],
@@ -58,8 +58,8 @@ export const campaignLandings = {
     leadType: 'BMS / בקרת מבנה',
     action: 'בקשו בדיקת מפרט DDC',
     prompt: 'סוג המבנה, שלב התכנון והשאלה לגבי רשימת נקודות, רצפים או ממשקים',
-    image: '/assets/structure-projects/img/image4.png',
-    caption: 'קמפוס הרכבת בקיסריה, פרויקט Siemens Desigo ו־DDC',
+    image: '/assets/structure-projects/img/caesarea-rail-campus-card.jpg',
+    caption: 'הדמיית קמפוס הרכבת בקיסריה, פרויקט Siemens Desigo ו־DDC',
     points: [
       ['רשימת נקודות', 'בדקו אילו נתונים ובקרות נדרשים לכל מערכת ואילו נקודות יגיעו דרך ממשק תקשורת.'],
       ['רצפי פעולה וממשקים', 'עברו על רצפי מיזוג, מצבי תקלה, חלוקת אחריות ודרישות BACnet או Modbus לפי הפרויקט.'],
