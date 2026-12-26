@@ -81,7 +81,8 @@ try {
     }
 
     $user = portal_current_user();
-    if ($user === null) {
+    if ($user === null && portal_email_challenge() === null
+        && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         try {
             $user = portal_restore_remembered_login();
         } catch (Throwable $rememberError) {
