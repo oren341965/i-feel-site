@@ -149,7 +149,11 @@ try {
         }
     }
 
+    require_once __DIR__ . '/_authority_payments.php';
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        if (portal_post('action', 60) === 'save_authority_payment') {
+            portal_handle_authority_payment($user);
+        }
         if ($staffDocsEnabled && portal_post('action', 60) === 'staff_doc_upload') staff_doc_handle($user, true);
         if (in_array(portal_post('action', 60), ['upgrade_create', 'upgrade_price', 'upgrade_send', 'upgrade_self_test', 'upgrade_customer_approved', 'upgrade_payment_confirmed'], true)) {
             portal_upgrade_handle_post($user);
@@ -198,15 +202,18 @@ try {
 
     $tab = trim((string) ($_GET['tab'] ?? 'new'));
     require_once __DIR__ . '/_supplier_invoice_access.php';
+    if ($tab === 'authority_payments') {
+        portal_require_authority_payments($user);
+    }
     if ($tab === 'active_loans' && portal_supplier_invoice_url($user) === null) {
         portal_send_security_headers();
         http_response_code(403);
         exit('אין הרשאה לצפות במסך ההלוואות.');
     }
-    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes', 'active_loans'], true)) {
+    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes', 'active_loans', 'authority_payments'], true)) {
         $tab = 'new';
     }
-    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes', 'active_loans'], true)) {
+    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes', 'active_loans', 'authority_payments'], true)) {
         $tab = 'new';
     }
     if ($tab === 'my_vehicle' && portal_vehicles_for_employee($user) === []) {
@@ -223,6 +230,7 @@ try {
     $pageTitles = [
         'quotes' => 'הצעות שדרוג לבית',
         'active_loans' => 'הלוואות פעילות',
+        'authority_payments' => 'תשלומי רשויות',
         'history' => 'ההוצאות שלי',
         'reports' => 'דיווחים',
         'employees' => 'פרטי עובדים וימי הולדת',
@@ -241,7 +249,9 @@ try {
     portal_render_birthday_banner($user);
     portal_render_profile_completion_notice($user, $tab);
 
-    if ($tab === 'active_loans') {
+    if ($tab === 'authority_payments') {
+        portal_render_authority_payments();
+    } elseif ($tab === 'active_loans') {
         portal_render_active_loan_sources();
     } elseif ($tab === 'quotes') {
         portal_render_upgrade_quotes($user, $flash);
