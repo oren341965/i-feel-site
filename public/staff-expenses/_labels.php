@@ -81,8 +81,13 @@ function general_category_label(string $value): string
 
 function portal_nav(string $tab, array $user): void
 {
+    require_once __DIR__ . '/_supplier_invoice_access.php';
+    $supplierInvoiceUrl = portal_supplier_invoice_url($user);
     ?>
     <nav class="tabs" aria-label="ניווט אזור עובדים">
+        <?php if ($supplierInvoiceUrl !== null): ?>
+            <a href="<?= portal_h($supplierInvoiceUrl) ?>" class="tab" target="_blank" rel="noopener noreferrer">חשבוניות ספקים</a>
+        <?php endif; ?>
         <a href="<?= portal_h(portal_url(['tab' => 'quotes'])) ?>" class="tab<?= $tab === 'quotes' ? ' is-active' : '' ?>">הצעות שדרוג לבית</a>
         <a href="<?= portal_h(portal_url(['tab' => 'new'])) ?>" class="tab<?= $tab === 'new' ? ' is-active' : '' ?>">דיווח חדש</a>
         <a href="<?= portal_h(portal_url(['tab' => 'history'])) ?>" class="tab<?= $tab === 'history' ? ' is-active' : '' ?>">ההוצאות שלי</a>
