@@ -197,10 +197,16 @@ try {
     }
 
     $tab = trim((string) ($_GET['tab'] ?? 'new'));
-    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes'], true)) {
+    require_once __DIR__ . '/_supplier_invoice_access.php';
+    if ($tab === 'active_loans' && portal_supplier_invoice_url($user) === null) {
+        portal_send_security_headers();
+        http_response_code(403);
+        exit('אין הרשאה לצפות במסך ההלוואות.');
+    }
+    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes', 'active_loans'], true)) {
         $tab = 'new';
     }
-    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes'], true)) {
+    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes', 'active_loans'], true)) {
         $tab = 'new';
     }
     if ($tab === 'my_vehicle' && portal_vehicles_for_employee($user) === []) {
@@ -216,6 +222,7 @@ try {
     $flash = portal_flash_take();
     $pageTitles = [
         'quotes' => 'הצעות שדרוג לבית',
+        'active_loans' => 'הלוואות פעילות',
         'history' => 'ההוצאות שלי',
         'reports' => 'דיווחים',
         'employees' => 'פרטי עובדים וימי הולדת',
@@ -234,7 +241,9 @@ try {
     portal_render_birthday_banner($user);
     portal_render_profile_completion_notice($user, $tab);
 
-    if ($tab === 'quotes') {
+    if ($tab === 'active_loans') {
+        portal_render_active_loan_sources();
+    } elseif ($tab === 'quotes') {
         portal_render_upgrade_quotes($user, $flash);
     } elseif ($tab === 'new') {
         portal_render_new_form($user, $flash);
