@@ -198,15 +198,15 @@ try {
 
     $tab = trim((string) ($_GET['tab'] ?? 'new'));
     require_once __DIR__ . '/_supplier_invoice_access.php';
-    if ($tab === 'active_loans' && portal_supplier_invoice_url($user) === null) {
+    if (in_array($tab, ['active_loans', 'provident_funds'], true) && portal_supplier_invoice_url($user) === null) {
         portal_send_security_headers();
         http_response_code(403);
         exit('אין הרשאה לצפות במסך ההלוואות.');
     }
-    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes', 'active_loans'], true)) {
+    if (($user['role'] ?? '') !== 'admin' && !in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'quotes', 'active_loans', 'provident_funds'], true)) {
         $tab = 'new';
     }
-    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes', 'active_loans'], true)) {
+    if (!in_array($tab, ['new', 'history', 'work', 'closeout', 'handovers', 'supervision', 'profile', 'my_vehicle', 'work_stats', 'reports', 'employees', 'vehicles', 'quotes', 'active_loans', 'provident_funds'], true)) {
         $tab = 'new';
     }
     if ($tab === 'my_vehicle' && portal_vehicles_for_employee($user) === []) {
@@ -223,6 +223,7 @@ try {
     $pageTitles = [
         'quotes' => 'הצעות שדרוג לבית',
         'active_loans' => 'הלוואות פעילות',
+        'provident_funds' => 'קופות גמל',
         'history' => 'ההוצאות שלי',
         'reports' => 'דיווחים',
         'employees' => 'פרטי עובדים וימי הולדת',
@@ -241,7 +242,9 @@ try {
     portal_render_birthday_banner($user);
     portal_render_profile_completion_notice($user, $tab);
 
-    if ($tab === 'active_loans') {
+    if ($tab === 'provident_funds') {
+        echo '<section class="card"><h1>קופות גמל</h1><p>טרם חובר מקור מסמכים מאומת ב־Dropbox של החברה.</p></section>';
+    } elseif ($tab === 'active_loans') {
         portal_render_active_loan_sources();
     } elseif ($tab === 'quotes') {
         portal_render_upgrade_quotes($user, $flash);
