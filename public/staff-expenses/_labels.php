@@ -87,6 +87,7 @@ function portal_nav(string $tab, array $user): void
     <nav class="tabs" aria-label="ניווט אזור עובדים">
         <?php if ($supplierInvoiceUrl !== null): ?>
             <a href="<?= portal_h($supplierInvoiceUrl) ?>" class="tab" target="_blank" rel="noopener noreferrer">חשבוניות ספקים</a>
+            <a href="<?= portal_h(portal_url(['tab' => 'active_loans'])) ?>" class="tab<?= $tab === 'active_loans' ? ' is-active' : '' ?>">הלוואות פעילות</a>
         <?php endif; ?>
         <a href="<?= portal_h(portal_url(['tab' => 'quotes'])) ?>" class="tab<?= $tab === 'quotes' ? ' is-active' : '' ?>">הצעות שדרוג לבית</a>
         <a href="<?= portal_h(portal_url(['tab' => 'new'])) ?>" class="tab<?= $tab === 'new' ? ' is-active' : '' ?>">דיווח חדש</a>
