@@ -813,7 +813,7 @@ function portal_render_email_entry(?string $error = null, string $email = ''): v
         <img src="/assets/ifeel-logo.png" alt="I Feel" class="login-logo">
         <div class="security-mark" aria-hidden="true">●</div>
         <h1>כניסה לאזור העובדים</h1>
-        <p>יש להזין כתובת דוא״ל ארגונית של I Feel. יישלח אליה קישור כניסה מהיר, ללא צורך בהעתקת קוד.</p>
+        <p>יש להזין כתובת דוא״ל ארגונית של I Feel. יישלח אליה קוד כניסה בן 6 ספרות.</p>
         <?php if ($error !== null): ?>
             <div class="alert alert--error" role="alert"><?= portal_h($error) ?></div>
         <?php endif; ?>
@@ -827,9 +827,9 @@ function portal_render_email_entry(?string $error = null, string $email = ''): v
                 <span>דוא״ל I Feel</span>
                 <input type="email" name="email" autocomplete="email" required maxlength="160" dir="ltr" placeholder="name@<?= portal_h(portal_company_email_domain()) ?>" value="<?= portal_h($email) ?>" <?= $blocked > 0 ? 'disabled' : '' ?>>
             </label>
-            <button type="submit" class="button button--primary button--wide" <?= $blocked > 0 ? 'disabled' : '' ?>>שליחת קישור כניסה</button>
+            <button type="submit" class="button button--primary button--wide" <?= $blocked > 0 ? 'disabled' : '' ?>>שליחת קוד כניסה</button>
         </form>
-        <p class="login-note">הקישור תקף ל־10 דקות ולשימוש פעם אחת בלבד. לאחר הכניסה המכשיר ייזכר למשך 30 יום. קוד בן 6 ספרות מצורף כחלופה.</p>
+        <p class="login-note">למדורי הכספים נדרשת כניסה בקוד, ולא בקישור הכניסה המצורף למייל.</p>
     </section>
     <?php
     portal_page_end();
@@ -851,8 +851,8 @@ function portal_render_email_code(?string $error = null): void
         <img src="/assets/ifeel-logo.png" alt="I Feel" class="login-logo">
         <div class="security-mark" aria-hidden="true">●</div>
         <h1>אימות כתובת הדוא״ל</h1>
-        <p>קישור כניסה נשלח אל <strong dir="ltr"><?= portal_h($email) ?></strong>. אפשר ללחוץ עליו ישירות מתוך Gmail, בלי לחזור למסך הזה.</p>
-        <p class="login-note">אם הקישור אינו נפתח, אפשר להקליד את הקוד החלופי בן 6 הספרות. הקוד תקף לעוד כ-<?= (int) ceil($remaining / 60) ?> דקות.</p>
+        <p>קוד כניסה נשלח אל <strong dir="ltr"><?= portal_h($email) ?></strong>. יש להזין כאן את הקוד בן 6 הספרות.</p>
+        <p class="login-note">הקוד תקף לעוד כ-<?= (int) ceil($remaining / 60) ?> דקות.</p>
         <?php if ($error !== null): ?>
             <div class="alert alert--error" role="alert"><?= portal_h($error) ?></div>
         <?php endif; ?>

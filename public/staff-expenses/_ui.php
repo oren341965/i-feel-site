@@ -52,10 +52,13 @@ function portal_page_start(string $title, ?array $user = null): void
             </div>
             <div class="user-block">
                 <span><?= portal_h($user['display_name'] ?? $user['username'] ?? '') ?></span>
+                <?php if (!empty($user['email']) && ($user['display_name'] ?? '') !== $user['email']): ?>
+                    <span dir="ltr"><?= portal_h($user['email']) ?></span>
+                <?php endif; ?>
                 <form method="post" class="inline-form">
                     <input type="hidden" name="csrf" value="<?= portal_h($csrf) ?>">
                     <input type="hidden" name="action" value="logout">
-                    <button type="submit" class="button button--ghost button--small">יציאה</button>
+                    <button type="submit" class="button button--ghost button--small">יציאה / החלפת חשבון</button>
                 </form>
             </div>
         </div>
