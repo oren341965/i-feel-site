@@ -17,7 +17,7 @@ function portal_supplier_invoice_url(?array $user): ?string
 function portal_render_active_loan_sources(): void
 {
     ?>
-    <section class="card" aria-labelledby="active-loans-title">
+    <section class="card form-card" aria-labelledby="active-loans-title">
         <h1 id="active-loans-title">הלוואות פעילות</h1>
         <p>מסמכי מקור ב־Dropbox. תאריך הדוח אינו אישור ליתרה הנוכחית או לשלמות הרשימה.</p>
         <ul>
