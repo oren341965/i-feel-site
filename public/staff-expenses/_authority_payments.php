@@ -91,7 +91,7 @@ function portal_render_authority_payments(): void
     }
     $rows = portal_json_read(portal_authority_path($month));
     ?>
-    <section class="card">
+    <section class="card form-card">
       <h1>תשלומי רשויות</h1>
       <p>מעקב ידני לפי חודש דיווח. אפשר להיעזר בדוח ההוצאות להזנת אסמכתה, אך דוח הוצאות לבדו אינו אישור תשלום. המדור אינו מבצע תשלומים או דיווחים.</p>
       <form method="get" action="<?= portal_h(portal_url()) ?>">
