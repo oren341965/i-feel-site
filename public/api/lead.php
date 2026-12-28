@@ -287,7 +287,8 @@ $lead = [
     'lead_type' => field('lead_type', 120),
     'heard_from' => field('heard_from', 200),
     'subject' => field('subject', 180),
-    'message' => field('message', 4000),
+    // A MELJAC quote carries every plate and engraving in a single lead.
+    'message' => field('message', field('source_page', 300) === '/meljac/' && field('lead_type', 120) === 'MELJAC' ? 60000 : 4000),
     'source_page' => field('source_page', 300),
     'entry_page' => field('entry_page', 500),
     'first_referrer' => field('first_referrer', 500),
@@ -350,7 +351,7 @@ $updateBody = implode("\n", [
     '* Submitted at: ' . gmdate('c'),
     '',
     '**Message**',
-    $lead['message'] ?: '-',
+    $lead['lead_type'] === 'MELJAC' ? nl2br(htmlspecialchars($lead['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) : ($lead['message'] ?: '-'),
 ]);
 
 $marketingLines = [];
