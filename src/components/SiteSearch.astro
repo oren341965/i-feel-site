@@ -1,13 +1,13 @@
 <dialog
   id="site-search-dialog"
-  class="site-search-dialog fixed inset-0 m-auto w-[min(94vw,760px)] max-h-[min(88vh,760px)] overflow-hidden rounded-2xl bg-white p-0 text-right text-brand-900 shadow-2xl"
+  class="site-search-dialog fixed inset-0 m-auto w-[min(96vw,880px)] max-h-[min(88vh,760px)] overflow-hidden rounded-2xl bg-white p-0 text-right text-brand-900 shadow-2xl"
   aria-labelledby="site-search-title"
 >
     <div class="flex max-h-[min(88vh,760px)] flex-col">
       <div class="border-b border-brand-100 bg-brand-50 px-4 py-4 sm:px-6">
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <h2 id="site-search-title" class="text-xl font-extrabold text-brand-900">חיפוש באתר</h2>
+            <h2 id="site-search-title" class="text-xl font-extrabold text-brand-900">חיפוש במרכז הידע</h2>
             <p class="mt-1 text-sm text-brand-600">אפשר לחפש מוצר, מק״ט, מפרט טכני, מערכת, מדריך או פרויקט</p>
           </div>
           <button
@@ -59,7 +59,21 @@
         <p id="site-search-status" class="text-sm text-brand-600" role="status" aria-live="polite">
           הקלידו לפחות שתי אותיות כדי להתחיל לחפש.
         </p>
-        <ol id="site-search-results" class="mt-4 space-y-3" aria-label="תוצאות חיפוש"></ol>
+        <nav id="site-search-quick-links" class="mt-4 grid gap-2 sm:grid-cols-3" aria-label="גישה מהירה למידע מקצועי">
+          <a href="/equipment/" class="rounded-xl border border-brand-200 bg-white p-4 transition hover:border-accent-500 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-accent-500">
+            <span class="block font-bold">מוצרים ומק״טים</span>
+            <span class="mt-1 block text-xs text-brand-600">ציוד ומפרטים טכניים</span>
+          </a>
+          <a href="/catalogs/" class="rounded-xl border border-brand-200 bg-white p-4 transition hover:border-accent-500 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-accent-500">
+            <span class="block font-bold">קטלוגים ומסמכים</span>
+            <span class="mt-1 block text-xs text-brand-600">ספריית מסמכי PDF</span>
+          </a>
+          <a href="/siemens-bms-knowledge-center/" class="rounded-xl border border-brand-200 bg-white p-4 transition hover:border-accent-500 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-accent-500">
+            <span class="block font-bold">Siemens BMS</span>
+            <span class="mt-1 block text-xs text-brand-600">מרכז ידע מקצועי</span>
+          </a>
+        </nav>
+        <ol id="site-search-results" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="תוצאות חיפוש"></ol>
         <button id="site-search-more" type="button" hidden class="mt-4 rounded-lg border border-brand-200 px-4 py-2 text-sm font-bold hover:bg-brand-50">הצגת תוצאות נוספות</button>
       </div>
     </div>
@@ -124,6 +138,7 @@
 
   const suggestions = document.querySelector<HTMLElement>('#site-search-suggestions');
   const filter = document.querySelector<HTMLSelectElement>('#site-search-filter');
+  const quickLinks = document.querySelector<HTMLElement>('#site-search-quick-links');
   const trackSearch = (name: string, params: Record<string, string | number>) => {
     const analytics = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
     if (typeof analytics === 'function') analytics('event', name, { ...params, send_to: 'G-6MHSG7Z8DV' });
@@ -556,7 +571,7 @@
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.href = record.url;
-        link.className = 'group block rounded-xl border border-brand-100 p-4 transition hover:border-accent-400 hover:bg-brand-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-accent-500';
+        link.className = 'group block h-full rounded-2xl border border-brand-200 bg-white p-4 transition hover:border-accent-400 hover:bg-brand-50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-accent-500';
 
         if (record.type === 'pdf' || isProductUrl(record.url)) {
           const type = document.createElement('span');
@@ -573,7 +588,7 @@
           image.decoding = 'async';
           image.width = 96;
           image.height = 72;
-          image.className = 'float-left mr-3 mb-2 h-[72px] w-24 rounded-lg object-contain';
+          image.className = 'float-left mr-3 mb-2 h-24 w-28 rounded-xl border border-brand-100 bg-white p-2 object-contain';
           image.addEventListener('error', () => image.remove(), { once: true });
           link.classList.add('flow-root');
           link.append(image);
@@ -591,9 +606,8 @@
         appendHighlighted(snippet, makeSnippet(record, query, terms), terms);
 
         const path = document.createElement('span');
-        path.className = 'mt-2 block text-xs font-medium text-accent-700';
-        path.dir = 'ltr';
-        path.textContent = record.url;
+        path.className = 'mt-3 block text-sm font-bold text-accent-700';
+        path.textContent = record.type === 'pdf' ? 'פתיחת מסמך PDF' : isProductUrl(record.url) ? 'פרטים ומפרט טכני' : 'לקריאת המידע';
 
         link.append(title);
         if (record.sku || record.brand) {
@@ -617,6 +631,7 @@
     const selectedFilter = filter?.value || 'all';
     const normalizedQuery = normalize(query);
     const terms = getQueryTerms(normalizedQuery);
+    quickLinks?.classList.toggle('hidden', normalizedQuery.length >= 2 && terms.length > 0);
 
     if (normalizedQuery.length < 2 || !terms.length) {
       results.replaceChildren();
