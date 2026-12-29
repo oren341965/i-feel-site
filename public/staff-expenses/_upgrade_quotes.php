@@ -184,7 +184,7 @@ function portal_upgrade_handle_post(array $user): void
             $scope = portal_post('scope', 2000);
             if ($scope === '' || portal_post('compatible', 10) !== 'yes') { throw new RuntimeException('נדרשים תיאור להצעה ואימות התאמה.'); }
             portal_upgrade_manage($id, $user, $action, [
-                'pricing' => portal_upgrade_calculate($quantities, portal_post('hours', 2), 'standard', false, portal_post('frame_quantity', 2), portal_upgrade_enter_amount(portal_post('frame_unit', 12)), (int) $discount, portal_post('scene_buttons', 2000), portal_post('scene_switches', 2000), (portal_post('controller_hours', 2) ?: '0'), portal_post('controller_contract_verified', 10) === 'yes'),
+                'pricing' => portal_upgrade_calculate($quantities, portal_post('hours', 2), 'standard', false, portal_post('frame_quantity', 2), portal_upgrade_enter_amount(portal_post('frame_unit', 12)), (int) $discount, portal_post('scene_buttons', 2000), portal_post('scene_switches', 2000), (portal_post('controller_hours', 2) ?: '0'), portal_post('controller_contract_verified', 10) === 'yes', portal_post('remote_programming', 10) === 'yes'),
                 'scope' => $scope,
                 'baseline' => portal_post('baseline', 400),
             ]);
@@ -219,16 +219,17 @@ function portal_upgrade_handle_post(array $user): void
 function portal_upgrade_document(array $q, bool $email = false): string
 {
     $p = $q['pricing']; $r = $q['resident'];
+    $remoteOnly = ($p['scene_lines'][0]['basis'] ?? '') === 'remote_intervention';
     $asset = static function (string $path) use ($email): string { return ($email && substr($path, 0, 1) === '/' ? 'https://i-feel.co.il' : '') . $path; };
     ob_start(); ?>
     <article class="upgrade-document" dir="rtl" style="font-family:Arial,sans-serif;color:#183c43;background:#fff;max-width:900px;margin:auto;line-height:1.7;padding:24px">
       <img src="<?= portal_h($asset('/assets/ifeel-logo.png')) ?>" alt="I FEEL" width="120">
-      <h1>שדרוג חכם לבית הקיים</h1>
+      <h1><?= $remoteOnly ? 'תכנות מרחוק' : 'שדרוג חכם לבית הקיים' ?></h1>
       <p><?= portal_h($r['name']) ?> · <?= portal_h($r['project_title']) ?> · דירה <?= portal_h($r['apartment']) ?><br>הצעה <?= portal_h($q['number']) ?> · <?= portal_h(substr($q['created_at'], 0, 10)) ?></p>
-      <img src="<?= portal_h($asset('/gp9/assets/gp9-interior-wall.jpg')) ?>" alt="בית חכם — תמונת אווירה להמחשה" width="600" style="max-width:100%;height:auto">
+      <?php if (!$remoteOnly): ?><img src="<?= portal_h($asset('/gp9/assets/gp9-interior-wall.jpg')) ?>" alt="בית חכם — תמונת אווירה להמחשה" width="600" style="max-width:100%;height:auto"><?php endif; ?>
       <h2>סה״כ: <?= portal_upgrade_money($p['total_cents']) ?> כולל מע״מ</h2>
       <p>מחירון <?= portal_upgrade_money($p['list_cents'] ?? $p['net_cents']) ?> לפני מע״מ · הנחה <?= (int) $p['discount_percent'] ?>% · חיסכון <?= portal_upgrade_money(($p['list_cents'] ?? $p['net_cents']) - $p['net_cents']) ?></p>
-      <h2>תוכן העניינים</h2><ol><li>אודות I FEEL</li><li>הציוד הנבחר ותיאור המוצרים</li><li>העבודה המבוקשת והתמחור</li><li>סיכום מסחרי ותנאים</li><li>מפרטי המוצרים</li></ol>
+      <h2>תוכן העניינים</h2><ol><li>אודות I FEEL</li><?php if ($p['lines'] !== []): ?><li>הציוד הנבחר ותיאור המוצרים</li><?php endif; ?><li>העבודה המבוקשת והתמחור</li><li>סיכום מסחרי ותנאים</li><?php if ($p['lines'] !== []): ?><li>מפרטי המוצרים</li><?php endif; ?></ol>
       <h2>אודות I FEEL</h2><p>I FEEL מתמחה בתכנון, התקנה ותחזוקה של מערכות בית חכם ובקרת מבנה. הצעה זו מיועדת לדיירי יזמים ולבתים קיימים, לשיפור השליטה בתאורה, במיזוג ובתרחישי הבית באמצעות תשתית מתאימה קיימת.</p>
       <?php if ($p['lines'] !== []): ?><h2>הציוד הנבחר</h2><?php endif; ?>
       <?php foreach ($p['lines'] as $line): ?>
@@ -237,7 +238,7 @@ function portal_upgrade_document(array $q, bool $email = false): string
       <h2>העבודה המבוקשת והתמחור</h2><p><?= nl2br(portal_h($q['scope'])) ?></p>
       <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr><th>פריט / דגם</th><th>כמות</th><th>מחירון ליחידה</th><th>הנחה</th><th>מחיר יחידה לאחר הנחה</th><th>סכום שורה</th></tr></thead><tbody>
       <?php foreach ($p['lines'] as $line): ?><tr><td><?= portal_h($line['name'] . ' / ' . $line['model']) ?></td><td><?= $line['quantity'] ?></td><td><?= portal_upgrade_money($line['cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents'] ?? $line['cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
-      <?php foreach (($p['scene_lines'] ?? []) as $line): ?><tr><td><?= portal_h($line['basis'] === 'controller_hour' ? 'שעת תכנות תרחיש בקונטרולר' . (!empty($line['contract_verified']) ? ' — הסכם שירות' : '') : (($line['basis'] === 'button' ? 'תכנות לחצן: ' : 'תכנות מפסק שלם: ') . $line['location'])) ?></td><td><?= (int) $line['quantity'] ?></td><td><?= portal_upgrade_money($line['unit_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
+      <?php foreach (($p['scene_lines'] ?? []) as $line): ?><tr><td><?= portal_h($line['basis'] === 'remote_intervention' ? 'תכנות מרחוק — התערבות אחת' : ($line['basis'] === 'controller_hour' ? 'שעת תכנות תרחיש בקונטרולר' . (!empty($line['contract_verified']) ? ' — הסכם שירות' : '') : (($line['basis'] === 'button' ? 'תכנות לחצן: ' : 'תכנות מפסק שלם: ') . $line['location']))) ?></td><td><?= (int) $line['quantity'] ?></td><td><?= portal_upgrade_money($line['unit_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($line['unit_net_cents']) ?></td><td><?= portal_upgrade_money($line['total_cents']) ?></td></tr><?php endforeach; ?>
       <?php if ($p['hours'] > 0 && $p['discount_percent'] > 0): ?><tr><td>עבודה לפי הפירוט (<?= (int) $p['hours'] ?> שעות)</td><td>1</td><td><?= portal_upgrade_money($p['labor_list_cents']) ?></td><td><?= (int) $p['discount_percent'] ?>%</td><td><?= portal_upgrade_money($p['labor_cents']) ?></td><td><?= portal_upgrade_money($p['labor_cents']) ?></td></tr>
       <?php elseif ($p['hours'] > 0 && $p['mode'] === 'standard'): ?><tr><td>שעת עבודה ראשונה — התקנה ותכנות</td><td>1</td><td>598.00 ₪</td><td>0%</td><td>598.00 ₪</td><td>598.00 ₪</td></tr>
         <?php if ($p['hours'] > 1): ?><tr><td>שעות עבודה נוספות</td><td><?= $p['hours'] - 1 ?></td><td>398.00 ₪</td><td>0%</td><td>398.00 ₪</td><td><?= portal_upgrade_money(($p['hours'] - 1) * 39800) ?></td></tr><?php endif; ?>
@@ -245,8 +246,9 @@ function portal_upgrade_document(array $q, bool $email = false): string
       </tbody></table>
       <?php if ($p['hours'] === 0 && empty($p['scene_lines'])): ?><p>הצעה לאספקת הציוד בלבד. התקנה ותכנות אינם כלולים.</p><?php endif; ?>
       <h2>סיכום מסחרי ותנאים</h2><p>סך מחירון: <?= portal_upgrade_money($p['list_cents'] ?? $p['net_cents']) ?><br>הנחה: <?= portal_upgrade_money(($p['list_cents'] ?? $p['net_cents']) - $p['net_cents']) ?><br>לאחר הנחה ולפני מע״מ: <?= portal_upgrade_money($p['net_cents']) ?><br>מע״מ <?= $p['vat_percent'] ?>%: <?= portal_upgrade_money($p['vat_cents']) ?><br><strong>לתשלום: <?= portal_upgrade_money($p['total_cents']) ?></strong></p>
-      <p>אחריות: שנה. אספקה ועבודה בתיאום לאחר אישור ההצעה ותיעוד אישור התשלום על ידי אריק. ההצעה כוללת רק את הציוד ואת שעות העבודה המפורטים; כל תוספת דורשת אישור נפרד. דגמים וגימורים סופיים ייקבעו בהזמנה לפי ההתאמה הטכנית. עבודות חשמל יבוצעו בידי בעל רישיון מתאים.</p>
-      <p>השדרוג מבוסס על תשתית קיימת מתאימה; אינו כולל KNX, חציבה, השחלות, שינוי לוח או תשתית חדשה. תמונות המוצרים להמחשה של הדגמים או הגימורים המתוארים.</p>
+      <?php if ($remoteOnly): ?><p>ההצעה כוללת התערבות תכנות אחת מרחוק, לפי התכולה המפורטת לעיל. היא אינה כוללת ביקור טכנאי, ציוד, התקנה או שירותי תכנות נוספים. השירות יתואם לאחר אישור ההצעה ותיעוד התשלום בידי אריק.</p>
+      <?php else: ?><p>אחריות: שנה. אספקה ועבודה בתיאום לאחר אישור ההצעה ותיעוד אישור התשלום על ידי אריק. ההצעה כוללת רק את הציוד ואת שעות העבודה המפורטים; כל תוספת דורשת אישור נפרד. דגמים וגימורים סופיים ייקבעו בהזמנה לפי ההתאמה הטכנית. עבודות חשמל יבוצעו בידי בעל רישיון מתאים.</p>
+      <p>השדרוג מבוסס על תשתית קיימת מתאימה; אינו כולל KNX, חציבה, השחלות, שינוי לוח או תשתית חדשה. תמונות המוצרים להמחשה של הדגמים או הגימורים המתוארים.</p><?php endif; ?>
       <p><a href="https://i-feel.co.il/general-terms/">תנאים כלליים — מסלול Z-Wave</a></p>
       <?php if ($p['lines'] !== []): ?><h2>מפרטי המוצרים</h2><?php endif; ?><?php foreach ($p['lines'] as $line): ?><h3><?= portal_h($line['name']) ?></h3><p><?= portal_h($line['spec']) ?> <a href="<?= portal_h(substr($line['source'], 0, 1) === '/' ? 'https://i-feel.co.il' . $line['source'] : $line['source']) ?>">מידע נוסף</a></p><?php endforeach; ?>
       <p><strong>לאישור:</strong> שלחו אישור ל־<a href="mailto:arik@i-feel.co.il">arik@i-feel.co.il</a> וציינו את מספר ההצעה <?= portal_h($q['number']) ?>. אין לבצע עבודה או חיוב על סמך שליחת ההצעה בלבד.</p>
