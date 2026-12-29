@@ -4,12 +4,21 @@ import {createHash} from 'node:crypto';
 import {mkdtemp,mkdir,readFile,writeFile,readdir,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {verifyNativeScheduledTurn,runMayaReadOnlyWorkerCommand,invokeMayaTelemetry,classifyMayaTelemetryFailure,verifyClosedScheduledTurn,reconcileMayaFailedReview} from '../.claude/skills/ai-sales-manager/scripts/maya-review-worker.mjs';
+import {decodeOwnerRolloutWindow,verifyNativeScheduledTurn,runMayaReadOnlyWorkerCommand,invokeMayaTelemetry,classifyMayaTelemetryFailure,verifyClosedScheduledTurn,reconcileMayaFailedReview} from '../.claude/skills/ai-sales-manager/scripts/maya-review-worker.mjs';
 import {validateMayaWorkerProof,readBrownMayaEvidence} from '../.claude/skills/ai-marketing-manager/scripts/maya-worker-evidence.mjs';
 import {matchRunJournal,readRunJournal,inspectRunJournalHtml,inspectRunJournal} from '../.claude/skills/management-system-telemetry/scripts/run-journal.mjs';
 import {createMayaSalesTask,createMayaSalesTaskAck,createMayaSalesTaskResult} from '../.claude/skills/ai-sales-manager/scripts/maya-vault-bridge.mjs';
 const turn = '01a22c87-4d62-7410-b022-af7054f896ae', sha = x => createHash('sha256').update(x).digest('hex');
 const zero = {externalSends:0,gmailMutations:0,mondayWrites:0};
+test('bounded rollout discards a split UTF-8 record without increasing the limit or altering events', () => {
+ const event = JSON.stringify({type:'event_msg',payload:{type:'task_started'}});
+ const window = Buffer.concat([Buffer.from([0x90]),Buffer.from('partial\n'+event+'\n')]);
+ assert.ok(Buffer.byteLength(window.toString('utf8')) > window.length);
+ assert.equal(decodeOwnerRolloutWindow(window, 42),event+'\n');
+ assert.equal(decodeOwnerRolloutWindow(Buffer.from(event+'\n')),event+'\n');
+ assert.equal(decodeOwnerRolloutWindow(Buffer.from([0x90]),42),'');
+ assert.throws(()=>decodeOwnerRolloutWindow(Buffer.from([0x90])),/encoded data/);
+});
 function startEvent(at, id=turn, trigger='automation_heartbeat_scheduled') {
  return {timestamp:at,type:'event_msg',payload:{type:'task_started',turn_id:id,turn_attribution:{turn_id:id,turn_trigger:trigger}}};
 }
